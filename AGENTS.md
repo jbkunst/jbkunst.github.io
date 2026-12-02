@@ -226,6 +226,16 @@ quarto preview blog/posts/<fecha-slug>/index.qmd --no-watch-inputs --port 8000
 - Si es necesario recalcular un post, borrar únicamente su salida correspondiente dentro de `_freeze` o usar un render sin freeze; no borrar todo el proyecto.
 - No renderizar automáticamente posts extensos después de una edición menor. Dejar que el usuario los pruebe uno por uno, salvo que solicite verificación completa.
 
+## Reproducción de posts históricos
+
+Aplicar esta convención a los artículos cuyo ejemplo depende de paquetes de su época. Conservar la fecha, el texto y la lógica del original. El lector debe poder ejecutar los chunks del `index.qmd` y obtener las tablas y gráficos que aparecen en la página.
+
+1. **Archivos mínimos.** Guardar `index.qmd` y un `renv.lock` junto al post. Agregar `data/` sólo cuando haga falta conservar una entrada del análisis. Mantener la biblioteca instalada y la caché de paquetes fuera del repositorio.
+2. **Primer render.** Crear una biblioteca R aislada y dar prioridad a las versiones acreditadas por el artículo, su código o su `sessionInfo()`. Para las dependencias sin versión conocida, usar como punto de partida las releases disponibles hasta la fecha original, incluidas las dependencias transitivas. Si existe un snapshot de CRAN para esa fecha, usarlo; si falta, consultar CRAN Archive. Registrar como reconstruidas las versiones inferidas. Por ejemplo, el anuncio del 14 de enero de 2016 fija `highcharter` en `0.1.0`.
+3. **Ejecución.** Desde la raíz del sitio, renderizar únicamente el QMD en una sesión nueva de R que cargue primero la biblioteca histórica. La carpeta del post por sí sola no activa el lock. Comprobar dentro de la sesión la versión del paquete principal. Usar una versión de R compatible y registrar la que realmente ejecute el artículo. Quarto y knitr pueden ser posteriores si el resultado se reproduce. Para estos posts, omitir del setup compartido la instalación automática, los temas y las llamadas a APIs modernas que interfieran con el ejemplo original.
+4. **Datos recuperados.** Probar la fuente original. Si desapareció o cambió, buscar la muestra en el código, archivos adjuntos, tablas o datos serializados del widget antiguo. Guardar las columnas necesarias en CSV (JSON si importa la estructura anidada). El chunk de lectura debe abrir ese archivo y el artículo debe indicar de dónde salió. Si sólo sobreviven agregados, identificar qué resultado se puede reconstruir con ellos y dejar documentada cualquier parte pendiente.
+5. **Verificación y siguientes renders.** Comparar los valores, series y gráficos generados con el artículo archivado. Los widgets e imágenes originales sirven como referencia de verificación; las salidas publicadas deben generarse desde el código, sin incrustar una copia del resultado anterior. Tras un render satisfactorio, guardar las versiones probadas con `renv::snapshot()`, indicando explícitamente la biblioteca aislada y el lock del post. En renders posteriores, restaurar ese mismo lock con `renv::restore()` y ejecutar el QMD. Al incorporar el post, comprobar una restauración en una biblioteca limpia.
+
 ## Al corregir migraciones
 
 - Ante un error, corregir también el mismo patrón en los demás posts si existe.

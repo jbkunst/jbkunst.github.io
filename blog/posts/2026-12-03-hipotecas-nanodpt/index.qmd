@@ -1,0 +1,173 @@
+---
+title: ¿Cuánto gana NanoDPT al predecir la mora?
+description: Replicamos un tutorial de riesgo hipotecario en R y comparamos NanoDPT, XGBoost y una regresión logística sobre los mismos créditos.
+author: Joshua Kunst
+date: 2026-12-03
+draft: true
+categories: [R, credit-risk, machine-learning, spanish]
+lang: es
+---
+
+Si tuviera que ordenar diez mil hipotecas por riesgo de mora, ¿cuánto ganaría usando una red preentrenada? En el tutorial de Cristián Bravo, la respuesta depende de dos cosas que podemos cambiar por separado: qué sabemos de cada crédito y qué ejemplos le mostramos a la red.
+
+Vamos a repetir ocho resultados del Colab en R. Primero usamos los mismos clientes, columnas y pesos del tutorial. Después podemos cambiar una sola cosa y ver cuánto se mueve el resultado.
+
+```{r}
+#| label: setup
+#| include: false
+source("blog/_R/post_setup.R")
+install_missing_packages(c("parsnip", "yardstick", "glmnet", "xgboost", "hardhat", "digest", "withr", "knitr"))
+library(parsnip)
+library(yardstick)
+post <- "blog/posts/2026-12-03-hipotecas-nanodpt"
+source(file.path(post, "nanodpt.R"))
+local <- file.path(post, "_local")
+dir.create(local, showWarnings = FALSE)
+```
+
+## Preparar los datos una vez
+
+Desde la raíz del blog, abre este post en RStudio y ejecuta los bloques en orden. Si ya tienes la réplica en R, copia `hipotecas.rds` y `nanodpt.rds` desde su carpeta `datos/` a `_local/` junto a este artículo. Con esos archivos, todo lo que sigue corre en R.
+
+Para reconstruirlos desde cero, descarga el [panel mensual](https://drive.google.com/open?id=18ERhjQQg-PB6a5wEyUTNecJv8zkz0GkK), las [variables de originación](https://drive.google.com/open?id=1B2R1nCGIJ4TURvh7RL-aoLHAe8oP-uxO) y los [pesos de NanoDPT](https://drive.google.com/open?id=1TMOUkivcfRrdx-wukvwxC5rhzuZvxzG-) en `_local/`, conservando sus nombres. Este paso usa Python con NumPy, pandas, scikit-learn (1.2 o posterior) y PyTorch. El script comprueba las huellas de los tres archivos y reproduce la partición del Colab. Usar la misma semilla en R por sí solo daría otros clientes.
+
+```{r}
+#| label: insumos
+insumos <- file.path(local, c("hipotecas.rds", "nanodpt.rds"))
+if (!all(file.exists(insumos))) {
+  preparar <- normalizePath(file.path(post, "preparar.py"))
+  convertir <- normalizePath(file.path(post, "convertir.R"))
+  withr::with_dir(local, {
+    python <- Sys.getenv("PYTHON", "python")
+    stopifnot(system2(python, shQuote(preparar)) == 0L)
+    stopifnot(system2(file.path(R.home("bin"), "Rscript"),
+                      c(shQuote(convertir), "intermedio", ".")) == 0L)
+  })
+}
+d <- readRDS(insumos[1])
+pesos <- readRDS(insumos[2])
+```
+
+```{r}
+#| label: muestra
+x <- d$x
+y <- d$clientes$mora
+train <- d$train
+test <- d$test
+al_dia <- d$clientes$al_dia[test]
+estaticas <- tail(colnames(x), 16)
+clase <- factor(y, levels = 0:1, labels = c("sin_mora", "mora"))
+stopifnot(nrow(x) == 50000, ncol(x) == 56, length(train) == 40000, length(test) == 10000,
+          !anyDuplicated(c(train, test)), all(c(d$aleatorio, d$enriquecido) %in% train),
+          sum(y[d$enriquecido]) == 256, !anyNA(al_dia))
+scores <- list(meses_mora = d$clientes$meses_mora[test])
+```
+
+La respuesta es **haber registrado alguna mora entre abril y junio de 2024**. Es una definición más amplia que llegar a 90 días de atraso. Construimos las variables con información hasta marzo. Las 16 columnas estáticas describen el crédito al otorgarlo. Otras 40 resumen ocho series mensuales, entre ellas los atrasos anteriores. Un atraso pasado puede anticipar uno futuro. Para ver cuánto pesa esa continuidad, también medimos el desempeño entre quienes estaban al día en marzo.
+
+## Guardar el trabajo entre sesiones
+
+Cada configuración guarda sus predicciones en un RDS local. Si cambiamos los datos, el código del artículo, el de la red o la versión de un motor, se genera una clave nueva. Así podemos cerrar R y volver a la tabla de resultados sin repetir los ajustes.
+
+```{r}
+#| label: cache
+clave <- digest::digest(list(
+  archivos = unname(tools::md5sum(c(insumos, file.path(post, c("index.qmd", "nanodpt.R"))))),
+  motores = lapply(c("parsnip", "glmnet", "xgboost"), packageVersion),
+  R = getRversion()
+))
+recordar <- function(nombre, calcular) {
+  archivo <- file.path(local, paste0(nombre, "-", clave, ".rds"))
+  if (file.exists(archivo)) return(readRDS(archivo))
+  resultado <- force(calcular)
+  temporal <- tempfile(tmpdir = local)
+  on.exit(unlink(temporal))
+  saveRDS(resultado, temporal)
+  stopifnot(file.rename(temporal, archivo))
+  resultado
+}
+```
+
+## Dos maneras de partir con 40.000 créditos
+
+XGBoost construye 300 árboles. Lo ajustamos primero con los datos de originación y luego agregamos la historia de pagos. En ambos casos guardamos la probabilidad que asigna a la clase `mora`.
+
+```{r}
+#| label: arboles
+arboles <- boost_tree(trees = 300, tree_depth = 5, learn_rate = 0.05, min_n = 1) |>
+  set_engine("xgboost", tree_method = "hist", event_level = "second", nthread = 2L, seed = 0L, verbose = 0) |>
+  set_mode("classification")
+for (grupo in c("estaticas", "completo")) {
+  columnas <- if (grupo == "estaticas") estaticas else colnames(x)
+  nombre <- paste0("xgb_", grupo)
+  scores[[nombre]] <- recordar(nombre, {
+    ajuste <- fit_xy(arboles, x = x[train, columnas], y = clase[train])
+    predict(ajuste, x[test, columnas], type = "prob")$.pred_mora
+  })
+}
+```
+
+La logística usa las 56 columnas y una penalización ridge. Calculamos las medias y escalas en entrenamiento. Como hay pocos créditos con mora, damos el mismo peso total a cada clase para replicar el ajuste del autor. El AUC que mediremos después evalúa el orden de riesgo. Para interpretar estos scores como probabilidades de cartera haría falta evaluar también su calibración.
+
+```{r}
+#| label: logistica
+scores$logistica <- recordar("logistica", {
+  centro <- colMeans(x[train, ])
+  escala <- sqrt(colMeans(sweep(x[train, ], 2, centro)^2))
+  escala[escala == 0] <- 1
+  z <- sweep(sweep(x, 2, centro), 2, escala, "/")
+  peso <- length(train) / (2 * as.numeric(table(clase[train])[clase[train]]))
+  lambda <- 1 / sum(peso)
+  logistica <- logistic_reg(penalty = lambda, mixture = 0) |>
+    set_engine("glmnet", standardize = FALSE, path_values = c(0.01, 0.001, lambda, 0)) |>
+    set_mode("classification")
+  ajuste <- fit_xy(logistica, x = z[train, ], y = clase[train],
+                   case_weights = hardhat::importance_weights(peso))
+  predict(ajuste, z[test, ], type = "prob")$.pred_mora
+})
+```
+
+## ¿Qué recibe NanoDPT?
+
+Para puntuar una hipoteca le pasamos las mismas columnas de clientes antiguos, su mora observada y las columnas del cliente nuevo. La red ya trae sus pesos. Aquí ejecutamos su predicción en R. Comparamos dos contextos de 1.024 créditos de entrenamiento. Uno se elige al azar y el otro incluye deliberadamente 256 con mora y 768 sin mora. Los diez mil créditos que evaluamos son idénticos en ambos casos.
+
+```{r}
+#| label: nano
+for (grupo in c("estaticas", "completo")) {
+  columnas <- if (grupo == "estaticas") estaticas else colnames(x)
+  for (contexto in c("aleatorio", "enriquecido")) {
+    ref <- d[[contexto]]
+    nombre <- paste("nano", grupo, contexto, sep = "_")
+    scores[[nombre]] <- recordar(nombre, {
+      predecir_nano(x[ref, columnas], y[ref], x[test, columnas], pesos)
+    })
+  }
+}
+```
+
+## ¿Le ganó la logística a XGBoost?
+
+Un AUC de 0,80 indica que, al elegir al azar un crédito que cayó en mora y otro que siguió al día, el score ordena primero al moroso alrededor del 80 % de las veces. Calculamos esta medida en todo el test y después en el subconjunto al día en marzo. La regla más sencilla ordena por cantidad histórica de meses con mora y nos da un punto de referencia.
+
+```{r}
+#| label: comparacion
+referencia <- read.csv(file.path(post, "referencia_colab.csv"))
+auc <- function(etiquetas, p) roc_auc_vec(etiquetas, p, event_level = "second")
+referencia$auc_R <- vapply(scores[referencia$modelo], function(p) auc(clase[test], p), numeric(1))
+referencia$auc_R_al_dia <- vapply(scores[referencia$modelo], function(p) {
+  auc(clase[test][al_dia], p[al_dia])
+}, numeric(1))
+knitr::kable(referencia[c("modelo", "auc_colab", "auc_R", "auc_colab_al_dia", "auc_R_al_dia")],
+             digits = 3, col.names = c("Modelo", "Colab", "R", "Colab · al día", "R · al día"))
+```
+
+Con todas las variables, el Colab reporta **0,894 para la logística y 0,892 para XGBoost**. En la réplica con XGBoost 3.2.1.1, el segundo valor redondea a 0,893. La logística queda apenas arriba en esta muestra. Una diferencia de milésimas, sin un intervalo pareado, dice poco sobre cuál ganaría con otra cartera.
+
+El cambio grande aparece dentro de NanoDPT. Con las mismas 56 columnas, pasar del contexto aleatorio al enriquecido lleva su AUC de **0,850 a 0,894**. Entre clientes al día pasa de **0,721 a 0,802**. La logística llega a **0,801** en ese mismo grupo. Aquí la selección de ejemplos mueve mucho más el resultado que la diferencia final entre los tres modelos.
+
+Para experimentar, cambia el contexto usando solo créditos de entrenamiento. Reserva otro conjunto para elegir esa configuración si quieres comparar alternativas: elegirla mirando repetidamente estos diez mil casos convertiría el test en parte del ajuste.
+
+## Referencias
+
+- Cristián Bravo, The Banking Analytics Lab. [Tabular Foundation Models for Credit, tutorial original en Colab](https://colab.research.google.com/drive/1vZWpjIq37Otg5WtvjGYHREZjPnEyygyV).
+- The Banking Analytics Lab. [Material del libro Deep Learning in Banking](https://github.com/Banking-Analytics-Lab/DLinBankingBook).

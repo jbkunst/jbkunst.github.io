@@ -1,0 +1,9 @@
+modelo,auc_colab,auc_colab_al_dia
+meses_mora,0.866,0.753
+xgb_estaticas,0.776,0.736
+xgb_completo,0.892,0.798
+logistica,0.894,0.801
+nano_estaticas_aleatorio,0.740,0.705
+nano_estaticas_enriquecido,0.799,0.749
+nano_completo_aleatorio,0.850,0.721
+nano_completo_enriquecido,0.894,0.802

@@ -11,6 +11,24 @@
   );
 }
 
+/* Keep the interface flat, including Material hover and focus states. */
+body,
+body *,
+body *::before,
+body *::after,
+body .shadow,
+body .shadow-sm,
+body .shadow-lg {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Replace focus shadows with a visible keyboard outline. */
+:focus-visible {
+  outline: 2px solid currentColor !important;
+  outline-offset: 3px;
+}
+
 /* Shared navbar --------------------------------------------------------- */
 
 #quarto-header {
@@ -290,7 +308,6 @@ body:not(.landing-page) .nav-footer {
   min-height: 6rem;
   align-items: center;
   border-top: 0;
-  box-shadow: rgba(0, 0, 0, 0.24) 0 -3px 8px;
   color: var(--blog-foreground);
   font-family: "IBM Plex Sans", sans-serif;
   font-weight: 300;

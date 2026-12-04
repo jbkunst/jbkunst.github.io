@@ -476,17 +476,12 @@
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.lineWidth = kind === "final" ? 4 + emphasisProgress * 1.5 : 2.2;
-    if (emphasisProgress > 0) {
-      ctx.shadowColor = `rgba(98, 168, 255, ${emphasisProgress * .45})`;
-      ctx.shadowBlur = emphasisProgress * 12;
-    }
     ctx.strokeStyle = kind === "final"
       ? `rgba(98, 168, 255, ${opacity * .92})`
       : kind === "first"
         ? `rgba(191, 217, 247, ${opacity * .66})`
         : `rgba(124, 151, 190, ${opacity * .62})`;
     ctx.stroke();
-    ctx.shadowBlur = 0;
   }
 
   function draw(now) {

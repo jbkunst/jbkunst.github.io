@@ -104,9 +104,3 @@ existing project, start with the
 [release notes and migration guide](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md#migrate-highcharter-calls).
 The CRAN submission is still in progress; I'll update the links when the new
 version is available there.
-
-## References
-
-- CRAN, 2026. [highcharter](https://CRAN.R-project.org/package=highcharter) — the currently published release.
-- Joshua Kunst, 2016. [Replicating the New York Times weather app](https://jkunst.com/blog/posts/2016-12-02-replicating-nyt-weather-app/) — the earlier example of arranging chart panels by hand.
-- Joshua Kunst. [highcharter release notes and migration guide](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md) — changes and replacements for older calls.

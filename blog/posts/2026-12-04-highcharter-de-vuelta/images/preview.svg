@@ -1,20 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="267" viewBox="0 0 400 267" role="img" aria-labelledby="title description">
   <title id="title">Highcharter: grilla y gráficos conectados</title>
-  <desc id="description">Un dashboard inclinado de cuatro tarjetas blancas sobre fondo índigo, con gráficos en colores Viridis y un cursor compartido entre dos paneles.</desc>
-  <defs>
-    <radialGradient id="background" cx="46%" cy="26%" r="82%">
-      <stop stop-color="#373963"/>
-      <stop offset="1" stop-color="#282a4b"/>
-    </radialGradient>
-    <filter id="shadow" x="-.1" y="-.15" width="1.2" height="1.35">
-      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#14162f" flood-opacity=".5"/>
-    </filter>
-  </defs>
-  <rect width="400" height="267" fill="url(#background)"/>
+  <desc id="description">Un dashboard inclinado de cuatro tarjetas blancas sobre fondo violeta, con gráficos en colores Viridis y un cursor compartido entre dos paneles.</desc>
+  <rect width="400" height="267" fill="#6467CC"/>
   <!-- All dashboard geometry is drawn flat. The single rigid rotation
        preserves parallelism and keeps bar bottoms on their baseline. -->
   <g transform="translate(200 133.5) rotate(-5.3) translate(-167 -98)">
-    <rect x="3" y="5" width="334" height="196" rx="2" fill="#171830" opacity=".23"/>
     <rect width="334" height="196" rx="1" fill="#e7ebf2"/>
     <g fill="#fff">
       <rect x="13" y="13" width="148" height="79"/>

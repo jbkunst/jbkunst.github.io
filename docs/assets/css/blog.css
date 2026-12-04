@@ -1,3 +1,8 @@
+/* Material cards otherwise rely on a shadow for their visible boundary. */
+body.listing-page .quarto-grid-item.card {
+  border: 1px solid #dbe4ec;
+}
+
 /* Text output from executable code -------------------------------------- */
 body:not(.landing-page) .cell-output-stdout pre {
   padding: 0.85rem 1rem;

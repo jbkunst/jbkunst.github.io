@@ -1,0 +1,290 @@
+---
+title: "Testing new features of highcharter v 12.6 #01"
+description: Four processes, one stream of noise, and a live chart grid.
+author: Joshua Kunst
+date: 2026-12-04
+categories: [R, highcharter, time-series, data-visualization]
+lang: en
+draft: true
+image: images/preview.png
+image-alt: Four time-series panels driven by the same simulated innovations.
+---
+
+<script>document.body.style.setProperty("--blog-background", "#3949AB")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c("highcharter", "purrr", "tibble", "ggplot2"))
+set_plot_accent_color("#3949AB")
+dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-01/images", showWarnings = FALSE)
+```
+
+Let's start this series with `hc_gridAxis()`. I went back to
+[the animated autoregressive processes](../2021-07-17-simulating-and-watching-autoregressive-processes/index.qmd)
+and wondered: what if four models received **exactly the same noise**?
+
+That sounds like a good excuse for a 2-by-2 grid. One panel for white noise,
+one for AR(1), one for MA(1), and one for ARMA(1,1). Different memories,
+the same shocks. Let's try.
+
+## The same shocks
+
+We'll use these four processes, with $\phi = \theta = 0.75$:
+
+| Process | Next value |
+|:--|:--|
+| White noise | $y_t = \varepsilon_t$ |
+| AR(1) | $y_t = \phi y_{t-1} + \varepsilon_t$ |
+| MA(1) | $y_t = \varepsilon_t + \theta\varepsilon_{t-1}$ |
+| ARMA(1,1) | $y_t = \phi y_{t-1} + \varepsilon_t + \theta\varepsilon_{t-1}$ |
+
+White noise is its own process here. The MA(1) panel also remembers the
+previous shock. Sharing the noise doesn't make the four outputs equal;
+that's precisely what I want to see.
+
+```{r}
+#| label: prepare-common-innovations
+
+library(highcharter)
+library(purrr)
+library(ggplot2)
+
+phi <- 0.75
+theta <- 0.75
+n_visible <- 100
+
+models <- tibble::tribble(
+  ~id,     ~name,          ~phi, ~theta, ~color,
+  "noise", "White noise",     0,      0, "#64748B",
+  "ar",    "AR(1)",        phi,      0, "#3949AB",
+  "ma",    "MA(1)",          0,  theta, "#00897B",
+  "arma",  "ARMA(1,1)",    phi,  theta, "#EF6C00"
+)
+
+set.seed(12601)
+# Discard 200 observations so the zero starting state has faded away.
+innovations <- rnorm(200 + n_visible)
+previous_innovations <- c(0, head(innovations, -1))
+
+paths <- map2(models$phi, models$theta, function(phi, theta) {
+  # Recursive filtering applies the AR term to the MA-filtered innovations.
+  values <- stats::filter(
+    innovations + theta * previous_innovations,
+    filter = phi, method = "recursive", init = 0
+  )
+  tail(as.numeric(values), n_visible)
+})
+```
+
+The initial paths use the same innovations too. Each panel will show the
+last 100 observations, on a common vertical scale.
+
+## One chart, four panels
+
+`hc_gridAxis()` arranges the axes. Each series then gets a matching pair:
+`xAxis = 0, yAxis = 0` for the first panel, and so on. The axis indices start
+at zero, even though our R list starts at one.
+
+```{r}
+#| label: build-process-grid
+
+series <- map(seq_len(nrow(models)), function(i) {
+  list(
+    id = models$id[i], name = models$name[i], color = models$color[i],
+    data = map2(seq_len(n_visible), paths[[i]], function(x, y) list(x, y)),
+    xAxis = i - 1L, yAxis = i - 1L,
+    # Keep each model's coefficients with its series for the live update.
+    custom = list(phi = models$phi[i], theta = models$theta[i])
+  )
+})
+
+common_limit <- ceiling(max(abs(unlist(paths))))
+x_options <- list(minPadding = 0, maxPadding = 0, crosshair = TRUE)
+y_options <- list(
+  min = -common_limit, max = common_limit,
+  startOnTick = FALSE, endOnTick = FALSE, tickAmount = 5,
+  plotLines = list(list(value = 0, color = "#CBD5E1", width = 1))
+)
+
+hc <- highchart() |>
+  hc_gridAxis(nrow = 2, ncol = 2, xAxis = x_options, yAxis = y_options) |>
+  hc_add_series_list(series) |>
+  hc_plotOptions(series = list(marker = list(enabled = FALSE), lineWidth = 1.5)) |>
+  hc_legend(enabled = FALSE) |>
+  hc_title(text = NULL) |>
+  hc_size(height = 700)
+```
+
+## One clock
+
+The animation needs **one timer**, not four independent timers. Every tick
+generates one $\varepsilon_t$, updates all four series, and redraws the chart
+once. The previous shock only changes after all four updates.
+
+The longer JavaScript block below handles that clock. A pause button gives
+us time to inspect a particular observation.
+
+```{r}
+#| label: define-shared-clock
+#| code-fold: true
+
+load_fn <- JS(sprintf("function () {
+  var chart = this;
+  var previousNoise = %.17g;
+  var t = %d;
+  var limit = %.17g;
+  var paused = false;
+  var button = document.getElementById('pause-shared-processes');
+
+  function normalNoise() {
+    // Box-Muller: one standard normal innovation per tick.
+    var u = 1 - Math.random();
+    var v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function togglePause() {
+    paused = !paused;
+    button.textContent = paused ? 'Resume' : 'Pause';
+    button.setAttribute('aria-pressed', String(paused));
+  }
+  button.addEventListener('click', togglePause);
+
+  var timer = setInterval(function () {
+    if (paused) return;
+    var noise = normalNoise();
+    t += 1;
+
+    chart.series.forEach(function (series) {
+      var model = series.options.custom;
+      var values = series.getColumn('y');
+      var last = values[values.length - 1];
+      var next = model.phi * last + noise + model.theta * previousNoise;
+      // Add and shift without four separate redraws or transition queues.
+      series.addPoint([t, next], false, true, false);
+      limit = Math.max(limit, Math.ceil(Math.abs(next)));
+    });
+    previousNoise = noise;
+
+    // Expand all four scales together if a new observation needs more room.
+    chart.yAxis.forEach(function (axis) {
+      if (axis.userMax !== limit) axis.setExtremes(-limit, limit, false, false);
+    });
+    chart.redraw(false);
+  }, 700);
+
+  // A destroyed widget must not leave an updating timer behind.
+  Highcharts.addEvent(chart, 'destroy', function () {
+    clearInterval(timer);
+    button.removeEventListener('click', togglePause);
+  });
+}", tail(innovations, 1), n_visible, common_limit))
+```
+
+Hover over a point to compare the four outputs at that same time. This is
+one widget, so `hc_connect()` isn't needed: that helper connects separate
+widgets, rather than their random-number generators.
+
+```{r}
+#| label: label-panels-and-compare-values
+#| code-fold: true
+
+render_fn <- JS("function () {
+  var chart = this;
+  chart.panelLabels = chart.panelLabels || [];
+  chart.series.forEach(function (series, i) {
+    var axis = series.yAxis;
+    if (!chart.panelLabels[i]) {
+      chart.panelLabels[i] = chart.renderer.text(series.name, 0, 0)
+        .attr({ 'class': 'process-panel-label' })
+        .css({ fontSize: '14px', color: series.color }).add();
+    }
+    chart.panelLabels[i].attr({ x: axis.left, y: axis.top - 14 });
+  });
+  // The HTML widget must reserve the full height of the stacked mobile chart.
+  chart.renderTo.style.height = chart.chartHeight + 'px';
+}")
+
+tooltip_fn <- JS("function () {
+  var x = this.x;
+  var rows = this.series.chart.series.map(function (series) {
+    var i = series.getColumn('x').indexOf(x);
+    if (i < 0) return '';
+    var value = Highcharts.numberFormat(series.getColumn('y')[i], 2);
+    return '<tr><td style=\"color:' + series.color + '\">' + series.name +
+      '</td><td style=\"text-align:right;padding-left:12px\">' + value + '</td></tr>';
+  }).join('');
+  return '<b>t = ' + x + '</b><table>' + rows + '</table>';
+}")
+
+# Stack the same four panels on narrow screens, keeping the common scales.
+mobile_axes <- highchart() |>
+  hc_gridAxis(nrow = 4, ncol = 1, xAxis = x_options, yAxis = y_options)
+
+hc <- hc |>
+  hc_chart(marginTop = 45, animation = FALSE,
+           events = list(load = load_fn, render = render_fn)) |>
+  hc_tooltip(shared = FALSE, useHTML = TRUE, formatter = tooltip_fn) |>
+  hc_responsive(rules = list(list(
+    condition = list(maxWidth = 600),
+    chartOptions = list(
+      chart = list(height = 1100),
+      xAxis = mobile_axes$x$hc_opts$xAxis,
+      yAxis = mobile_axes$x$hc_opts$yAxis
+    )
+  )))
+```
+
+<button id="pause-shared-processes" type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false">Pause</button>
+
+```{r}
+#| label: show-live-process-grid
+#| column: page
+
+hc
+```
+
+Now the differences are easier to follow. An AR process carries its past
+values forward; an MA(1) carries the last shock. ARMA does both. The shared
+scale also makes the differences in amplitude visible.
+
+For a next experiment, try both coefficients at $-0.75$. Another interesting
+case is $\theta=-\phi$: the AR and MA terms cancel, and after the initial
+transient the ARMA panel follows the white-noise panel. That's a useful
+check that we're actually sharing the innovations.
+
+```{r}
+#| label: generate-shared-process-preview
+#| include: false
+
+# Reuse the four initial paths, with no labels or axes at thumbnail size.
+preview_data <- tibble::tibble(
+  model = factor(rep(models$name, each = n_visible), levels = models$name),
+  time = rep(seq_len(n_visible), nrow(models)),
+  value = unlist(paths)
+)
+preview <- ggplot(preview_data, aes(time, value, color = model)) +
+  geom_line(linewidth = .5) +
+  facet_wrap(~model, ncol = 2) +
+  scale_color_manual(values = c("#CBD5E1", "#A5B4FC", "#5EEAD4", "#FDBA74")) +
+  theme_void() +
+  theme(
+    legend.position = "none", strip.text = element_blank(),
+    plot.background = element_rect(fill = "#3949AB", color = NA),
+    panel.background = element_rect(fill = "#3949AB", color = NA),
+    panel.spacing = grid::unit(6, "mm"),
+    plot.margin = margin(12, 12, 12, 12)
+  )
+ggsave("blog/posts/2026-12-04-testing-highcharter-12-6-01/images/preview.png",
+       preview, width = 6, height = 5, dpi = 120, bg = "#3949AB")
+```
+
+## References
+
+- Kunst, J., 2021. [Simulating and watching autoregressive processes](https://jkunst.com/blog/posts/2021-07-17-simulating-and-watching-autoregressive-processes/) — the earlier animation revisited here.
+- Kunst, J. [hc_gridAxis source and documentation](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/man/hc_gridAxis.Rd) — arranging panels inside one chart.
+- R Core Team. [arima](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/arima.html) — the sign convention for AR and MA coefficients used here.
+- Kunst, J. [hc_connect](https://jkunst.com/highcharter/reference/hc_connect.html) — synchronized interactions across separate widgets.

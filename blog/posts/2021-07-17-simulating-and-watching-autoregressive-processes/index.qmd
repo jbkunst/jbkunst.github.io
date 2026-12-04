@@ -112,7 +112,20 @@ load_fn <- "function () {{
       console.log(new_value)
       dat.shift(); 
       dat.push(new_value);
-      series.addPoint([new_value]);  
+      // Follow new points only when the selected window touches the live edge.
+      var axis = series.xAxis;
+      var range = axis.getExtremes();
+      var xs = series.getColumn('x');
+      // Navigator bounds can lie between integer observation indices.
+      var follow = range.max >= xs[xs.length - 1] - 0.5;
+      var width = range.max - range.min;
+      // Explicit indices keep time increasing after old history is removed.
+      series.addPoint([xs[xs.length - 1] + 1, new_value], false);
+      if (follow && Number.isFinite(range.userMin)) {{
+        var newest = series.getColumn('x').slice(-1)[0];
+        axis.setExtremes(Math.max(xs[0], newest - width), newest, false, false);
+      }}
+      series.chart.redraw(false);  
       
       //if (series.data.length < 500) {{
       //  series.addPoint([new_value], true, false);
@@ -216,16 +229,23 @@ formula <- str_c("X", tags$sub("t") %>% as.character(), " = ",formula %>% as.cha
 cat(formula)
 ```
 
--   Helper button to remove last values.
+-   Helper button to discard the oldest 500 observations while keeping the live process running.
 
 ```{r}
 #| label: improving-it-prepare-rm-poinst-fn
 rm_poinst_fn <- "function () {
-  for (var i = 1; i <= 500; i++) {
-    if (this.series[0].data.length) {
-      this.series[0].data[0].remove();
-    }
-  }
+  var series = this.series[0];
+  var xs = series.getColumn('x');
+  var ys = series.getColumn('y');
+  // Read the full columns: cropped points may not exist in series.data.
+  // Keep at least one point so the last-value axis and navigator remain valid.
+  var first = Math.min(500, Math.max(0, ys.length - 1));
+  var remaining = xs.slice(first).map(function (x, i) {
+    return [x, ys[first + i]];
+  });
+  series.setData(remaining, false, false, false);
+  this.xAxis[0].setExtremes(null, null, false, false);
+  this.redraw(false);
 }"
 ```
 
@@ -247,8 +267,9 @@ highchart() %>%
   hc_exporting(
     enabled = TRUE,
     buttons = list(
-      list(
-        text =  "Remove last 500 values",
+      contextButton = list(enabled = FALSE),
+      removeHistory = list(
+        text =  "Remove oldest 500 values",
         onclick = JS(rm_poinst_fn),
         theme = list(stroke = 'silver')
         )
@@ -320,7 +341,20 @@ load_fn <- "function () {{
       console.log(new_value)
       dat.shift(); 
       dat.push(new_value);
-      series.addPoint([new_value]);  
+      // Follow new points only when the selected window touches the live edge.
+      var axis = series.xAxis;
+      var range = axis.getExtremes();
+      var xs = series.getColumn('x');
+      // Navigator bounds can lie between integer observation indices.
+      var follow = range.max >= xs[xs.length - 1] - 0.5;
+      var width = range.max - range.min;
+      // Explicit indices keep time increasing after old history is removed.
+      series.addPoint([xs[xs.length - 1] + 1, new_value], false);
+      if (follow && Number.isFinite(range.userMin)) {{
+        var newest = series.getColumn('x').slice(-1)[0];
+        axis.setExtremes(Math.max(xs[0], newest - width), newest, false, false);
+      }}
+      series.chart.redraw(false);  
       
       //if (series.data.length < 500) {{
       //  series.addPoint([new_value], true, false);
@@ -346,12 +380,19 @@ load_fn <- "function () {{
   }"
   
   rm_poinst_fn <- "function () {
-    for (var i = 1; i <= 500; i++) {
-      if (this.series[0].data.length) {
-        this.series[0].data[0].remove();
-      }
-    }
-  }"
+  var series = this.series[0];
+  var xs = series.getColumn('x');
+  var ys = series.getColumn('y');
+  // Read the full columns: cropped points may not exist in series.data.
+  // Keep at least one point so the last-value axis and navigator remain valid.
+  var first = Math.min(500, Math.max(0, ys.length - 1));
+  var remaining = xs.slice(first).map(function (x, i) {
+    return [x, ys[first + i]];
+  });
+  series.setData(remaining, false, false, false);
+  this.xAxis[0].setExtremes(null, null, false, false);
+  this.redraw(false);
+}"
     
   formula <- purrr::map2(ar, seq_along(ar), function(par, t){
     
@@ -382,8 +423,9 @@ load_fn <- "function () {{
     hc_exporting(
       enabled = TRUE,
       buttons = list(
-        list(
-          text =  "Remove last 500 values",
+        contextButton = list(enabled = FALSE),
+        removeHistory = list(
+          text =  "Remove oldest 500 values",
           onclick = JS(rm_poinst_fn),
           theme = list(stroke = 'silver')
           )
@@ -436,4 +478,5 @@ sim_ar_hc(ar = c(.8, .1))
 - Highcharts. [Spline updating each second](https://jsfiddle.net/gh/get/library/pure/highcharts/highcharts/tree/master/samples/highcharts/demo/dynamic-update).
 - Black Label. [Dynamic series example](https://jsfiddle.net/BlackLabel/evypfr1L/).
 - JSFiddle. [Highcharts series update example](https://jsfiddle.net/upt4cbqj/).
-- Java2s. [Remove the first data item from a Highcharts series](https://www.java2s.com/Tutorials/highcharts/Example/Series_Data/Remove_first_data_item_from_series.htm).
+- Highsoft. [Axis.setExtremes](https://api.highcharts.com/class-reference/Highcharts.Axis#setExtremes) ? keeping a selected window at the live edge.
+- Highsoft. [Series data methods](https://api.highcharts.com/class-reference/Highcharts.Series#setData) ? reading full columns and replacing cropped history.

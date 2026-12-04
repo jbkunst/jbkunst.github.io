@@ -1,0 +1,78 @@
+---
+title: Live Auto&shy;regressive Process
+description: Watching white noise and two autoregressive processes evolve in real time.
+author: Joshua Kunst
+date: 2012-08-27
+categories: [statistics, time-series, highcharts, minipost]
+image: images/preview.png
+image-alt: Illustrative simulated time series, shown as three colored lines.
+aliases: [/statistics/live-autoregressive-process/]
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+```
+
+This post joins two things that I like: Highcharts and time series. So I had a lot of fun making this minipost to show how an autoregressive process works. Well, let's remember the structure of an autoregressive process.
+$y_t = \varphi\,y_{t-1}+\epsilon_t$, where $\epsilon_t$ is white noise, i.e., $\operatorname{cov}(\epsilon_j, \epsilon_i) = 0$ if $i \neq j$, $\operatorname{Var}(\epsilon_t) = \sigma^2_\epsilon$, and $\varphi$ is a real parameter.
+
+Now, let's see first how white noise looks. The next chart shows the process $y_t = \epsilon_t$, so if we watch the chart for a moment we'll notice the process looks like an independent random sequence. There's no structure of dependence.
+
+<div id="container_m0" style="width:100%;height:300px" role="img" aria-label="Live white noise simulation"></div>
+
+The two charts below show autoregressive processes for two distinct values of $\varphi$. It's easy to see the difference. In the first process the next value of the series tends to have the same sign as the previous value. In the other process the opposite occurs. That's the effect of the sign of the parameter.
+
+<div id="container_m1" style="width:100%;height:300px" role="img" aria-label="Live AR(1) simulation with phi equal to 0.8"></div>
+<div id="container_m2" style="width:100%;height:300px" role="img" aria-label="Live AR(1) simulation with phi equal to minus 0.8"></div>
+
+It's interesting to note: the two processes are different but they have the same mean and variance. In fact, for a stationary $AR(1)$ process, $|\varphi| < 1$,
+
+$$\operatorname{Var}(y_t) = \frac{\sigma_\epsilon^2}{1-\varphi^2}.$$
+
+```{r}
+#| label: illustrate-random-walk-paths
+#| echo: false
+#| fig-cap: "Illustrative random walks (φ = 1), outside the stationary case above."
+
+# Reconstruct the original closing illustration; these paths are illustrative.
+set.seed(20120827)
+walks <- replicate(300, c(0, cumsum(rnorm(100))))
+par(mar = c(0, 0, 0, 0), bg = "black")
+matplot(walks, type = "l", lty = 1, lwd = .3,
+        col = adjustcolor("#7CB5EC", .5), axes = FALSE, xlab = "", ylab = "")
+```
+
+```{r}
+#| label: generate-process-preview
+#| include: false
+
+# An illustrative, reproducible simulation for the small card only.
+set.seed(20120827)
+png("blog/posts/2012-08-27-live-autoregressive-process/images/preview.png",
+    width = 720, height = 600, bg = "#174A70")
+par(mar = c(1, 1, 1, 1))
+plot.new()
+plot.window(xlim = c(1, 100), ylim = c(-6, 6))
+for (phi in c(-.8, 0, .8)) {
+  lines(as.numeric(arima.sim(list(ar = phi), n = 100)),
+        col = adjustcolor(c("#7CB5EC", "#90EE7E", "#F7A35C")[match(phi, c(-.8, 0, .8))], .8),
+        lwd = 2)
+}
+dev.off()
+```
+
+A later exploration: [Simulating and watching autoregressive processes](../2021-07-17-simulating-and-watching-autoregressive-processes/index.qmd).
+
+## References
+
+- Highsoft, 2012. [Highcharts 2.3.0](https://github.com/highcharts/highcharts/tree/v2.3.0) — the charting version used for this reconstruction.
+- Kunst, J., 2012. [Original simulation code](https://github.com/jbkunst/jbkunst.github.io2/tree/5c73dd16d1ea00eaf879468ecc5562926fb126be/media/autoregresive_models.js) — independent state is retained for each process in this restored version.
+
+```{=html}
+<script src="js/jquery-1.8.0.js"></script>
+<script src="js/highcharts-2.3.0.js"></script>
+<script src="js/autoregressive-models.js"></script>
+```

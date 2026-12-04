@@ -3,7 +3,7 @@ title: "What does the Gini of a credit score actually measure?"
 description: "Start with bad-good pairs, then see how Gini, AUC and the ROC curve describe the same ranking."
 author: Joshua Kunst
 date: 2026-09-18
-categories: [R, credit risk, statistics, minipost]
+categories: [R, credit-risk, statistics, minipost]
 lang: en
 image: images/preview.png
 ---

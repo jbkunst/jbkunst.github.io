@@ -31,6 +31,7 @@ Este repositorio contiene el código fuente del sitio personal y blog de Joshua 
 ## Front matter de los posts
 
 - Usar `title`, `description`, `author`, `date` y `categories` cuando corresponda.
+- En `categories`, escribir las etiquetas compuestas con guiones en lugar de espacios, por ejemplo `credit-risk`, `data-visualization` o `time-series`. Una etiqueta puede representar una expresión; mantener una sola forma para no dividir la misma categoría entre variantes como `credit risk` y `credit-risk`.
 - Usar `description` como bajada breve y texto de la tarjeta del listado.
 - No usar `subtitle`: evita repetir contenido entre el banner, la tarjeta y el artículo.
 - Mantener las descripciones breves, concretas y preferentemente en una sola oración.
@@ -146,6 +147,7 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 ## Referencias y atribución
 
 - Cuando un post use fuentes externas que convenga conservar, terminarlo con una sección `## References` si está escrito en inglés o `## Referencias` si está escrito en español.
+- Cada vez que se actualice un post, revisar y actualizar también sus referencias: agregar las fuentes incorporadas, corregir las atribuciones que cambien y retirar las que ya no se usan. La lista final debe corresponder al contenido y los datos de la versión actual del artículo.
 - Usar una lista Markdown con una fuente por viñeta. No dejar URL solas ni títulos sin enlace.
 - Escribir cada entrada como autor o institución, año cuando se conozca, título enlazado y una nota breve solo cuando aporte contexto. Usar cursiva para títulos de trabajos formales cuando resulte natural.
 - Ordenar las referencias según su primera aparición en el artículo.
@@ -180,8 +182,11 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 
 ## Imágenes de preview
 
+- Proponer el preview como una representación visual de la idea del post, pensada para una tarjeta pequeña. No tiene que reproducir necesariamente los datos reales: una ilustración conceptual, una composición esquemática o un recorte pueden comunicar mejor el tema. Elegir entre esas opciones caso a caso con el criterio editorial del post, sin aplicar una fórmula fija a todos los artículos.
+- Priorizar previews **sin detalle**, legibles a tamaño pequeño: pocas formas, proporciones claras y buen contraste; por defecto, sin textos, ejes, grillas ni leyendas. Evitar una captura reducida del gráfico completo cuando sus marcas o relaciones ya no se distingan. Si se usan datos ilustrativos, dejarlo explícito en el chunk oculto y en el texto alternativo; conservar los datos reales en la figura analítica del artículo.
 - Cuando el preview represente un gráfico del artículo, generarlo desde el mismo `.qmd` en un chunk con nombre descriptivo e `include: false`, reutilizando los datos o el objeto gráfico ya preparados. Guardarlo junto al post y hacer coincidir su ruta con `image:` del front matter.
-- Crear una copia simplificada para la miniatura: conservar los datos y la forma del gráfico, reducir etiquetas densas y omitir títulos, ejes o leyendas que no se lean a ese tamaño. Mantener completa la figura analítica del artículo.
+- Si se elige una miniatura basada en el gráfico analítico, crear una copia simplificada que conserve sus datos y su forma, reduciendo etiquetas densas y omitiendo títulos, ejes o leyendas que no se lean a ese tamaño. Se puede usar un recorte representativo, por ejemplo el tramo final, documentándolo en el chunk oculto. Mantener completa la figura analítica del artículo.
+- Si conservar el detalle aporta valor, como en un conjunto de curvas simuladas, usar transparencias suaves en los trazos o marcas (`alpha`) para evitar una imagen recargada. La transparencia de las marcas no implica quitar el fondo editorial del preview.
 - Dar continuidad visual entre la tarjeta y el artículo usando el color editorial de `--blog-background` como fondo del preview. Reutilizar en R el color local del post; la llamada a `set_plot_accent_color()` permanece en el `setup` oculto según la convención anterior.
 - Aplicar ese fondo tanto al panel como al lienzo y a la exportación: en ggplot2, `panel.background`, `plot.background` y `ggsave(bg = ...)`; en widgets, el fondo del gráfico y el de la página capturada.
 - Sobre fondos oscuros, usar grises claros para referencias y un acento contrastante para la serie principal cuando corresponda. Ajustar también textos, grillas y bordes; conservar los significados de paletas como positivo/negativo o categorías, aclarando sus tonos si hace falta.

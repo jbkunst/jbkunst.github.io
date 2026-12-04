@@ -4,7 +4,7 @@ description: A step-by-step decomposition of rolling three-month credit risk usi
 image: images/preview.png
 author: Joshua Kunst
 date: 2026-09-12
-categories: [R, credit risk]
+categories: [R, credit-risk]
 lang: en
 toc: true
 ---

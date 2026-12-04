@@ -121,9 +121,18 @@ local({
     'sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"'
   )
 
+  # Support both the current preset API and releases with separate constructors.
+  highcharter_theme <- if (
+    "hc_themes" %in% getNamespaceExports("highcharter")
+  ) {
+    highcharter::hc_theme("smpl")
+  } else {
+    highcharter::hc_theme_smpl()
+  }
+
   options(
     highcharter.theme =
-      highcharter::hc_theme_smpl(
+      highcharter::hc_theme_merge(highcharter_theme, highcharter::hc_theme(
         chart = list(
           backgroundColor = background_colour,
           style = list(fontFamily = highcharter_font_family)
@@ -134,7 +143,7 @@ local({
         legend = list(
           itemStyle = list(fontWeight = "normal", color = text_colour)
         )
-      )
+      ))
   )
 
   set_plot_accent_color(accent_colour)

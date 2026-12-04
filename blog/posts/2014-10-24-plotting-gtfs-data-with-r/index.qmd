@@ -1,0 +1,197 @@
+---
+title: Plotting GTFS data with R
+description: Drawing Transantiago routes and the Santiago Metro from GTFS data.
+author: Joshua Kunst
+date: 2014-10-24
+categories: [R, maps, ggplot2, public-transport]
+image: images/preview.png
+aliases: [/r/plotting-gtfs-data-with-r/]
+---
+
+<script>document.body.style.setProperty('--blog-background', '#000000');</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+
+install_missing_packages(c("dplyr", "readr", "ggplot2", "ggthemes"))
+```
+
+Days ago a study says that Santiago, city where I live, has one of the best
+public transport system in LATAM (WAT?! define *best* please!). So I've search
+for some information and I found
+[this](http://www.siemens.com/press/pool/de/feature/2014/infrastructure-cities/2014-06-mobility-opportunity/slide-credo.pdf#page=6).
+Anyway I tried to find some related data/gtfs/information to work/play and I found the
+*Transantiago GTFS*. GTFS means *General Transit Feed Specification* and is a format for
+public transportation schedules and geographic data.
+
+This information comes in a zip file with information about routes, stations
+(name, location), shapes (route, path) and other elements in the system. For example
+the `shapes.txt` file have the geographic path of each route.
+
+Let's see the files:
+
+
+```{r}
+#| label: read-gtfs-shapes
+
+library("dplyr")
+library("readr")
+
+shapes <- read.csv("blog/posts/2014-10-24-plotting-gtfs-data-with-r/data/shapes.txt")
+# The sequence defines the path within each route shape.
+shapes <- shapes %>% arrange(shape_id, shape_pt_sequence)
+head(shapes)
+```
+
+
+
+It's simple plot this data with ggplot.
+
+
+```{r}
+#| label: plot-transantiago-routes
+#| column: page
+
+library("ggplot2")
+library("ggthemes")
+
+
+p <- ggplot(shapes) +
+  geom_path(aes(shape_pt_lon, shape_pt_lat, group = shape_id),
+            linewidth = .1, alpha = .1) +
+  coord_equal() +
+  theme_map()
+
+p
+```
+
+
+It is a good plot with a few lines of code. But let's get the things more fun:
+Transantiago have a subway called *Metro*, so let's plot with more detail showing the
+stations and the routes (lines) over this plot.
+
+We need obtain the stops and routes which belong to *Metro*. In this case, the *stop_id*
+don't contain a number so we filter the metro's stations with `!grepl("\\d", stop_id)`.
+Then we need filter the shapes and routes for the *metro*. At the beggining is a bit complicated,
+in fact I needed some time to see the association between all this tables.
+
+
+```{r}
+#| label: select-metro-routes
+
+routes <- read_csv("blog/posts/2014-10-24-plotting-gtfs-data-with-r/data/routes.txt")
+trips <- read.csv("blog/posts/2014-10-24-plotting-gtfs-data-with-r/data/trips.txt")
+stops <- read.csv("blog/posts/2014-10-24-plotting-gtfs-data-with-r/data/stops.txt")
+
+stops_metro <- stops %>%
+  filter(!grepl("\\d", stop_id))
+
+routes_metro <- routes %>%
+  filter(grepl("^L\\d", route_id))
+
+shapes_metro <- shapes %>%
+  filter(shape_id %in% trips$shape_id[trips$route_id %in% routes_metro$route_id]) %>%
+  arrange(shape_id, shape_pt_sequence)
+```
+
+Now, get the color for each Metro line.
+
+
+```{r}
+#| label: join-route-colors
+
+shapes_colors <- left_join(left_join(shapes %>% select(shape_id) %>% unique(),
+                                     trips %>% select(shape_id, route_id) %>% unique(),
+                                     by = "shape_id"),
+                           routes %>% select(route_id, route_color) %>% unique(),
+                           by = "route_id") %>%
+  mutate(route_color = paste0("#", route_color))
+
+shapes_colors_metro <- shapes_colors %>%
+  filter(shape_id %in% trips$shape_id[trips$route_id %in% routes_metro$route_id]) %>% unique() %>%
+  arrange(shape_id)
+```
+
+The data is ready. So it's time to make another plot.
+
+
+```{r}
+#| label: plot-transantiago-and-metro
+#| column: page
+
+p2 <- ggplot() +
+  geom_path(data = shapes,
+            aes(shape_pt_lon, shape_pt_lat, group = shape_id),
+            color = "white", linewidth = .2, alpha = .05) +
+  geom_path(data = shapes_metro,
+            aes(shape_pt_lon, shape_pt_lat, group = shape_id, colour = shape_id),
+            linewidth = 2, alpha = .7) +
+  scale_color_manual(values = shapes_colors_metro$route_color) +
+  # Balance the open center and white ring while keeping the outer diameter.
+  geom_point(data = stops_metro,
+             aes(stop_lon, stop_lat), shape = 21,
+             fill = NA, colour = "white", size = 1.875, stroke = 1.47) +
+  coord_equal() +
+  theme_map() +
+  theme(plot.background = element_rect(fill = "black", colour = "black"),
+        title = element_text(hjust = 1, colour = "white", size = 8),
+        axis.title.x = element_text(hjust = 0, colour = "white", size = 7),
+        legend.position = "none") +
+  xlab(sprintf("Joshua Kunst | Jkunst.com %s", "2014")) +
+  ggtitle("TRANSANTIAGO\nSantiago's public transport system")
+
+p2
+```
+
+
+Or we can just plot only te metro routes with the follow code:
+
+
+```{r}
+#| label: plot-metro-routes
+#| column: page
+
+p3 <- ggplot() +
+  geom_path(data = shapes_metro,
+            aes(shape_pt_lon, shape_pt_lat, group = shape_id, colour = shape_id),
+            linewidth = 2, alpha = .8) +
+  scale_color_manual(values = shapes_colors_metro$route_color) +
+  # Use the same station symbol and proportions as in the overview above.
+  geom_point(data = stops_metro,
+             aes(stop_lon, stop_lat),
+             shape = 21, fill = NA, colour = "white", size = 1.875, stroke = 1.47) +
+  coord_equal() +
+  theme_map() +
+  theme(plot.background = element_rect(fill = "black", colour = "black"),
+        title = element_text(hjust = 1, colour = "white", size = 8),
+        legend.position = "none") + 
+  xlab(sprintf("Joshua Kunst | Jkunst.com %s", "2014"))
+p3 + ggtitle("Santiago's METRO")
+```
+
+
+You can see the original image on wikipedia
+[here](http://upload.wikimedia.org/wikipedia/commons/archive/4/49/20091229144454%21Metro_de_Santiago.svg).
+As you can see, it's simply make a good graphic with a few lines of code. And better,
+*GTFS* is a *standard*, so you can reuse a big part of this code (and make it a better code!)
+to plot transport systems from other cities. If you do it, let me know.
+
+```{r}
+#| label: generate-metro-map-preview
+#| include: false
+
+# Reuse the original Metro map without labels for the small card.
+preview <- p3 + labs(x = NULL, y = NULL, title = NULL) +
+  theme(text = element_blank(), axis.ticks = element_blank())
+ggsave("blog/posts/2014-10-24-plotting-gtfs-data-with-r/images/preview.png",
+       preview, width = 6, height = 5, dpi = 120, bg = "black")
+```
+
+## References
+
+- Siemens, 2014. [The Mobility Opportunity](https://www.siemens.com/press/pool/de/feature/2014/infrastructure-cities/2014-06-mobility-opportunity/slide-credo.pdf) — the study mentioned in the introduction.
+- Transantiago. [Historical GTFS files preserved with the original article](https://github.com/jbkunst/jbkunst.github.io2/tree/5c73dd16d1ea00eaf879468ecc5562926fb126be/data/gtfs) — the routes, trips, stops and shapes used here; a local copy accompanies this post.
+- Wikimedia Commons. [Metro de Santiago, archived map](https://upload.wikimedia.org/wikipedia/commons/archive/4/49/20091229144454%21Metro_de_Santiago.svg) — the comparison map linked above.

@@ -130,7 +130,7 @@
   </url>
   <url>
     <loc>https://jkunst.com/blog/posts/2021-07-17-simulating-and-watching-autoregressive-processes/index.html</loc>
-    <lastmod>2026-09-12T22:10:58.695Z</lastmod>
+    <lastmod>2026-12-04T21:54:19.263Z</lastmod>
   </url>
   <url>
     <loc>https://jkunst.com/blog/posts/2023-07-10-my-favorite-ggplot2-packages-with-examples/index.html</loc>
@@ -167,5 +167,17 @@
   <url>
     <loc>https://jkunst.com/blog/posts/2026-12-04-highcharter-de-vuelta/index.html</loc>
     <lastmod>2026-12-04T19:29:15.271Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jkunst.com/blog/posts/2012-08-27-live-autoregressive-process/index.html</loc>
+    <lastmod>2026-12-04T21:32:28.541Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jkunst.com/blog/posts/2014-04-28-ggplot-with-a-highcharts-taste/index.html</loc>
+    <lastmod>2026-12-04T21:46:31.652Z</lastmod>
+  </url>
+  <url>
+    <loc>https://jkunst.com/blog/posts/2014-10-24-plotting-gtfs-data-with-r/index.html</loc>
+    <lastmod>2026-12-04T21:50:44.029Z</lastmod>
   </url>
 </urlset>

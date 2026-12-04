@@ -12414,7 +12414,7 @@ font-style: inherit;">roc_plot</span></span></code></pre></div></div>
 
 </section> ]]></description>
   <category>R</category>
-  <category>credit risk</category>
+  <category>credit-risk</category>
   <category>statistics</category>
   <category>minipost</category>
   <guid>https://jkunst.com/blog/posts/2026-09-18-what-gini-really-measures/</guid>
@@ -17312,7 +17312,7 @@ font-style: inherit;">rd3m_practical</span></span></code></pre></div></div>
 
 </section> ]]></description>
   <category>R</category>
-  <category>credit risk</category>
+  <category>credit-risk</category>
   <guid>https://jkunst.com/blog/posts/2026-09-12-decomposing-credit-vintages/</guid>
   <pubDate>Sat, 12 Sep 2026 03:00:00 GMT</pubDate>
   <media:content url="https://jkunst.com/blog/posts/2026-09-12-decomposing-credit-vintages/images/preview.png" medium="image" type="image/png" height="144" width="144"/>
@@ -52057,10 +52057,10 @@ font-style: inherit;">)</span></span></code></pre></div></div>
 Start = 1 
 End = 20 
 Frequency = 1 
- [1] -2.76539004 -2.02254256 -2.49463527 -2.70199143 -2.24149434 -0.90501339
- [7] -0.99006267 -0.47688627  1.00351488  2.70117542  3.70574038  4.33367128
-[13]  2.31622992  2.41523652  1.05979570  0.70265023 -0.06987436  0.02329671
-[19]  0.59260609  2.45776304</code></pre>
+ [1]  1.6273257  2.3567196  2.7677325  3.5083148  5.1982551  5.7173224
+ [7]  4.8422862  4.0134655  3.5256273  1.9711712  2.6447910  0.9661191
+[13]  1.1562652  2.5674517  2.3480509  0.8517024 -0.3224552  0.4224076
+[19]  1.6665378  2.8105402</code></pre>
 </div>
 </div>
 </section><section id="interactivity" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="interactivity">Interactivity</h2>
@@ -52273,7 +52273,7 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">ts</span></span></code></pre></div></div>
 <div class="cell-output cell-output-stdout">
-<pre><code> [1] 1.080 0.482 0.506 1.744 2.089 1.217 1.087 1.997 1.532 2.933</code></pre>
+<pre><code> [1] 3.632 5.495 5.576 4.788 4.806 4.955 5.439 3.484 4.654 3.798</code></pre>
 </div>
 </div>
 <p>The function would be something like this:</p>
@@ -52397,7 +52397,7 @@ font-style: inherit;">load_fn_glued</span> <span class="op" style="color: #5E5E5
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>  <span class="va" style="color: #111111;
@@ -52407,7 +52407,7 @@ font-style: inherit;">load_fn</span>,</span>
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -52422,7 +52422,7 @@ font-style: inherit;">)</span>,</span>
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -52460,7 +52460,7 @@ font-style: inherit;">load_fn_glued</span></span></code></pre></div></div>
     return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );
    }
   
-    var dat = [1.08,0.482,0.506,1.744,2.089,1.217,1.087,1.997,1.532,2.933];
+    var dat = [3.632,5.495,5.576,4.788,4.806,4.955,5.439,3.484,4.654,3.798];
   var ar = [0.85,-0.1,0.2];
   dat = dat.slice(-ar.length);
   
@@ -52491,16 +52491,16 @@ font-style: inherit;">load_fn_glued</span></span></code></pre></div></div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" style="background: #f1f3f5;"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/highchart.html">highchart</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_add_series.html">hc_add_series</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>data <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52510,10 +52510,10 @@ font-style: inherit;">ts</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_chart.html">hc_chart</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>    events <span class="op" style="color: #5E5E5E;
@@ -52560,8 +52560,8 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span></span></code></pre></div></div>
 <div class="cell-output-display">
-<div class="highchart html-widget html-fill-item" id="htmlwidget-c4baf93ec25fb808cfa5" style="width:100%;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-c4baf93ec25fb808cfa5">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [1.08,0.482,0.506,1.744,2.089,1.217,1.087,1.997,1.532,2.933];\n  var ar = [0.85,-0.1,0.2];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500}},"title":{"text":null},"yAxis":{"title":{"text":null}},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0},"treemap":{"layoutAlgorithm":"squarified"}},"series":[{"data":[1.08,0.482,0.506,1.744,2.089,1.217,1.087,1.997,1.532,2.933]}]},"theme":{"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"bold"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"align":"right","verticalAlign":"bottom","itemStyle":{"fontWeight":"normal","color":"#5F6873"}},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"global":{"Date":null,"VMLRadialGradientURL":"http =//code.highcharts.com/list(version)/gfx/vml-radial-gradient.png","canvasToolsURL":"http =//code.highcharts.com/list(version)/modules/canvas-tools.js","getTimezoneOffset":null,"timezoneOffset":0,"useUTC":true},"lang":{"contextButtonTitle":"Chart context menu","decimalPoint":".","downloadCSV":"Download CSV","downloadJPEG":"Download JPEG image","downloadPDF":"Download PDF document","downloadPNG":"Download PNG image","downloadSVG":"Download SVG vector image","downloadXLS":"Download XLS","drillUpText":"◁ Back to {series.name}","exitFullscreen":"Exit from full screen","exportData":{"annotationHeader":"Annotations","categoryDatetimeHeader":"DateTime","categoryHeader":"Category"},"hideData":"Hide data table","invalidDate":null,"loading":"Loading...","months":["January","February","March","April","May","June","July","August","September","October","November","December"],"noData":"No data to display","numericSymbolMagnitude":1000,"numericSymbols":["k","M","G","T","P","E"],"printChart":"Print chart","resetZoom":"Reset zoom","resetZoomTitle":"Reset zoom level 1:1","shortMonths":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"shortWeekdays":["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],"thousandsSep":" ","viewData":"View data table","viewFullscreen":"View in full screen","weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}},"type":"chart","fonts":"-apple-system,+BlinkMacSystemFont,+\"Segoe+UI\",+Roboto,+Helvetica,+Arial,+\"Apple+Color+Emoji\",+\"Segoe+UI+Emoji\",+\"Segoe+UI+Symbol\"","debug":false},"evals":["hc_opts.chart.events.load"],"jsHooks":[]}</script>
+<div class="highchart html-widget html-fill-item" id="htmlwidget-b4d4fcae2e44fd5c82eb" style="width:100%;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-b4d4fcae2e44fd5c82eb">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [3.632,5.495,5.576,4.788,4.806,4.955,5.439,3.484,4.654,3.798];\n  var ar = [0.85,-0.1,0.2];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500.0}},"title":{"text":null},"yAxis":{"title":{"text":null}},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"series":[{"data":[3.632,5.495,5.576,4.788,4.806,4.955,5.439,3.484,4.654,3.798]}]},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"normal"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.chart.events.load"],"jsHooks":[]}</script>
 </div>
 </div>
 <p>And it works perfectly in the first try! Nah! This take me some time in the <a href="https://jsfiddle.net/gh/get/library/pure/highcharts/highcharts/tree/master/samples/highcharts/demo/dynamic-update">jsfiddle</a>.</p>
@@ -52584,7 +52584,7 @@ background-color: null;
 font-style: inherit;">"function(min,max){        </span></span>
 <span><span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">  var data = this.chart.yAxis[0].series[0].processedYData;</span></span>
+font-style: inherit;">  var data = this.chart.yAxis[0].series[0].getColumn('y');</span></span>
 <span><span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">  //last point</span></span>
@@ -52610,7 +52610,7 @@ font-style: inherit;">purrr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://purrr.tidyverse.org/reference/map2.html">map2</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/purrr/man/map2.html">map2</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -52667,7 +52667,7 @@ font-style: inherit;">par</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -52686,7 +52686,7 @@ font-style: inherit;">stringr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -52714,7 +52714,7 @@ font-style: inherit;">purrr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://purrr.tidyverse.org/reference/reduce.html">reduce</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/purrr/man/reduce.html">reduce</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -52734,7 +52734,7 @@ font-style: inherit;">formula</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -52768,7 +52768,7 @@ font-style: inherit;">purrr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://purrr.tidyverse.org/reference/map2.html">map2</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/purrr/man/map2.html">map2</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -52825,7 +52825,7 @@ font-style: inherit;">par</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -52844,15 +52844,15 @@ font-style: inherit;">htmltools</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://rstudio.github.io/htmltools/reference/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/htmltools/man/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">par</span>, <span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"×"</span>, <span class="st" style="color: #20794D;
+font-style: inherit;">"×"</span>",<span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"X"</span>, <span class="va" style="color: #111111;
+font-style: inherit;">"X"</span>",<span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">tags</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52866,13 +52866,13 @@ font-style: inherit;">stringr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"t - { i }"</span>, i <span class="op" style="color: #5E5E5E;
+font-style: inherit;">"t - { i }"</span>", i<span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
+font-style: inherit;">=</span>=<span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">t</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52880,7 +52880,7 @@ font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">)</span></span>
+font-style: inherit;">)</span>)</span>
 <span>  </span>
 <span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52898,7 +52898,7 @@ font-style: inherit;">purrr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://purrr.tidyverse.org/reference/reduce.html">reduce</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/purrr/man/reduce.html">reduce</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -52908,7 +52908,7 @@ font-style: inherit;">htmltools</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="va" style="color: #111111;
 background-color: null;
-font-style: inherit;"><a href="https://rstudio.github.io/htmltools/reference/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/htmltools/man/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span></span>
 <span></span>
@@ -52918,7 +52918,7 @@ font-style: inherit;">formula</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -52936,7 +52936,7 @@ font-style: inherit;">"t"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52948,7 +52948,7 @@ font-style: inherit;">" = "</span>,<span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">formula</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52970,7 +52970,7 @@ font-style: inherit;">"t"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -52989,7 +52989,7 @@ background-color: null;
 font-style: inherit;">formula</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span></span></code></pre></div></div>
-<p>X<sub>t</sub> = 0.85 × X <sub>t - 1</sub> -0.1 × X <sub>t - 2</sub> + 0.2 × X <sub>t - 3</sub> + ε<sub>t</sub></p>
+<p>X<sub>t</sub> = 0.85 &lt;U+00D7&gt; X <sub>t - 1</sub> -0.1 &lt;U+00D7&gt; X <sub>t - 2</sub> + 0.2 &lt;U+00D7&gt; X <sub>t - 3</sub> + ε<sub>t</sub></p>
 <ul>
 <li>Helper button to remove last values.</li>
 </ul>
@@ -53026,16 +53026,16 @@ font-style: inherit;">}"</span></span></code></pre></div></div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15" style="background: #f1f3f5;"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/highchart.html">highchart</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_add_series.html">hc_add_series</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>data <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53049,10 +53049,10 @@ font-style: inherit;">"Process"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_chart.html">hc_chart</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>    events <span class="op" style="color: #5E5E5E;
@@ -53099,10 +53099,10 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_title.html">hc_title</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_title.html">hc_title</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>text <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53112,10 +53112,10 @@ font-style: inherit;">"Autoregressive process"</span><span class="op" style="col
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_subtitle.html">hc_subtitle</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_subtitle.html">hc_subtitle</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>text <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53135,10 +53135,10 @@ font-style: inherit;">TRUE</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_plotOptions.html">hc_plotOptions</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_plotOptions.html">hc_plotOptions</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>series <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53164,10 +53164,10 @@ font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_tooltip.html">hc_tooltip</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_tooltip.html">hc_tooltip</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>valueDecimals <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53177,10 +53177,10 @@ font-style: inherit;">3</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_xAxis.html">hc_xAxis</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_xAxis.html">hc_xAxis</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>width <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53190,10 +53190,10 @@ font-style: inherit;">"95%"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_exporting.html">hc_exporting</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_exporting.html">hc_exporting</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>    enabled <span class="op" style="color: #5E5E5E;
@@ -53252,10 +53252,10 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_add_yAxis.html">hc_yAxis_multiples</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_yAxis.html">hc_yAxis</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>    <span class="co" style="color: #5E5E5E;
@@ -53369,10 +53369,10 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>  <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_navigator.html">hc_navigator</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_navigator.html">hc_navigator</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>    enabled <span class="op" style="color: #5E5E5E;
@@ -53422,8 +53422,8 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> </span></code></pre></div></div>
 <div class="cell-output-display">
-<div class="highchart html-widget html-fill-item" id="htmlwidget-21687d8aff51b12c33ab" style="width:100%;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-21687d8aff51b12c33ab">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [1.08,0.482,0.506,1.744,2.089,1.217,1.087,1.997,1.532,2.933];\n  var ar = [0.85,-0.1,0.2];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500}},"title":{"text":"Autoregressive process"},"yAxis":[{"title":{"text":""},"plotLines":[{"value":0,"width":2,"color":"#AAA","zIndex":1}]},{"title":{"text":""},"linkedTo":0,"opposite":true,"gridLineWidth":0,"tickPositioner":"function(min,max){        \n  var data = this.chart.yAxis[0].series[0].processedYData;\n  //last point\n  return [Math.round(1000 * data[data.length-1])/1000]; \n}"}],"credits":{"enabled":false},"exporting":{"enabled":true,"buttons":[{"text":"Remove last 500 values","onclick":"function () {\n  for (var i = 1; i <= 500; i++) {\n    if (this.series[0].data.length) {\n      this.series[0].data[0].remove();\n    }\n  }\n}","theme":{"stroke":"silver"}}]},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0,"marker":{"enabled":false}},"treemap":{"layoutAlgorithm":"squarified"}},"series":[{"data":[1.08,0.482,0.506,1.744,2.089,1.217,1.087,1.997,1.532,2.933],"name":"Process"}],"subtitle":{"text":"X<sub>t<\/sub> = 0.85\n×\nX\n<sub>t - 1<\/sub>\n-0.1\n×\nX\n<sub>t - 2<\/sub>\n+ 0.2\n×\nX\n<sub>t - 3<\/sub> + &epsilon;<sub>t<\/sub>","useHTML":true},"tooltip":{"valueDecimals":3},"xAxis":{"width":"95%"},"navigator":{"enabled":true,"series":{"type":"line"},"xAxis":{"labels":{"enabled":false},"width":"95%"}}},"theme":{"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"bold"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"align":"right","verticalAlign":"bottom","itemStyle":{"fontWeight":"normal","color":"#5F6873"}},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"global":{"Date":null,"VMLRadialGradientURL":"http =//code.highcharts.com/list(version)/gfx/vml-radial-gradient.png","canvasToolsURL":"http =//code.highcharts.com/list(version)/modules/canvas-tools.js","getTimezoneOffset":null,"timezoneOffset":0,"useUTC":true},"lang":{"contextButtonTitle":"Chart context menu","decimalPoint":".","downloadCSV":"Download CSV","downloadJPEG":"Download JPEG image","downloadPDF":"Download PDF document","downloadPNG":"Download PNG image","downloadSVG":"Download SVG vector image","downloadXLS":"Download XLS","drillUpText":"◁ Back to {series.name}","exitFullscreen":"Exit from full screen","exportData":{"annotationHeader":"Annotations","categoryDatetimeHeader":"DateTime","categoryHeader":"Category"},"hideData":"Hide data table","invalidDate":null,"loading":"Loading...","months":["January","February","March","April","May","June","July","August","September","October","November","December"],"noData":"No data to display","numericSymbolMagnitude":1000,"numericSymbols":["k","M","G","T","P","E"],"printChart":"Print chart","resetZoom":"Reset zoom","resetZoomTitle":"Reset zoom level 1:1","shortMonths":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"shortWeekdays":["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],"thousandsSep":" ","viewData":"View data table","viewFullscreen":"View in full screen","weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}},"type":"chart","fonts":"-apple-system,+BlinkMacSystemFont,+\"Segoe+UI\",+Roboto,+Helvetica,+Arial,+\"Apple+Color+Emoji\",+\"Segoe+UI+Emoji\",+\"Segoe+UI+Symbol\"","debug":false},"evals":["hc_opts.chart.events.load","hc_opts.yAxis.1.tickPositioner","hc_opts.exporting.buttons.0.onclick"],"jsHooks":[]}</script>
+<div class="highchart html-widget html-fill-item" id="htmlwidget-bdfc6d39232359f135d1" style="width:100%;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-bdfc6d39232359f135d1">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [3.632,5.495,5.576,4.788,4.806,4.955,5.439,3.484,4.654,3.798];\n  var ar = [0.85,-0.1,0.2];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500.0}},"title":{"text":"Autoregressive process"},"yAxis":[{"title":{"text":""},"plotLines":[{"value":0.0,"width":2.0,"color":"#AAA","zIndex":1.0}]},{"title":{"text":""},"linkedTo":0.0,"opposite":true,"gridLineWidth":0.0,"tickPositioner":"function(min,max){        \n  var data = this.chart.yAxis[0].series[0].getColumn('y');\n  //last point\n  return [Math.round(1000 * data[data.length-1])/1000]; \n}"}],"credits":{"enabled":false},"exporting":{"enabled":true,"buttons":[{"text":"Remove last 500 values","onclick":"function () {\n  for (var i = 1; i <= 500; i++) {\n    if (this.series[0].data.length) {\n      this.series[0].data[0].remove();\n    }\n  }\n}","theme":{"stroke":"silver"}}]},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"marker":{"enabled":false}},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"series":[{"data":[3.632,5.495,5.576,4.788,4.806,4.955,5.439,3.484,4.654,3.798],"name":"Process"}],"subtitle":{"text":"X<sub>t\u003c/sub> = 0.85\n&lt;U+00D7&gt;\nX\n<sub>t - 1\u003c/sub>\n-0.1\n&lt;U+00D7&gt;\nX\n<sub>t - 2\u003c/sub>\n+ 0.2\n&lt;U+00D7&gt;\nX\n<sub>t - 3\u003c/sub> + &epsilon;<sub>t\u003c/sub>","useHTML":true},"tooltip":{"valueDecimals":3.0},"xAxis":{"width":"95%"},"navigator":{"enabled":true,"series":{"type":"line"},"xAxis":{"labels":{"enabled":false},"width":"95%"}}},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"normal"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.chart.events.load","hc_opts.yAxis.1.tickPositioner","hc_opts.exporting.buttons.0.onclick"],"jsHooks":[]}</script>
 </div>
 </div>
 </section><section id="extending-it" class="level2"><h2 class="anchored" data-anchor-id="extending-it">Extending it</h2>
@@ -53659,7 +53659,7 @@ font-style: inherit;">load_fn_glued</span> <span class="op" style="color: #5E5E5
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>    <span class="va" style="color: #111111;
@@ -53669,7 +53669,7 @@ font-style: inherit;">load_fn</span>,</span>
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -53684,7 +53684,7 @@ font-style: inherit;">)</span>,</span>
 background-color: null;
 font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -53717,7 +53717,7 @@ background-color: null;
 font-style: inherit;">"function(min,max){        </span></span>
 <span><span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">    var data = this.chart.yAxis[0].series[0].processedYData;</span></span>
+font-style: inherit;">    var data = this.chart.yAxis[0].series[0].getColumn('y');</span></span>
 <span><span class="st" style="color: #20794D;
 background-color: null;
 font-style: inherit;">    //last point</span></span>
@@ -53764,7 +53764,7 @@ font-style: inherit;">purrr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://purrr.tidyverse.org/reference/map2.html">map2</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/purrr/man/map2.html">map2</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -53821,7 +53821,7 @@ font-style: inherit;">par</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -53840,15 +53840,15 @@ font-style: inherit;">htmltools</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://rstudio.github.io/htmltools/reference/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/htmltools/man/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">par</span>, <span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"×"</span>, <span class="st" style="color: #20794D;
+font-style: inherit;">"×"</span>",<span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"X"</span>, <span class="va" style="color: #111111;
+font-style: inherit;">"X"</span>",<span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">tags</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53862,13 +53862,13 @@ font-style: inherit;">stringr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_glue.html">str_glue</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
-font-style: inherit;">"t - { i }"</span>, i <span class="op" style="color: #5E5E5E;
+font-style: inherit;">"t - { i }"</span>", i<span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">=</span> <span class="va" style="color: #111111;
+font-style: inherit;">=</span>=<span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">t</span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53876,7 +53876,7 @@ font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;">)</span></span>
+font-style: inherit;">)</span>)</span>
 <span>    </span>
 <span>  <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53894,7 +53894,7 @@ font-style: inherit;">purrr</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://purrr.tidyverse.org/reference/reduce.html">reduce</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/purrr/man/reduce.html">reduce</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="va" style="color: #111111;
 background-color: null;
@@ -53904,7 +53904,7 @@ font-style: inherit;">htmltools</span><span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;">::</span><span class="va" style="color: #111111;
 background-color: null;
-font-style: inherit;"><a href="https://rstudio.github.io/htmltools/reference/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/htmltools/man/tagList.html">tagList</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span></span>
 <span>  </span>
@@ -53914,7 +53914,7 @@ font-style: inherit;">formula</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://stringr.tidyverse.org/reference/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/stringr/man/str_c.html">str_c</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="st" style="color: #20794D;
 background-color: null;
@@ -53932,7 +53932,7 @@ font-style: inherit;">"t"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53944,7 +53944,7 @@ font-style: inherit;">" = "</span>,<span class="va" style="color: #111111;
 background-color: null;
 font-style: inherit;">formula</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53966,7 +53966,7 @@ font-style: inherit;">"t"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> <span class="fu" style="color: #4758AB;
 background-color: null;
 font-style: inherit;"><a href="https://rdrr.io/r/base/character.html">as.character</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -53982,16 +53982,16 @@ font-style: inherit;">hc</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/highchart.html">highchart</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_add_series.html">hc_add_series</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>data <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -54005,10 +54005,10 @@ font-style: inherit;">"Process"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span> </span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span> </span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_chart.html">hc_chart</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>      events <span class="op" style="color: #5E5E5E;
@@ -54055,10 +54055,10 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_title.html">hc_title</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_title.html">hc_title</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>text <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -54068,10 +54068,10 @@ font-style: inherit;">"Autoregressive process"</span><span class="op" style="col
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_subtitle.html">hc_subtitle</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_subtitle.html">hc_subtitle</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>text <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -54085,10 +54085,10 @@ font-style: inherit;">TRUE</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_plotOptions.html">hc_plotOptions</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_plotOptions.html">hc_plotOptions</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>series <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -54114,10 +54114,10 @@ font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_tooltip.html">hc_tooltip</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_tooltip.html">hc_tooltip</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>valueDecimals <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -54127,10 +54127,10 @@ font-style: inherit;">3</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_xAxis.html">hc_xAxis</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_xAxis.html">hc_xAxis</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span>width <span class="op" style="color: #5E5E5E;
 background-color: null;
@@ -54140,10 +54140,10 @@ font-style: inherit;">"95%"</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_exporting.html">hc_exporting</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_exporting.html">hc_exporting</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>      enabled <span class="op" style="color: #5E5E5E;
@@ -54202,10 +54202,10 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_add_yAxis.html">hc_yAxis_multiples</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_yAxis.html">hc_yAxis</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>      <span class="co" style="color: #5E5E5E;
@@ -54319,10 +54319,10 @@ font-style: inherit;">)</span></span>
 background-color: null;
 font-style: inherit;">)</span> <span class="op" style="color: #5E5E5E;
 background-color: null;
-font-style: inherit;"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
+font-style: inherit;"><a href="https://rdrr.io/pkg/magrittr/man/pipe.html">%&gt;%</a></span></span>
 <span>    <span class="fu" style="color: #4758AB;
 background-color: null;
-font-style: inherit;"><a href="https://jkunst.com/highcharter/reference/hc_navigator.html">hc_navigator</a></span><span class="op" style="color: #5E5E5E;
+font-style: inherit;"><a href="https://rdrr.io/pkg/highcharter/man/hc_navigator.html">hc_navigator</a></span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">(</span></span>
 <span>      enabled <span class="op" style="color: #5E5E5E;
@@ -54401,8 +54401,8 @@ font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span></span></code></pre></div></div>
 <div class="cell-output-display">
-<div class="highchart html-widget html-fill-item" id="htmlwidget-02b6f910adca2270adda" style="width:100%;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-02b6f910adca2270adda">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [-0.764,0.542,-1.543,-0.28,-0.649,1.035,1.637,1.795,-0.245,-0.029];\n  var ar = [0];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500}},"title":{"text":"Autoregressive process"},"yAxis":[{"title":{"text":""},"plotLines":[{"value":0,"width":2,"color":"#AAA","zIndex":1}]},{"title":{"text":""},"linkedTo":0,"opposite":true,"gridLineWidth":0,"tickPositioner":"function(min,max){        \n    var data = this.chart.yAxis[0].series[0].processedYData;\n    //last point\n    return [Math.round(1000 * data[data.length-1])/1000]; \n  }"}],"credits":{"enabled":false},"exporting":{"enabled":true,"buttons":[{"text":"Remove last 500 values","onclick":"function () {\n    for (var i = 1; i <= 500; i++) {\n      if (this.series[0].data.length) {\n        this.series[0].data[0].remove();\n      }\n    }\n  }","theme":{"stroke":"silver"}}]},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0,"marker":{"enabled":false}},"treemap":{"layoutAlgorithm":"squarified"}},"series":[{"data":[-0.764,0.542,-1.543,-0.28,-0.649,1.035,1.637,1.795,-0.245,-0.029],"name":"Process"}],"subtitle":{"text":"X<sub>t<\/sub> = 0\n×\nX\n<sub>t - 1<\/sub> + &epsilon;<sub>t<\/sub>","useHTML":true},"tooltip":{"valueDecimals":3},"xAxis":{"width":"95%"},"navigator":{"enabled":true,"series":{"type":"line"},"xAxis":{"labels":{"enabled":false},"width":"95%"}}},"theme":{"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"bold"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"align":"right","verticalAlign":"bottom","itemStyle":{"fontWeight":"normal","color":"#5F6873"}},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"global":{"Date":null,"VMLRadialGradientURL":"http =//code.highcharts.com/list(version)/gfx/vml-radial-gradient.png","canvasToolsURL":"http =//code.highcharts.com/list(version)/modules/canvas-tools.js","getTimezoneOffset":null,"timezoneOffset":0,"useUTC":true},"lang":{"contextButtonTitle":"Chart context menu","decimalPoint":".","downloadCSV":"Download CSV","downloadJPEG":"Download JPEG image","downloadPDF":"Download PDF document","downloadPNG":"Download PNG image","downloadSVG":"Download SVG vector image","downloadXLS":"Download XLS","drillUpText":"◁ Back to {series.name}","exitFullscreen":"Exit from full screen","exportData":{"annotationHeader":"Annotations","categoryDatetimeHeader":"DateTime","categoryHeader":"Category"},"hideData":"Hide data table","invalidDate":null,"loading":"Loading...","months":["January","February","March","April","May","June","July","August","September","October","November","December"],"noData":"No data to display","numericSymbolMagnitude":1000,"numericSymbols":["k","M","G","T","P","E"],"printChart":"Print chart","resetZoom":"Reset zoom","resetZoomTitle":"Reset zoom level 1:1","shortMonths":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"shortWeekdays":["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],"thousandsSep":" ","viewData":"View data table","viewFullscreen":"View in full screen","weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}},"type":"chart","fonts":"-apple-system,+BlinkMacSystemFont,+\"Segoe+UI\",+Roboto,+Helvetica,+Arial,+\"Apple+Color+Emoji\",+\"Segoe+UI+Emoji\",+\"Segoe+UI+Symbol\"","debug":false},"evals":["hc_opts.chart.events.load","hc_opts.yAxis.1.tickPositioner","hc_opts.exporting.buttons.0.onclick"],"jsHooks":[]}</script>
+<div class="highchart html-widget html-fill-item" id="htmlwidget-53b409325e9a1bb761f1" style="width:100%;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-53b409325e9a1bb761f1">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [-0.534,0.372,0.237,-0.461,0.076,0.344,0.714,1.157,-0.636,-0.552];\n  var ar = [0];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500.0}},"title":{"text":"Autoregressive process"},"yAxis":[{"title":{"text":""},"plotLines":[{"value":0.0,"width":2.0,"color":"#AAA","zIndex":1.0}]},{"title":{"text":""},"linkedTo":0.0,"opposite":true,"gridLineWidth":0.0,"tickPositioner":"function(min,max){        \n    var data = this.chart.yAxis[0].series[0].getColumn('y');\n    //last point\n    return [Math.round(1000 * data[data.length-1])/1000]; \n  }"}],"credits":{"enabled":false},"exporting":{"enabled":true,"buttons":[{"text":"Remove last 500 values","onclick":"function () {\n    for (var i = 1; i <= 500; i++) {\n      if (this.series[0].data.length) {\n        this.series[0].data[0].remove();\n      }\n    }\n  }","theme":{"stroke":"silver"}}]},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"marker":{"enabled":false}},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"series":[{"data":[-0.534,0.372,0.237,-0.461,0.076,0.344,0.714,1.157,-0.636,-0.552],"name":"Process"}],"subtitle":{"text":"X<sub>t\u003c/sub> = 0\n&lt;U+00D7&gt;\nX\n<sub>t - 1\u003c/sub> + &epsilon;<sub>t\u003c/sub>","useHTML":true},"tooltip":{"valueDecimals":3.0},"xAxis":{"width":"95%"},"navigator":{"enabled":true,"series":{"type":"line"},"xAxis":{"labels":{"enabled":false},"width":"95%"}}},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"normal"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.chart.events.load","hc_opts.yAxis.1.tickPositioner","hc_opts.exporting.buttons.0.onclick"],"jsHooks":[]}</script>
 </div>
 </div>
 <p>Some traditional AR model:</p>
@@ -54427,8 +54427,8 @@ font-style: inherit;">)</span><span class="op" style="color: #5E5E5E;
 background-color: null;
 font-style: inherit;">)</span></span></code></pre></div></div>
 <div class="cell-output-display">
-<div class="highchart html-widget html-fill-item" id="htmlwidget-5d3f8e2fa468862cdf3c" style="width:100%;height:480px;"></div>
-<script type="application/json" data-for="htmlwidget-5d3f8e2fa468862cdf3c">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [-3.014,-2.867,-3.754,-3.7,-4.369,-5.801,-4.079,-4.113,-5.144,-3.352];\n  var ar = [0.8,0.1];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500}},"title":{"text":"Autoregressive process"},"yAxis":[{"title":{"text":""},"plotLines":[{"value":0,"width":2,"color":"#AAA","zIndex":1}]},{"title":{"text":""},"linkedTo":0,"opposite":true,"gridLineWidth":0,"tickPositioner":"function(min,max){        \n    var data = this.chart.yAxis[0].series[0].processedYData;\n    //last point\n    return [Math.round(1000 * data[data.length-1])/1000]; \n  }"}],"credits":{"enabled":false},"exporting":{"enabled":true,"buttons":[{"text":"Remove last 500 values","onclick":"function () {\n    for (var i = 1; i <= 500; i++) {\n      if (this.series[0].data.length) {\n        this.series[0].data[0].remove();\n      }\n    }\n  }","theme":{"stroke":"silver"}}]},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0,"marker":{"enabled":false}},"treemap":{"layoutAlgorithm":"squarified"}},"series":[{"data":[-3.014,-2.867,-3.754,-3.7,-4.369,-5.801,-4.079,-4.113,-5.144,-3.352],"name":"Process"}],"subtitle":{"text":"X<sub>t<\/sub> = 0.8\n×\nX\n<sub>t - 1<\/sub>\n+ 0.1\n×\nX\n<sub>t - 2<\/sub> + &epsilon;<sub>t<\/sub>","useHTML":true},"tooltip":{"valueDecimals":3},"xAxis":{"width":"95%"},"navigator":{"enabled":true,"series":{"type":"line"},"xAxis":{"labels":{"enabled":false},"width":"95%"}}},"theme":{"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"bold"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"align":"right","verticalAlign":"bottom","itemStyle":{"fontWeight":"normal","color":"#5F6873"}},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"global":{"Date":null,"VMLRadialGradientURL":"http =//code.highcharts.com/list(version)/gfx/vml-radial-gradient.png","canvasToolsURL":"http =//code.highcharts.com/list(version)/modules/canvas-tools.js","getTimezoneOffset":null,"timezoneOffset":0,"useUTC":true},"lang":{"contextButtonTitle":"Chart context menu","decimalPoint":".","downloadCSV":"Download CSV","downloadJPEG":"Download JPEG image","downloadPDF":"Download PDF document","downloadPNG":"Download PNG image","downloadSVG":"Download SVG vector image","downloadXLS":"Download XLS","drillUpText":"◁ Back to {series.name}","exitFullscreen":"Exit from full screen","exportData":{"annotationHeader":"Annotations","categoryDatetimeHeader":"DateTime","categoryHeader":"Category"},"hideData":"Hide data table","invalidDate":null,"loading":"Loading...","months":["January","February","March","April","May","June","July","August","September","October","November","December"],"noData":"No data to display","numericSymbolMagnitude":1000,"numericSymbols":["k","M","G","T","P","E"],"printChart":"Print chart","resetZoom":"Reset zoom","resetZoomTitle":"Reset zoom level 1:1","shortMonths":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"shortWeekdays":["Sat","Sun","Mon","Tue","Wed","Thu","Fri"],"thousandsSep":" ","viewData":"View data table","viewFullscreen":"View in full screen","weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}},"type":"chart","fonts":"-apple-system,+BlinkMacSystemFont,+\"Segoe+UI\",+Roboto,+Helvetica,+Arial,+\"Apple+Color+Emoji\",+\"Segoe+UI+Emoji\",+\"Segoe+UI+Symbol\"","debug":false},"evals":["hc_opts.chart.events.load","hc_opts.yAxis.1.tickPositioner","hc_opts.exporting.buttons.0.onclick"],"jsHooks":[]}</script>
+<div class="highchart html-widget html-fill-item" id="htmlwidget-c95c9c82269094e59b2e" style="width:100%;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-c95c9c82269094e59b2e">{"x":{"hc_opts":{"chart":{"reflow":true,"events":{"load":"function () {\n\n\tdot = (a, b) => a.map((x, i) => a[i] * b[i]).reduce((m, n) => m + n);\n  function randn_bm() {\n  \tvar u = 0, v = 0;\n    while(u === 0) u = Math.random(); //Converting [0,1) to (0,1)\n    while(v === 0) v = Math.random();\n    return Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );\n   }\n  \n\tvar dat = [-1.602,-3.205,-3.244,-3.569,-2.863,-2.054,-1.468,-1.639,-0.637,-1.033];\n  var ar = [0.8,0.1];\n  dat = dat.slice(-ar.length);\n  \n  // set up the updating of the chart each second\n  var series = this.series[0];\n  \n  setInterval(function () {\n      \n      console.log(dat);\n      var new_value = dot(dat, ar) + randn_bm();\n      new_value = Math.round(1000 * new_value)/1000\n      console.log(new_value)\n      dat.shift(); \n      dat.push(new_value);\n      series.addPoint([new_value]);  \n      \n      //if (series.data.length < 500) {\n      //  series.addPoint([new_value], true, false);\n      //} else {\n      //  series.addPoint([new_value], true, true);\n      //}\n      \n  }, 1000);\n  \n}"},"animation":{"duration":500.0}},"title":{"text":"Autoregressive process"},"yAxis":[{"title":{"text":""},"plotLines":[{"value":0.0,"width":2.0,"color":"#AAA","zIndex":1.0}]},{"title":{"text":""},"linkedTo":0.0,"opposite":true,"gridLineWidth":0.0,"tickPositioner":"function(min,max){        \n    var data = this.chart.yAxis[0].series[0].getColumn('y');\n    //last point\n    return [Math.round(1000 * data[data.length-1])/1000]; \n  }"}],"credits":{"enabled":false},"exporting":{"enabled":true,"buttons":[{"text":"Remove last 500 values","onclick":"function () {\n    for (var i = 1; i <= 500; i++) {\n      if (this.series[0].data.length) {\n        this.series[0].data[0].remove();\n      }\n    }\n  }","theme":{"stroke":"silver"}}]},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"marker":{"enabled":false}},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"series":[{"data":[-1.602,-3.205,-3.244,-3.569,-2.863,-2.054,-1.468,-1.639,-0.637,-1.033],"name":"Process"}],"subtitle":{"text":"X<sub>t\u003c/sub> = 0.8\n&lt;U+00D7&gt;\nX\n<sub>t - 1\u003c/sub>\n+ 0.1\n&lt;U+00D7&gt;\nX\n<sub>t - 2\u003c/sub> + &epsilon;<sub>t\u003c/sub>","useHTML":true},"tooltip":{"valueDecimals":3.0},"xAxis":{"width":"95%"},"navigator":{"enabled":true,"series":{"type":"line"},"xAxis":{"labels":{"enabled":false},"width":"95%"}}},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#174A70","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"normal"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.chart.events.load","hc_opts.yAxis.1.tickPositioner","hc_opts.exporting.buttons.0.onclick"],"jsHooks":[]}</script>
 </div>
 </div>
 </section><section id="references" class="level2"><h2 class="anchored" data-anchor-id="references">References</h2>

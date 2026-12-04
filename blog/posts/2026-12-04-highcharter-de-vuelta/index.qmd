@@ -1,0 +1,75 @@
+---
+title: Highcharter, de vuelta
+description: "Después de una pausa larga, retomamos highcharter con paneles, gráficos conectados y nuevas formas de mirar modelos desde R."
+author: Joshua Kunst
+date: 2026-12-04
+categories: [R, highcharter, data-visualization, spanish]
+lang: es
+draft: true
+---
+
+Después de 80 años (o al menos así se sintió), hemos retomado el desarrollo de
+**highcharter**. El paquete nunca dejó de servir para lo que lo hice en un
+principio: armar gráficos interactivos desde R. Pero la versión de CRAN se
+había quedado bastante atrás respecto de lo que ya podíamos hacer con Highcharts.
+Esta actualización fue una buena excusa para volver a una pregunta que me
+interesa más que el número de la versión: ¿qué quiero poder ver en una página
+cuando estoy explorando datos?
+
+La primera respuesta tiene que ver con comparar gráficos. La segunda, con
+cuánto trabajo nos ahorramos antes de llegar a dibujarlos.
+
+## Una grilla dentro del mismo gráfico
+
+Hay veces en que superponer series sirve, y otras en que uno termina siguiendo
+colores con el dedo en vez de comparar lo que quería comparar. Para esto último
+está `hc_gridAxis()`: organiza pares de ejes en una grilla dentro de un único
+gráfico. Cada panel tiene sus propios ejes y puede contener más de una serie.
+
+Lo que me gusta de esto es que puedo decidir qué cosas merecen compartir un
+panel y cuáles se entienden mejor separadas. Por ejemplo, dos series en la
+misma unidad se pueden mirar juntas, mientras que una tercera, con otra escala,
+puede quedar al lado. La grilla resuelve dónde va cada una; la elección de
+escalas sigue siendo parte del análisis.
+
+## Gráficos separados que se pueden explorar juntos
+
+Otras veces sí quiero que cada gráfico sea independiente. Puede que uno muestre
+el nivel de una serie y otro cuánto cambió respecto del mes anterior. Si hago
+zoom en uno, casi siempre quiero mirar el mismo período en el otro.
+
+`hc_connect()` permite vincular gráficos separados en una misma página HTML,
+incluso cuando salen de distintos bloques de Quarto. Se puede compartir el
+cursor y los tooltips, el zoom horizontal o la visibilidad de las series en
+la leyenda. Cada gráfico conserva sus datos. Para conectar las leyendas se
+usan identificadores de serie comunes, en vez de deducir la relación por el
+color o por el texto que aparece en pantalla.
+
+Esto funciona en el navegador, sin montar una app Shiny. Es la parte que más
+ganas tengo de usar en los posts: que dos gráficos se complementen también al
+explorarlos, no solo al ponerlos uno al lado del otro.
+
+## Mirar el modelo antes de preparar el gráfico
+
+También ampliamos lo que `hchart()` entiende directamente. Ahora puede mostrar,
+entre otras cosas, un árbol ajustado, la evolución del error *out-of-bag* de
+un bosque aleatorio, o la curva de validación cruzada de un modelo con
+`glmnet`. No son tres formas de mostrar lo mismo. En un árbol quiero ver por
+dónde se separan las observaciones; en un bosque me interesa ver si el error
+se estabiliza al ir agregando árboles.
+
+Por debajo, highcharter combina Highcharts, Stock, Maps y Gantt en un solo
+bundle, con el módulo de accesibilidad incluido. Eso deja disponibles funciones
+como la navegación con teclado. El texto descriptivo, las unidades y otras
+decisiones que hacen legible un gráfico siguen dependiendo de quien lo crea.
+
+La versión **12.6.0** de highcharter, que incorpora **Highcharts JS 12.6.2**,
+ya está en el proceso de revisión de CRAN. Mi idea con esta vuelta es seguir
+explorando cómo mostrar más de un aspecto de los datos a la vez, sin que el
+lector tenga que reconstruir por su cuenta la relación entre ellos.
+
+## Referencias
+
+- highcharter, [referencia de `hc_gridAxis()`](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/man/hc_gridAxis.Rd).
+- highcharter, [referencia de `hc_connect()`](https://jkunst.com/highcharter/reference/hc_connect.html).
+- highcharter, [métodos de `hchart()`](https://jkunst.com/highcharter/reference/hchart.html) y [notas de la actualización](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md).

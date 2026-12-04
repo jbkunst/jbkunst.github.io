@@ -201,7 +201,8 @@ formula <- purrr::map2(ar, seq_along(ar), function(par, t){
     par <- str_c("+ ", par)
   }
   
-  htmltools::tagList(par, "×", "X", tags$sub(stringr::str_glue("t - { i }", i = t)))
+  # An HTML entity keeps the multiplication sign independent of the R locale.
+  htmltools::tagList(par, htmltools::HTML("&times;"), "X", tags$sub(stringr::str_glue("t - { i }", i = t)))
   
 }) 
 
@@ -358,7 +359,8 @@ load_fn <- "function () {{
       par <- str_c("+ ", par)
     }
     
-    htmltools::tagList(par, "×", "X", tags$sub(stringr::str_glue("t - { i }", i = t)))
+    # An HTML entity keeps the multiplication sign independent of the R locale.
+  htmltools::tagList(par, htmltools::HTML("&times;"), "X", tags$sub(stringr::str_glue("t - { i }", i = t)))
     
   }) 
   

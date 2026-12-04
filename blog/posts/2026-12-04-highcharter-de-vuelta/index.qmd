@@ -6,6 +6,8 @@ date: 2026-12-04
 categories: [R, highcharter, data-visualization, spanish]
 lang: es
 draft: true
+image: images/preview.png
+image-alt: "Dashboard en perspectiva con cuatro gráficos en colores Viridis y un cursor compartido entre dos paneles."
 ---
 
 Después de 80 años (o al menos así se sintió), hemos retomado el desarrollo de

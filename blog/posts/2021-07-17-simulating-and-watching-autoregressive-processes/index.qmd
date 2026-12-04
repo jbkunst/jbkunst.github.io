@@ -125,7 +125,8 @@ load_fn <- "function () {{
         var newest = series.getColumn('x').slice(-1)[0];
         axis.setExtremes(Math.max(xs[0], newest - width), newest, false, false);
       }}
-      series.chart.redraw(false);  
+      // Use the chart animation duration for smooth live transitions.
+      series.chart.redraw();  
       
       //if (series.data.length < 500) {{
       //  series.addPoint([new_value], true, false);
@@ -354,7 +355,8 @@ load_fn <- "function () {{
         var newest = series.getColumn('x').slice(-1)[0];
         axis.setExtremes(Math.max(xs[0], newest - width), newest, false, false);
       }}
-      series.chart.redraw(false);  
+      // Use the chart animation duration for smooth live transitions.
+      series.chart.redraw();  
       
       //if (series.data.length < 500) {{
       //  series.addPoint([new_value], true, false);

@@ -53,7 +53,7 @@
 #quarto-header .quarto-navbar-tools .quarto-navigation-tool {
   font-family: "IBM Plex Sans", Roboto, sans-serif;
   font-size: .78rem;
-  font-weight: 400;
+  font-weight: 300;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -93,10 +93,13 @@ body:not(.landing-page) .nav-footer {
   background: var(--blog-background);
 }
 
-body:not(.landing-page, .listing-page) #quarto-header .navbar-brand,
+body:not(.landing-page, .listing-page) #quarto-header .navbar-brand {
+  color: var(--blog-foreground);
+}
+
 body:not(.landing-page, .listing-page) #quarto-header .nav-link,
 body:not(.landing-page, .listing-page) #quarto-header .quarto-navigation-tool {
-  color: var(--blog-foreground);
+  color: var(--blog-soft);
 }
 
 body:not(.landing-page, .listing-page) #quarto-header .nav-link:hover,
@@ -165,8 +168,8 @@ body:not(.landing-page) .quarto-title-banner .description {
 }
 
 /* Quarto resets this margin in its default title block. */
-body.listing-page #title-block-header .quarto-title-banner .description {
-  margin-top: 2rem;
+body:not(.landing-page) #title-block-header .quarto-title-banner .description {
+  margin-top: 1rem;
   font-size: 1.05rem;
   font-weight: 300;
 }

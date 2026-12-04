@@ -1,34 +1,42 @@
 ---
-title: "highcharter 12.6.0: Back after 80 years"
+title: "highcharter 12.6.0: Back after 226 days"
 description: "What's new in highcharter: chart grids, linked widgets, and more things you can plot straight from R."
 author: Joshua Kunst
 date: 2026-12-04
 categories: [R, highcharter, data-visualization]
 lang: en
-draft: true
+draft: false
 image: images/preview.svg
 image-alt: "A tilted dashboard with four Viridis-colored charts and a cursor shared by two panels."
 ---
 
-After 80 years (give or take), we're back to working on **highcharter**. I
+<script>document.body.style.setProperty("--blog-background", "#6467CC")</script>
+
+It's been 226 days (felt like 226 years!) since the last CRAN release of **highcharter**
+([0.9.5, April 22, 2026](https://CRAN.R-project.org/package=highcharter)),
+and we're back to working on the package. I
 started the package because I wanted to make interactive Highcharts plots from
 R. I still want that. What I want a little more often these days is to put
 several charts on a page and explore them together.
 
-**highcharter 12.6.0** bundles **Highcharts JS 12.6.2** and has been submitted
-to [CRAN](https://CRAN.R-project.org/package=highcharter). Here are the changes
+**highcharter 12.6.0** bundles **Highcharts JS 12.6.2**, and we're working through
+the [CRAN](https://CRAN.R-project.org/package=highcharter) submission process.
+It isn't available there yet. Here are the changes
 I most wanted to write about:
 
 - Arrange panels within a single chart with [`hc_gridAxis()`](#chart-grids).
 - Link charts that live in separate widgets with [`hc_connect()`](#linked-charts).
 - Plot more fitted models directly with [`hchart()`](#model-plots).
 
+Throughout December, we'll be adding examples of each of these features here
+on the blog, so you can see them in action and try them with your own data.
+
 ## Panels inside a single chart {#chart-grids}
 
 I ran into this in [an old post about the New York Times weather chart](https://jkunst.com/blog/posts/2016-12-02-replicating-nyt-weather-app/#precipitation):
 I wanted temperature and precipitation one above the other, so I set up the
-axes and their heights by hand. That was in 2016. Maybe it hasn't been quite
-80 years.
+axes and their heights by hand. That was in 2016. Ten years later, I wanted
+that layout to take less work.
 
 [`hc_gridAxis()`](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/man/hc_gridAxis.Rd)
 lays out pairs of axes in a grid inside one chart. A panel can hold several
@@ -57,10 +65,48 @@ With a tree I want to see where it splits. With a forest I want to see whether
 the error settles down as I add trees. In both cases I'd rather start with
 the fitted object than build a data frame just to take that first look.
 
-## Release notes
+## Languages and accessibility
+
+`hc_set_language("es")` sets Spanish as the default for new charts in the
+current R session. There are also presets for English, Portuguese, French,
+Norwegian Bokmål, Japanese, Korean, and Simplified Chinese. Regional tags
+select the date and number formats used by the browser, and `hc_language()`
+returns the options if you want to inspect or adapt them.
 
 Charts, Stock, Maps, and Gantt now share one JavaScript bundle, with the
-accessibility module included for features such as keyboard navigation. If
-you're updating an existing project, the
-[release notes and migration guide](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md)
-cover the rest.
+accessibility module included by default. That brings features such as keyboard
+navigation into the regular widget. We still need to give each chart useful
+descriptions, clear labels, and meaningful units; including the module is a
+starting point for that work.
+
+## A little help behind the scenes
+
+I also used AI coding assistance to put together the JavaScript bundle and
+automate parts of the documentation workflow. That helped with the work of
+keeping the bundled modules and documentation up to date, alongside the
+changes to the R interface.
+
+## ... And some breaking changes 😅
+
+Some old calls will need updating. Deprecated shortcuts such as `hcspark()`
+and `hciconarray()` have been removed: use a sparkline theme or an item series
+instead. `hc_labels()` gives way to `hc_annotations()`, and `hcaes_()` to
+`hcaes_string()`.
+
+Themes now go through one constructor. For example, replace `hc_theme_ft()`
+with `hc_theme("ft")`, use `hc_themes()` to browse the presets, and
+`hc_set_theme("ft")` to choose a default for subsequent charts. You can still
+build a custom theme with `hc_theme()`.
+
+The package now requires R 4.1 or later. There are other changes to axis
+helpers, sample datasets, and Shiny event names, so if you're updating an
+existing project, start with the
+[release notes and migration guide](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md#migrate-highcharter-calls).
+The CRAN submission is still in progress; I'll update the links when the new
+version is available there.
+
+## References
+
+- CRAN, 2026. [highcharter](https://CRAN.R-project.org/package=highcharter) — the currently published release.
+- Joshua Kunst, 2016. [Replicating the New York Times weather app](https://jkunst.com/blog/posts/2016-12-02-replicating-nyt-weather-app/) — the earlier example of arranging chart panels by hand.
+- Joshua Kunst. [highcharter release notes and migration guide](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md) — changes and replacements for older calls.

@@ -1,185 +1,286 @@
 ---
-title: "Quarto post example"
-description: "A compact test of Quarto metadata, code, widgets, figures and page layouts."
+title: Quarto layout test
+description: A small layout playground with ggplot2 and examples from the Highcharter articles.
+author: Joshua Kunst
 date: 2000-01-01
-date-modified: 2026-08-13
+date-modified: 2026-12-04
 categories: [dont-forget]
 image: images/preview.jpg
 ---
 
-```{r setup, include=FALSE}
-source("blog/_R/post_setup.R")
+```{r}
+#| label: setup
+#| include: false
 
-install_missing_packages(c(
-  "tidyverse",
-  "highcharter",
-  "palmerpenguins",
-  "ggforce"
-))
+source("blog/_R/post_setup.R")
+install_missing_packages(c("dplyr", "ggplot2", "highcharter", "palmerpenguins"))
 ```
 
-This is the site's native Quarto test post. It brings typography, metadata, code, widgets, figures and page columns together in one place.
+This is the site's little Quarto playground. Let's borrow a few interesting
+examples from the Highcharter articles and give them different spaces:
+penguins, Pokémon, a Sankey, a sparkline, a heatmap and a map.
 
-## One site, different rhythms
-
-The landing page moves continuously. A post should do the opposite: give an idea enough room to unfold while preserving a recognizable visual language.
-
-The title, description, date and categories above come directly from the YAML metadata, using Quarto's native title block.
-
-## Some quicks points
-
-1. Titles in the main are with `##`: Yes, the `<h1>` title is of the first/main title.
-1. This is a [link](https://quarto.org/docs/reference/formats/html.html#links). Another link is 
-https://github.com/quarto-dev/quarto-cli
-
-## Testing htmlwidgets
+## Prepare once
 
 ```{r}
-#| label: testing-htmlwidgets-prepare-hc
-#| column: page
+#| label: prepare-layout-examples
+#| message: false
+
+library(dplyr)
+library(ggplot2)
 library(highcharter)
 library(palmerpenguins)
 
+birds <- penguins |>
+  filter(is.finite(bill_length_mm), is.finite(bill_depth_mm))
+
+# Keep the species colors consistent across the two plotting systems.
+species_colors <- c("#00838F", "#D84315", "#6A1B9A")
+
+p <- ggplot(birds, aes(bill_length_mm, bill_depth_mm, color = species)) +
+  geom_point(alpha = .65) +
+  scale_color_manual(values = species_colors) +
+  labs(x = "Bill length (mm)", y = "Bill depth (mm)", color = "Species") +
+  theme(legend.position = "bottom")
+
 hc <- hchart(
-  penguins, 
-  "point", 
-  hcaes(bill_length_mm, bill_depth_mm, group = species)
-  )
+  birds, "scatter",
+  hcaes(x = bill_length_mm, y = bill_depth_mm, group = species)
+) |>
+  hc_colors(species_colors) |>
+  hc_xAxis(title = list(text = "Bill length (mm)")) |>
+  hc_yAxis(title = list(text = "Bill depth (mm)")) |>
+  hc_legend(align = "center", verticalAlign = "bottom") |>
+  hc_size(height = 300)
+```
+
+## Body
+
+Start with the ordinary text width. Try a tooltip and toggle a species.
+
+```{r}
+#| label: show-widget-body
+#| column: body
 
 hc
 ```
 
-## Types of column
-
-More info in https://quarto.org/docs/authoring/article-layout.html
-
-How to use: In the chunk specify with `column` argument.
-
-```r
-#| column: page
-```
-
-Now, list of main column types.
-
-::: {.layout-example .column-body}
-.column-body
-:::
-
-::: {.layout-example .column-body-outset}
-.column-body-outset
-:::
-
-::: {.layout-example .column-page}
-.column-page
-:::
-
-::: {.layout-example .column-page-inset}
-.column-page-inset
-:::
-
-::: {.layout-example .column-screen}
-.column-screen
-:::
-
-::: {.layout-example .column-screen-inset}
-.column-screen-inset
-:::
-
-::: {.layout-example .column-screen-inset-shaded}
-.column-screen-inset-shaded
-:::
-
-## Figures
-
-According to https://r4ds.hadley.nz/quarto.html#sec-figures:
-
 ```{r}
-#| label: figures-prepare-p
-#| column: page
-library(ggplot2)
-library(ggforce)
-
-p <- ggplot(penguins, aes(x = flipper_length_mm, y = bill_length_mm)) +
-  # geom_smooth(aes(color = species), method = "lm") +
-  geom_mark_hull(
-    aes(filter = species == "Gentoo", label = species),
-    description = "A species with long flippers",
-    color = "gray95",
-    fill = "gray80",
-    concavity = 4,
-    label.fontsize = 8,
-    description.fontsize = 7,
-    label.family = ggplot2::theme_get()$text$family,
-    description.family = ggplot2::theme_get()$text$family
-  ) +
-  geom_point(aes(fill = species), color = "gray80", size = 3, shape = 21) +
-  scale_fill_viridis_d(option = "B", begin = 0.1, end = 0.9) +
-  # scale_color_viridis_d(option = "B", begin = 0.1, end = 0.9) +
-  labs(
-    title = "Flipper and bill length",
-    subtitle = "Dimensions for Adelie, Chinstrap and Gentoo Penguins at Palmer Station LTER",
-    x = "Flipper length (mm)",
-    y = "Bill length (mm)",
-    fill = "Penguin species",
-    caption = "Source: https://allisonhorst.github.io/palmerpenguins/" 
-  )
+#| label: fig-body
+#| column: body
+#| fig-cap: The same observations with ggplot2, at body width.
+#| fig-alt: Penguin bill measurements grouped by species.
 
 p
 ```
 
+## Page
+
+Give the [Pokémon treemap](https://jkunst.com/highcharter/articles/drilldown.html#pokemon-types)
+more room with `column: page`. Click a type, then use the breadcrumbs to return.
+
 ```{r}
-#| label: figures-analysis
-#| out-width: "100%"
-#| fig-asp: 0.618
+#| label: show-widget-page
 #| column: page
+
+counts <- pokemon |>
+  count(type_1, type_2, name = "n") |>
+  mutate(type_2 = coalesce(type_2, paste("Only", type_1)))
+
+nodes <- data_to_hierarchical(counts, c(type_1, type_2), n)
+palette <- setNames(pokemon$type_1_color, pokemon$type_1)
+
+# Preserve the type colors used in the original example.
+nodes <- lapply(nodes, function(node) {
+  if (node$level == 1L) node$color <- unname(palette[node$name])
+  node
+})
+
+hchart(
+  nodes, type = "treemap", name = "Pokémon",
+  allowTraversingTree = TRUE, layoutAlgorithm = "squarified",
+  levelIsConstant = FALSE,
+  levels = list(list(level = 1, dataLabels = list(enabled = TRUE)))
+) |>
+  hc_size(height = 360)
+```
+
+## Screen inset
+
+The illustrative teams from [Chart types](https://jkunst.com/highcharter/articles/chart-types.html)
+make a wide Sankey. Link widths represent team headcounts.
+
+```{r}
+#| label: show-widget-screen-inset
+#| column: screen-inset
+
+teams <- tibble::tribble(
+  ~from,    ~to,      ~weight,
+  "Studio", "Design", 12,
+  "Studio", "Build",  18,
+  "Design", "Web",     7,
+  "Design", "Print",   5,
+  "Build",  "Apps",   10,
+  "Build",  "Data",    5,
+  "Build",  "Tools",   3
+)
+
+hchart(teams, "sankey", name = "People") |>
+  hc_size(height = 300)
+```
+
+## Margin
+
+The time-series method in [hchart Function](https://jkunst.com/highcharter/articles/hchart.html#time-series)
+also works in a small margin. Here `LakeHuron` becomes a sparkline.
+
+```{r}
+#| label: show-widget-margin
+#| column: margin
+
+hchart(LakeHuron, name = "Lake level") |>
+  hc_xAxis(visible = FALSE) |>
+  hc_yAxis(visible = FALSE) |>
+  hc_legend(enabled = FALSE) |>
+  hc_plotOptions(series = list(
+    lineWidth = .8,
+    marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
+    states = list(hover = list(lineWidthPlus = 0))
+  )) |>
+  hc_size(height = 150)
+```
+
+[A short note can live here too, using the native `.aside` class.]{.aside}
+
+For comparison, keep the static figure in the body and move only its caption.
+
+```{r}
+#| label: fig-margin-caption
+#| cap-location: margin
+#| fig-cap: Only this caption goes into the margin; the figure stays in the body.
+#| fig-alt: The same penguin scatterplot with its caption in the margin.
+
 p
 ```
 
+## Two columns
+
+Use the illustrative grid from [Chart types](https://jkunst.com/highcharter/articles/chart-types.html#gridded-measurements)
+for a ggplot2–Highcharter comparison. These are synthetic values, not terrain data.
 
 ```{r}
-#| label: figures-analysis-02
-#| out-width: "100%"
-#| fig-align: "center"
-#| column: page
-p
+#| label: prepare-heatmap-comparison
+
+cells <- expand.grid(x = 0:5, y = 0:5) |>
+  mutate(value = sin(x) + cos(y))
+heat_colors <- c("#000004", "#56106E", "#BB3754", "#F98C0A", "#FCFFA4")
+```
+
+::: {layout="[50,50]"}
+
+```{r}
+#| label: compare-static-panel
+
+ggplot(cells, aes(x, y, fill = value)) +
+  geom_tile() +
+  scale_fill_gradientn(colors = heat_colors, limits = c(-2, 2)) +
+  labs(x = NULL, y = NULL, fill = "Value")
 ```
 
 ```{r}
-#| label: figures-analysis-03
-#| out-width: "100%"
-#| fig-align: "center"
-#| column: page
-p
+#| label: compare-interactive-panel
+
+hchart(cells, "heatmap") |>
+  hc_colorAxis(min = -2, max = 2, stops = color_stops(colors = heat_colors)) |>
+  hc_xAxis(title = list(text = "")) |>
+  hc_yAxis(title = list(text = "")) |>
+  hc_size(height = 300)
 ```
 
-## Computation without surprises
+:::
 
-This final example tests a longer tidyverse pipeline and the site's code presentation.
+## A map
+
+The [Maps article](https://jkunst.com/highcharter/articles/maps.html) highlights
+mountain roads in Japan. Try the highlighted prefectures and zoom controls.
 
 ```{r}
-#| label: tidyverse-pipeline
-#| eval: false
+#| label: prepare-japan-geometry
+#| include: false
 
-library(tidyverse)
+# The installed geometry includes an unused alternative name with an embedded
+# quote that this Highcharter serializer does not escape correctly.
+# Remove only that metadata field from a local copy, keeping the geometry intact.
+japan <- readRDS(system.file("maps/jp.rds", package = "highcharter"))
+japan$features <- lapply(japan$features, function(feature) {
+  feature$properties$`alt-name` <- NULL
+  feature
+})
+```
 
-efficient_cars <- mtcars |>
-  as_tibble(rownames = "model") |>
-  mutate(
-    efficiency = mpg / wt,
-    transmission = if_else(am == 1, "manual", "automatic")
+```{r}
+#| label: show-map-page
+#| column: page
+
+roads <- tibble::tribble(
+  ~prefecture, ~road,
+  "Gunma",     "Mount Haruna",
+  "Tochigi",   "Irohazaka",
+  "Saitama",   "Shomaru Pass",
+  "Ibaraki",   "Tsukuba Fruits Line",
+  "Kanagawa",  "Hakone Turnpike"
+) |>
+  mutate(selected = 1)
+
+hcmap(
+  japan, data = roads, value = "selected",
+  joinBy = c("name", "prefecture"),
+  nullColor = "#ECEFF1", borderColor = "#879392", borderWidth = .5
+) |>
+  hc_colorAxis(
+    visible = FALSE,
+    dataClasses = list(list(from = 1, to = 1, color = "#D84315"))
   ) |>
-  group_by(transmission, cyl) |>
-  summarise(mean_efficiency = mean(efficiency), .groups = "drop") |>
-  arrange(desc(mean_efficiency))
-
-efficient_cars
+  hc_mapNavigation(enabled = TRUE, enableMouseWheelZoom = FALSE) |>
+  hc_tooltip(headerFormat = "", pointFormat = "<b>{point.name}</b><br>{point.road}") |>
+  hc_size(height = 360)
 ```
 
-## What this post tests
+## Options to try
 
-Together, these examples let us check native metadata, headings, links, code, HTML widgets, figures, wide layouts and margin content without maintaining two nearly identical test posts.
+Change a chunk's `column` and render again. The grid stays shared with the blog.
 
+| `column` | Space |
+|:--|:--|
+| `body` | Text width |
+| `body-outset` | Slightly wider |
+| `page-inset` | Inset page width |
+| `page` | Wide page region |
+| `screen-inset` | Window width with padding |
+| `screen` | Full window width |
+| `margin` | Beside the text |
 
+| Option | Try it on |
+|:--|:--|
+| `column: page` | Any chunk output, including widgets |
+| `fig-column: margin` | Static figures only |
+| `tbl-column: page` | Tables only |
+| `cap-location: margin` | Figure or table captions |
+| `layout: "[50,50]"` | Two outputs inside a fenced div |
 
+For ordinary Markdown, use a class instead:
 
+```markdown
+::: {.column-page}
+Content here.
+:::
+```
 
+## References
+
+- Quarto. [Article layout](https://quarto.org/docs/authoring/article-layout.html) — the column and margin options tested here.
+- Horst, A., Hill, A., and Gorman, K. [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/) — the penguin measurements.
+- Kunst, J. [Drilldown](https://jkunst.com/highcharter/articles/drilldown.html) — the Pokémon hierarchy.
+- Kunst, J. [Chart types](https://jkunst.com/highcharter/articles/chart-types.html) — the illustrative teams and heatmap grid.
+- Kunst, J. [hchart Function](https://jkunst.com/highcharter/articles/hchart.html) — the time-series method used for Lake Huron.
+- Kunst, J. [Maps](https://jkunst.com/highcharter/articles/maps.html) — the highlighted Japanese prefectures and their roads.

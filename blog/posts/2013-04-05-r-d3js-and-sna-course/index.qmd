@@ -1,0 +1,250 @@
+---
+title: R, D3js and SNA Course
+description: Exploring centrality with R, D3 and four toy networks.
+author: Joshua Kunst
+date: 2013-04-05
+categories: [R, networks, D3]
+lang: en
+image: images/preview.png
+aliases: [/r/r-d3js-and-sna-course/]
+resources: [data/networks.json]
+---
+
+<script>document.body.style.setProperty("--blog-background", "#00695C")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c("sna", "Matrix", "plyr", "jsonlite"))
+options(digits = 3)
+```
+
+Update 2015-11-09: This is a migration from an old post.
+
+I took the [SNA course](https://www.coursera.org/course/sna)
+by [Lada Adamic](https://www.ladamic.com/) on Coursera. It's a super interesting
+course. In fact, I was using networks only as a visualization tool, and that
+makes me a little bit embarrassed because there is more, a lot more. You can
+detect communities, find more central nodes and get a lot of other information.
+So there are a lot of reasons to look at the course.
+
+On the other hand, I like the D3 JavaScript library. Recently I was learning
+JavaScript, so I decided to make a very little app to keep learning this
+library and show different measures of centrality for each node in a set of
+four toy networks, using size, color or a label.
+
+::: {.column-page}
+```{=html}
+<div id="sna-network" aria-label="Four toy networks with adjustable node size, color and labels"></div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <label for="sna-size" class="form-label">Size</label>
+    <select id="sna-size" class="form-select form-select-sm"></select>
+    <div class="row g-2 mt-1">
+      <div class="col"><label for="sna-size-min" class="form-label">Minimum</label><input id="sna-size-min" class="form-control form-control-sm" type="number" min="1" max="20" value="2"></div>
+      <div class="col"><label for="sna-size-max" class="form-label">Maximum</label><input id="sna-size-max" class="form-control form-control-sm" type="number" min="1" max="20" value="10"></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="sna-color" class="form-label">Color</label>
+    <select id="sna-color" class="form-select form-select-sm"></select>
+    <div class="row g-2 mt-1">
+      <div class="col"><label for="sna-color-min" class="form-label">From</label><select id="sna-color-min" class="form-select form-select-sm"></select></div>
+      <div class="col"><label for="sna-color-max" class="form-label">To</label><select id="sna-color-max" class="form-select form-select-sm"></select></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <label for="sna-label" class="form-label">Label</label>
+    <select id="sna-label" class="form-select form-select-sm"></select>
+    <div class="row g-2 mt-1">
+      <div class="col"><label for="sna-label-size" class="form-label">Font size</label><input id="sna-label-size" class="form-control form-control-sm" type="number" min="5" max="20" value="15"></div>
+      <div class="col"><label for="sna-label-digits" class="form-label">Decimals</label><input id="sna-label-digits" class="form-control form-control-sm" type="number" min="0" max="5" value="2"></div>
+    </div>
+  </div>
+</div>
+```
+:::
+
+Now, the R code to make the data:
+
+```{r}
+#| label: load-network-packages
+
+library(sna)
+library(Matrix)
+library(plyr)
+library(jsonlite)
+```
+
+```{r}
+#| label: define-centrality-measures
+
+degree_sna <- function(net, norm = TRUE, ...){
+  degree(net, ...)/2/(if (norm) ncol(net) - 1 else 1)
+}
+
+betweenness_sna <- function(net, norm = FALSE, ...){
+  n <- ncol(net)
+  betweenness(net, ...)/2/(if (norm) (n - 1)*(n - 2)/2 else 1)
+}
+
+# Mean absolute pairwise differences, normalized by twice the mean degree.
+# This reproduces the Gini values previously calculated with reldist.
+gini <- function(x) {
+  sum(abs(outer(x, x, "-"))) / (2 * length(x) * sum(x))
+}
+```
+
+```{r}
+#| label: define-toy-networks
+
+net.butterfly <- matrix(c(0,1,1,0,0,0,0,
+                          1,0,1,0,0,0,0,
+                          1,1,0,1,0,0,0,
+                          0,0,1,0,1,0,0,
+                          0,0,0,1,0,1,1,
+                          0,0,0,0,1,0,1,
+                          0,0,0,0,1,1,0),
+                        byrow = TRUE, nrow = 7)
+
+net.star <- matrix(c(0,1,1,1,1,1,
+                     1,0,0,0,0,0,
+                     1,0,0,0,0,0,
+                     1,0,0,0,0,0,
+                     1,0,0,0,0,0,
+                     1,0,0,0,0,0),
+                   byrow = TRUE, nrow = 6)
+
+net.line <- matrix(c(0,1,0,0,0,
+                     1,0,1,0,0,
+                     0,1,0,1,0,
+                     0,0,1,0,1,
+                     0,0,0,1,0),
+                   byrow = TRUE, nrow = 5)
+
+net.circular <- matrix(c(0,1,0,0,1,
+                         1,0,1,0,0,
+                         0,1,0,1,0,
+                         0,0,1,0,1,
+                         1,0,0,1,0),
+                       byrow = TRUE, nrow = 5)
+
+nets <- list(net.butterfly, net.star, net.line, net.circular)
+net.all <- as.matrix(bdiag(net.butterfly, net.star, net.line, net.circular))
+```
+
+```{r}
+#| label: plot-butterfly-network
+
+gplot(net.butterfly, displaylabels = TRUE, usearrows = FALSE)
+```
+
+```{r}
+#| label: plot-star-network
+
+gplot(net.star, displaylabels = TRUE, usearrows = FALSE)
+```
+
+```{r}
+#| label: plot-line-network
+
+gplot(net.line, displaylabels = TRUE, usearrows = FALSE)
+```
+
+```{r}
+#| label: plot-circular-network
+
+gplot(net.circular, displaylabels = TRUE, usearrows = FALSE)
+```
+
+```{r}
+#| label: plot-combined-networks
+
+gplot(net.all, usearrows = FALSE,
+      label = unlist(llply(nets, degree_sna, norm = FALSE)))
+```
+
+```{r}
+#| label: inspect-degree-measures
+
+# Normalized and raw degree for each network.
+llply(nets, degree_sna)
+llply(nets, degree_sna, norm = FALSE)
+
+# Differences in degree between nodes within a network.
+laply(nets, function(net) gini(degree_sna(net)))
+laply(nets, function(net) sd(degree_sna(net)))
+
+# Network-level degree centralization.
+laply(nets, centralization, degree)
+```
+
+```{r}
+#| label: inspect-other-centralities
+
+llply(nets, betweenness_sna)
+llply(nets, betweenness_sna, norm = TRUE)
+llply(nets, closeness)
+llply(nets, evcent)
+```
+
+```{r}
+#| label: export-nodes-and-links
+
+names <- paste(rep(1:length(nets), laply(nets, ncol)),
+               unlist(llply(nets, function(x) 1:ncol(x))), sep = "_")
+
+colnames(net.all) <- names
+rownames(net.all) <- names
+
+links <- ldply(names, function(name){
+  # name <- sample(names, size = 1)
+  # name <- names[1]
+  data.frame(source = which(names == name) - 1, 
+             target = which(net.all[name,] == 1) - 1)
+})
+
+nodes <- data.frame(name = names)
+nodes$degree_norm <- unlist(llply(nets, degree_sna))
+nodes$degree <- unlist(llply(nets, degree_sna, norm = FALSE))
+nodes$betweenness <- unlist(llply(nets, betweenness_sna))
+nodes$betweenness_norm <- unlist(llply(nets, betweenness_sna, norm = TRUE))
+nodes$closeness <- unlist(llply(nets, closeness))
+nodes$eigen_vector_centrality <- unlist(llply(nets, evcent))
+
+# D3 uses zero-based node indices, as in the source and target columns above.
+write_json(list(nodes = nodes, links = links),
+           "blog/posts/2013-04-05-r-d3js-and-sna-course/data/networks.json",
+           dataframe = "rows", auto_unbox = TRUE, digits = 10)
+```
+
+You can fork the original app from
+[here](https://github.com/jbkunst/R-D3-SNA-Course-Example).
+
+```{r}
+#| label: generate-network-preview
+#| include: false
+
+# A label-free view of the same four networks for the small card.
+set.seed(20130405)
+png("blog/posts/2013-04-05-r-d3js-and-sna-course/images/preview.png",
+    width = 720, height = 600, bg = "#00695C")
+par(mar = rep(0, 4), bg = "#00695C")
+gplot(net.all, usearrows = FALSE, displaylabels = FALSE,
+      vertex.col = "#B2DFDB", vertex.border = "#B2DFDB",
+      edge.col = "#80CBC4", edge.lwd = 1, vertex.cex = 1.4)
+dev.off()
+```
+
+## References
+
+- Adamic, L. [Social Network Analysis](https://www.coursera.org/course/sna) — the original course link that motivated the example.
+- Bostock, M. [D3 3.5.5](https://github.com/d3/d3/tree/v3.5.5) — the D3 release used by the preserved app, including the original force-layout API.
+- Kunst, J. [R-D3-SNA-Course-Example](https://github.com/jbkunst/R-D3-SNA-Course-Example) — the original app and its code.
+
+```{=html}
+<script src="js/d3-3.5.5.min.js"></script>
+<script src="js/sna.js"></script>
+```

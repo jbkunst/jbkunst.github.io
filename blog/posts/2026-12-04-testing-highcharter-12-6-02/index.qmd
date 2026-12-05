@@ -1,0 +1,149 @@
+---
+title: "Testing new features of highcharter v 12.6 #02"
+description: Two charts that share hover and horizontal zoom.
+author: Joshua Kunst
+date: 2026-12-04
+categories: [R, highcharter, time-series, data-visualization]
+lang: en
+draft: true
+image: images/preview.png
+image-alt: Two simulated series with a common observation highlighted in both panels.
+---
+
+<script>document.body.style.setProperty("--blog-background", "#00838F")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c("highcharter", "purrr", "tibble", "ggplot2"))
+set_plot_accent_color("#00838F")
+dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-02/images", showWarnings = FALSE)
+```
+
+In [#01](../2026-12-04-testing-highcharter-12-6-01/index.qmd), four panels lived
+inside a single chart. Now I want two separate charts to move together.
+
+One will show the level of a simulated series. The other will show its change
+from the previous observation. When something catches my eye in one chart,
+I'd like to find the same observation in the other. That's the little test
+for `hc_connect()`.
+
+## A level and its change
+
+Let's simulate an AR(1) process and calculate its first difference. We'll
+start both charts at observation 2, where that first change is defined.
+
+```{r}
+#| label: prepare-level-and-change
+
+library(highcharter)
+library(purrr)
+library(ggplot2)
+
+set.seed(12602)
+level_values <- as.numeric(arima.sim(model = list(ar = .75), n = 300))
+data <- tibble::tibble(
+  time = seq_along(level_values)[-1],
+  level = level_values[-1],
+  change = diff(level_values)
+)
+head(data)
+```
+
+The shared time index matters: `hc_connect()` matches points by their exact
+numeric X value. Matching points describe the same observation, even though
+their Y values mean different things.
+
+## Connect the widgets
+
+Both charts need the same group name and the interactions we want to share.
+Here those are hover and horizontal zoom. Each chart keeps its own vertical
+scale and its own data.
+
+```{r}
+#| label: define-connected-chart-defaults
+
+common <- highchart() |>
+  hc_chart(zooming = list(type = "x")) |>
+  hc_xAxis(title = list(text = "Observation"), crosshair = TRUE) |>
+  hc_legend(enabled = FALSE) |>
+  hc_tooltip(shared = TRUE, table = TRUE, valueDecimals = 2) |>
+  hc_connect("feature-02-level-change", sync = c("hover", "zoom")) |>
+  hc_size(height = 340)
+```
+
+The widgets can even be rendered in separate Quarto chunks. Let's draw the
+level first.
+
+```{r}
+#| label: show-connected-level
+
+common |>
+  hc_title(text = "The level") |>
+  hc_yAxis(title = list(text = "Level")) |>
+  hc_add_series(
+    data = map2(data$time, data$level, function(x, y) list(x, y)),
+    name = "Level", id = "level"
+  )
+```
+
+And now its change, in a second widget.
+
+```{r}
+#| label: show-connected-change
+
+common |>
+  hc_title(text = "The change") |>
+  hc_yAxis(title = list(text = "Change")) |>
+  hc_add_series(
+    data = map2(data$time, data$change, function(x, y) list(x, y)),
+    name = "Change", id = "change", color = "#D84315"
+  )
+```
+
+Hover over a point: both tooltips and crosshairs should follow that same
+observation. Then drag horizontally in either chart to zoom. The other chart
+follows, and resetting the zoom in one also resets the other.
+
+It works without a custom event handler in this post. The shared group is
+enough. For #01, we needed one clock to share the random shocks; here we're
+sharing interactions between data that are already prepared.
+
+```{r}
+#| label: generate-connected-charts-preview
+#| include: false
+
+preview_data <- tibble::tibble(
+  time = rep(data$time, 2),
+  value = c(data$level, data$change),
+  panel = factor(rep(c("Level", "Change"), each = nrow(data)),
+                 levels = c("Level", "Change"))
+)
+cursor <- median(data$time)
+preview <- ggplot(preview_data, aes(time, value, color = panel)) +
+  geom_line(linewidth = .5) +
+  # The same selected observation links the two miniature panels.
+  geom_vline(xintercept = cursor, color = "#B2EBF2", linewidth = .4,
+             linetype = "dashed") +
+  geom_point(data = subset(preview_data, time == cursor),
+             color = "white", size = 1.5) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_color_manual(values = c("#CFFAFE", "#FFCCBC")) +
+  theme_void() +
+  theme(
+    legend.position = "none", strip.text = element_blank(),
+    plot.background = element_rect(fill = "#00838F", color = NA),
+    panel.background = element_rect(fill = "#00838F", color = NA),
+    panel.spacing = grid::unit(6, "mm"),
+    plot.margin = margin(12, 12, 12, 12)
+  )
+ggsave("blog/posts/2026-12-04-testing-highcharter-12-6-02/images/preview.png",
+       preview, width = 6, height = 5, dpi = 120, bg = "#00838F")
+```
+
+## References
+
+- Kunst, J. [hc_connect](https://jkunst.com/highcharter/reference/hc_connect.html) — exact-X matching, shared hover and zoom across widgets.
+- R Core Team. [arima.sim](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/arima.sim.html) — the simulated AR(1) series used here.

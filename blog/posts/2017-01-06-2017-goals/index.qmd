@@ -1,0 +1,88 @@
+---
+title: 2017 Goals
+description: Revisiting my 2017 goals in 2026, with a few things finally crossed out XD.
+author: Joshua Kunst
+date: 2017-01-06
+date-modified: 2026-12-04
+categories: [personal]
+lang: en
+image: images/preview.png
+image-alt: A simple checklist with the sixth and eighth items marked.
+aliases: [/personal/2017-goals/, /r/2017-goals/]
+---
+
+<script>document.body.style.setProperty("--blog-background", "#6A1B9A")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+dir.create("blog/posts/2017-01-06-2017-goals/images", showWarnings = FALSE)
+```
+
+I want to put the list of my 2017 goals somewhere.
+
+1. Make R posts every week. Restrictions:
+   - None
+2. Participate in a lot of projects.
+3. See [data-science-chile](https://data-science-chile.github.io/) with a lot of people
+   posting and sharing knowledge.
+4. Same for [r-latinoamerica](https://r-latinoamerica.github.io/).
+5. Put the `erre` package on CRAN and see what happens.
+6. ~~Keep improving.~~
+7. Back to work on d3sicion.
+8. ~~The hard one. Go to an R conference :B.~~
+
+Yeah. I think almost everything in the list can be possible.
+
+## 2026 update
+
+A post every week? Nope. That never happened XD.
+
+I have kept improving, just slowly. Always slowly. Somehow number 6 has been
+harder than number 8, jajaja.
+
+And number 8 did happen! I even got invited to LatinR. Now I'm hoping to go to
+[useR! 2027](https://user2027.r-project.org/), because it's in Chile XD.
+
+I also remembered what `erre` was about: giving dplyr, or parts of the tidyverse,
+Spanish function names to make teaching easier. Something like `filtrar()`
+and `seleccionar()`. Maybe it's time to revisit that idea.
+
+I found related efforts worth looking at, like
+[`datos`](https://cienciadedatos.github.io/datos/), which provides practice
+datasets in Spanish. Translating the verbs was the part I wanted to experiment
+with. I haven't identified a maintained equivalent of that idea in this search
+yet. I'd like to keep looking before starting again and see where this could
+still help.
+
+```{r}
+#| label: generate-goals-preview
+#| include: false
+
+# Mark only the two items confirmed in the 2026 update.
+completed <- c(6, 8)
+y <- seq(.86, .14, length.out = 8)
+png("blog/posts/2017-01-06-2017-goals/images/preview.png",
+    width = 720, height = 600, bg = "#6A1B9A")
+par(mar = rep(0, 4))
+plot.new()
+plot.window(xlim = c(0, 1), ylim = c(0, 1), asp = 1)
+for (i in seq_along(y)) {
+  rect(.16, y[i] - .022, .205, y[i] + .022,
+       border = "#E1BEE7", col = NA, lwd = 2)
+  segments(.27, y[i], .83, y[i], col = "#CE93D8", lwd = 3)
+  if (i %in% completed) {
+    lines(c(.165, .18, .213), y[i] + c(0, -.015, .022),
+          col = "#A7F3D0", lwd = 4)
+    segments(.26, y[i], .84, y[i], col = "#A7F3D0", lwd = 2)
+  }
+}
+dev.off()
+```
+
+## References
+
+- useR! 2027 organizers. [useR! 2027 in Santiago](https://user2027.r-project.org/) — the conference I'm hoping to attend.
+- The `datos` contributors. [datos](https://cienciadedatos.github.io/datos/) — Spanish translations of practice datasets.

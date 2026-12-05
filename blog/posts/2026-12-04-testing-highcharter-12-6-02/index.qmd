@@ -17,7 +17,7 @@ image-alt: Two simulated series with a common observation highlighted in both pa
 #| include: false
 
 source("blog/_R/post_setup.R")
-install_missing_packages(c("highcharter", "purrr", "tibble", "ggplot2"))
+install_missing_packages(c("highcharter", "dplyr", "tibble", "ggplot2"))
 set_plot_accent_color("#00838F")
 dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-02/images", showWarnings = FALSE)
 ```
@@ -25,12 +25,12 @@ dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-02/images", showWarni
 In [#01](../2026-12-04-testing-highcharter-12-6-01/index.qmd), four panels lived
 inside a single chart. Now I want two separate charts to move together.
 
-One will show the level of a simulated series. The other will show its change
-from the previous observation. When something catches my eye in one chart,
+One will show a simulated AR(1) series, $X_t = 0.75 X_{t-1} + \varepsilon_t$.
+The other will show its first difference, $\Delta X_t = X_t - X_{t-1}$. When something catches my eye in one chart,
 I'd like to find the same observation in the other. That's the little test
 for `hc_connect()`.
 
-## A level and its change
+## Simulate an AR(1) process and difference it
 
 Let's simulate an AR(1) process and calculate its first difference. We'll
 start both charts at observation 2, where that first change is defined.
@@ -39,7 +39,7 @@ start both charts at observation 2, where that first change is defined.
 #| label: prepare-level-and-change
 
 library(highcharter)
-library(purrr)
+library(dplyr)
 library(ggplot2)
 
 set.seed(12602)
@@ -47,7 +47,9 @@ level_values <- as.numeric(arima.sim(model = list(ar = .75), n = 300))
 data <- tibble::tibble(
   time = seq_along(level_values)[-1],
   level = level_values[-1],
-  change = diff(level_values)
+  change = diff(level_values),
+  # Recover the innovations from the known simulation coefficient.
+  innovation = level_values[-1] - .75 * head(level_values, -1)
 )
 head(data)
 ```
@@ -59,8 +61,13 @@ their Y values mean different things.
 ## Connect the widgets
 
 Both charts need the same group name and the interactions we want to share.
-Here those are hover and horizontal zoom. Each chart keeps its own vertical
-scale and its own data.
+Here those are hover and horizontal zoom. The group name is just an arbitrary,
+non-empty string: `"ar1"` is enough, as long as it is the same in every widget.
+Each chart keeps its own vertical scale and its own data.
+
+For the series data, `select()` alone would retain names such as `time` and
+`level`. Highcharts expects `x` and `y`, so we rename those columns with
+`transmute()` before calling `list_parse()`.
 
 ```{r}
 #| label: define-connected-chart-defaults
@@ -70,7 +77,7 @@ common <- highchart() |>
   hc_xAxis(title = list(text = "Observation"), crosshair = TRUE) |>
   hc_legend(enabled = FALSE) |>
   hc_tooltip(shared = TRUE, table = TRUE, valueDecimals = 2) |>
-  hc_connect("feature-02-level-change", sync = c("hover", "zoom")) |>
+  hc_connect("ar1", sync = c("hover", "zoom")) |>
   hc_size(height = 340)
 ```
 
@@ -81,31 +88,58 @@ level first.
 #| label: show-connected-level
 
 common |>
-  hc_title(text = "The level") |>
-  hc_yAxis(title = list(text = "Level")) |>
+  hc_title(text = "Simulated AR(1) series") |>
+  hc_yAxis(title = list(text = "X(t)")) |>
   hc_add_series(
-    data = map2(data$time, data$level, function(x, y) list(x, y)),
-    name = "Level", id = "level"
+    data = data |> transmute(x = time, y = level) |> list_parse(),
+    name = "Simulated AR(1)", id = "level"
   )
 ```
 
-And now its change, in a second widget.
+Now apply first-order differencing. This is a transformation of the simulated
+series, not the innovation itself: $\Delta X_t = -0.25 X_{t-1} + \varepsilon_t$.
 
 ```{r}
 #| label: show-connected-change
 
 common |>
-  hc_title(text = "The change") |>
-  hc_yAxis(title = list(text = "Change")) |>
+  hc_title(text = "First-order differencing") |>
+  hc_yAxis(title = list(text = "Delta X(t)")) |>
   hc_add_series(
-    data = map2(data$time, data$change, function(x, y) list(x, y)),
-    name = "Change", id = "change", color = "#D84315"
+    data = data |> transmute(x = time, y = change) |> list_parse(),
+    name = "First difference", id = "change", color = "#D84315"
   )
 ```
 
-Hover over a point: both tooltips and crosshairs should follow that same
-observation. Then drag horizontally in either chart to zoom. The other chart
-follows, and resetting the zoom in one also resets the other.
+For comparison, we can recover the innovations using the known coefficient:
+$\varepsilon_t = X_t - 0.75 X_{t-1}$. Let's put that third chart in the margin,
+using Quarto's native `column: margin`. It belongs to the same connected group.
+
+```{r}
+#| label: prepare-connected-innovations
+
+innovations_chart <- common |>
+  hc_title(text = "Innovations", style = list(fontSize = "13px")) |>
+  hc_yAxis(title = list(text = "")) |>
+  hc_xAxis(title = list(text = "")) |>
+  hc_add_series(
+    data = data |> transmute(x = time, y = innovation) |> list_parse(),
+    name = "Innovation", color = "#6A1B9A"
+  ) |>
+  hc_size(height = 210)
+```
+
+```{r}
+#| label: show-connected-innovations
+#| column: margin
+#| echo: false
+
+innovations_chart
+```
+
+Hover over a point: all three tooltips and crosshairs should follow that same
+observation. Then drag horizontally in any chart to zoom. The other charts
+follow, and resetting the zoom in one also resets the others.
 
 It works without a custom event handler in this post. The shared group is
 enough. For #01, we needed one clock to share the random shocks; here we're
@@ -147,3 +181,4 @@ ggsave("blog/posts/2026-12-04-testing-highcharter-12-6-02/images/preview.png",
 
 - Kunst, J. [hc_connect](https://jkunst.com/highcharter/reference/hc_connect.html) — exact-X matching, shared hover and zoom across widgets.
 - R Core Team. [arima.sim](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/arima.sim.html) — the simulated AR(1) series used here.
+- Quarto. [Article layout](https://quarto.org/docs/authoring/article-layout.html) — placing the innovation chart in the margin.

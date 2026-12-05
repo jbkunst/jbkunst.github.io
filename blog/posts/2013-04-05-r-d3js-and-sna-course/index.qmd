@@ -35,11 +35,12 @@ JavaScript, so I decided to make a very little app to keep learning this
 library and show different measures of centrality for each node in a set of
 four toy networks, using size, color or a label.
 
-::: {.column-page}
+:::: {.column-page}
+::: {layout="[30,70]"}
 ```{=html}
-<div id="sna-network" aria-label="Four toy networks with adjustable node size, color and labels"></div>
+<div>
 <div class="row g-3">
-  <div class="col-md-4">
+  <div class="col-12">
     <label for="sna-size" class="form-label">Size</label>
     <select id="sna-size" class="form-select form-select-sm"></select>
     <div class="row g-2 mt-1">
@@ -47,7 +48,7 @@ four toy networks, using size, color or a label.
       <div class="col"><label for="sna-size-max" class="form-label">Maximum</label><input id="sna-size-max" class="form-control form-control-sm" type="number" min="1" max="20" value="10"></div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-12">
     <label for="sna-color" class="form-label">Color</label>
     <select id="sna-color" class="form-select form-select-sm"></select>
     <div class="row g-2 mt-1">
@@ -55,7 +56,7 @@ four toy networks, using size, color or a label.
       <div class="col"><label for="sna-color-max" class="form-label">To</label><select id="sna-color-max" class="form-select form-select-sm"></select></div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-12">
     <label for="sna-label" class="form-label">Label</label>
     <select id="sna-label" class="form-select form-select-sm"></select>
     <div class="row g-2 mt-1">
@@ -64,8 +65,14 @@ four toy networks, using size, color or a label.
     </div>
   </div>
 </div>
+</div>
+```
+
+```{=html}
+<div id="sna-network" aria-label="Four toy networks with adjustable node size, color and labels"></div>
 ```
 :::
+::::
 
 Now, the R code to make the data:
 

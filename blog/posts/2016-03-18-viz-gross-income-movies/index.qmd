@@ -64,8 +64,7 @@ you want to test the visualizations with 1000 movies) and then, for each movie e
 the *daily* chart section which containts for every day since the release date the gross
 income per day! This is just fantastic. So here we go!!
 
-![gogo](images/gogo.gif)
-[image source](http://giphy.com/gifs/rockymovie-movie-rocky-sylvester-stallone-1iTH1WIUjM0VATSw)
+![gogo. [Image source](https://giphy.com/gifs/rockymovie-movie-rocky-sylvester-stallone-1iTH1WIUjM0VATSw)](images/gogo.gif)
 
 
 The code below records the original scraping approach. For this restored
@@ -507,20 +506,22 @@ hcgross <- highchart() %>%
   ) %>% 
   hc_add_theme(hc_theme("smpl")) 
 
-hcgross1 <- hcgross %>% 
-  hc_title(text = tt1) %>%
-  hc_subtitle(text = stt1) %>%
-  hc_xAxis(title = list(text = "Date")) %>%
-  hc_xAxis(type = "datetime")
-
 hcgross2 <- hcgross %>% 
   hc_title(text = tt1) %>% 
-  hc_subtitle(text = stt2) %>%
-  hc_xAxis(title = list(text = "Days since release")) %>% 
-  hc_tooltip(headerFormat = as.character(tags$small("{point.key} days sinsce release")))
+  hc_subtitle(text = "Top 5% by US gross or recorded theatrical run") %>%
+  hc_xAxis(title = list(text = "Years since release")) %>% 
+  hc_tooltip(headerFormat = as.character(tags$small("{point.key:.2f} years since release")))
 
-for (id in unique(dfgross$box_id)) {
-  # for (id in head(unique(dfgross$box_id), 10)) {
+# Use the top 5% of each ranking, then take their union.
+# Repeated appearances are removed, so each movie is drawn once.
+selected_movies <- bind_rows(
+  dfmovie %>% slice_max(gross, prop = .05, with_ties = FALSE),
+  dfmovie %>% filter(!is.na(max_day)) %>%
+    slice_max(max_day, prop = .05, with_ties = FALSE)
+) %>%
+  distinct(box_id, .keep_all = TRUE)
+
+for (id in selected_movies$box_id) {
   
   message(id)
   dfaux <- dfgross %>% filter(box_id == id)
@@ -531,15 +532,10 @@ for (id in unique(dfgross$box_id)) {
   
   showlabel <- id %in% movieslbl
   
-  hcgross1  <- hcgross1 %>% 
-    hc_add_series(data = map2(datetime_to_timestamp(dfaux$date2), dfaux$gross_to_date,
-                              function(x, y) list(x, y)), type = "line",
-                              name = id, showInLegend = FALSE,
-                              extra = dsmov,  showlabel = showlabel,
-                              color = hex_to_rgba(dsmov$img_main_color, 0.52))
-  
   hcgross2  <- hcgross2 %>% 
-    hc_add_series(data = dfaux %>% select(day_number, gross_to_date) %>% list_parse(keep_names = FALSE),
+    hc_add_series(data = dfaux %>%
+                   transmute(x = day_number / 365, y = gross_to_date) %>%
+                   list_parse(),
                  name = id, showInLegend = FALSE, marker = list(enabled = FALSE),
                  extra = dsmov, showlabel = showlabel,
                  color = hex_to_rgba(dsmov$img_main_color, 0.25))
@@ -548,12 +544,12 @@ for (id in unique(dfgross$box_id)) {
 
 ```
 
-```{r}
-#| label: show-interactive-gross-by-date
-#| column: page
-
-hcgross1
-```
+For the final interactive chart, let's combine the **top 5% by total US gross**
+and the **top 5% by recorded days in theaters**. A movie can qualify through
+either ranking; it does not need to be in both. Missing run lengths are
+excluded from the duration ranking. We keep all daily observations for each
+selected movie. The chart uses
+`day_number / 365`, so its horizontal axis is in years since release.
 
 ```{r}
 #| label: show-interactive-gross-by-day
@@ -562,16 +558,14 @@ hcgross1
 hcgross2
 ```
 
-![OhYeah](images/oh-yeah.gif)
-[image source](http://giphy.com/gifs/disneypixar-disney-pixar-Nyq5doqdeTS4E)
+![OhYeah. [Image source](https://giphy.com/gifs/disneypixar-disney-pixar-Nyq5doqdeTS4E)](images/oh-yeah.gif)
 
 What do you think? I love see how R can make (almost!) (with ggplot2 and 
 highcharter) ready-to-publish plots and charts!
 
 See you next time!
 
-![goodbye](images/goodbye.gif)
-[image source](http://giphy.com/gifs/star-wars-goodbye-movie-10QbzBy3KKAw36)
+![goodbye. [Image source](https://giphy.com/gifs/star-wars-goodbye-movie-10QbzBy3KKAw36)](images/goodbye.gif)
 
 
 ## References

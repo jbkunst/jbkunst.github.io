@@ -169,9 +169,12 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <p>I took the <a href="https://www.coursera.org/course/sna">SNA course</a> by <a href="https://www.ladamic.com/">Lada Adamic</a> on Coursera. It’s a super interesting course. In fact, I was using networks only as a visualization tool, and that makes me a little bit embarrassed because there is more, a lot more. You can detect communities, find more central nodes and get a lot of other information. So there are a lot of reasons to look at the course.</p>
 <p>On the other hand, I like the D3 JavaScript library. Recently I was learning JavaScript, so I decided to make a very little app to keep learning this library and show different measures of centrality for each node in a set of four toy networks, using size, color or a label.</p>
 <div class="column-page">
-<div id="sna-network" aria-label="Four toy networks with adjustable node size, color and labels"></div>
+<div class="quarto-layout-panel" data-layout="[30,70]">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 30.0%;justify-content: flex-start;">
+<div>
 <div class="row g-3">
-  <div class="col-md-4">
+  <div class="col-12">
     <label for="sna-size" class="form-label">Size</label>
     <select id="sna-size" class="form-select form-select-sm"></select><div class="row g-2 mt-1">
       <div class="col">
@@ -182,7 +185,7 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 </div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-12">
     <label for="sna-color" class="form-label">Color</label>
     <select id="sna-color" class="form-select form-select-sm"></select><div class="row g-2 mt-1">
       <div class="col">
@@ -193,7 +196,7 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 </div>
     </div>
   </div>
-  <div class="col-md-4">
+  <div class="col-12">
     <label for="sna-label" class="form-label">Label</label>
     <select id="sna-label" class="form-select form-select-sm"></select><div class="row g-2 mt-1">
       <div class="col">
@@ -204,6 +207,13 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 </div>
     </div>
   </div>
+</div>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 70.0%;justify-content: flex-start;">
+<div id="sna-network" aria-label="Four toy networks with adjustable node size, color and labels"></div>
+</div>
+</div>
 </div>
 </div>
 <p>Now, the R code to make the data:</p>

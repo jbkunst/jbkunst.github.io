@@ -65,9 +65,9 @@ Here those are hover and horizontal zoom. The group name is just an arbitrary,
 non-empty string: `"ar1"` is enough, as long as it is the same in every widget.
 Each chart keeps its own vertical scale and its own data.
 
-For the series data, `select()` alone would retain names such as `time` and
-`level`. Highcharts expects `x` and `y`, so we rename those columns with
-`transmute()` before calling `list_parse()`.
+For the series data, select the time column first and the values second.
+`list_parse(keep_names = FALSE)` converts each row to an unnamed `[x, y]`
+pair, so the original column names do not matter.
 
 ```{r}
 #| label: define-connected-chart-defaults
@@ -94,7 +94,7 @@ innovations_chart <- common |>
   hc_yAxis(visible = FALSE) |>
   hc_xAxis(visible = FALSE) |>
   hc_add_series(
-    data = data |> transmute(x = time, y = innovation) |> list_parse(),
+    data = data |> select(time, innovation) |> list_parse(keep_names = FALSE),
     name = "Innovation", color = "#6A1B9A", lineWidth = .6,
     # Keep the sparkline unchanged when any connected chart is hovered.
     marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
@@ -114,7 +114,7 @@ simulated_chart <- common |>
   hc_title(text = "Simulated AR(1) series") |>
   hc_yAxis(title = list(text = "X(t)")) |>
   hc_add_series(
-    data = data |> transmute(x = time, y = level) |> list_parse(),
+    data = data |> select(time, level) |> list_parse(keep_names = FALSE),
     name = "Simulated AR(1)", id = "level"
   )
 ```
@@ -138,11 +138,7 @@ Now apply first-order differencing. This is a transformation of the simulated
 series. It is different from the innovation in the margin:
 
 $$
-\begin{aligned}
-\Delta X_t &= X_t - X_{t-1} \\
-           &= -0.25 X_{t-1} + \varepsilon_t, \\
-\varepsilon_t &= X_t - 0.75 X_{t-1}.
-\end{aligned}
+\Delta X_t = -0.25 X_{t-1} + \varepsilon_t.
 $$
 
 First-order differencing uses a coefficient of 1 on the lagged observation;
@@ -155,7 +151,7 @@ common |>
   hc_title(text = "First-order differencing") |>
   hc_yAxis(title = list(text = "Delta X(t)")) |>
   hc_add_series(
-    data = data |> transmute(x = time, y = change) |> list_parse(),
+    data = data |> select(time, change) |> list_parse(keep_names = FALSE),
     name = "First difference", id = "change", color = "#D84315"
   )
 ```

@@ -5,7 +5,7 @@ author: Joshua Kunst
 date: 2026-12-04
 categories: [R, highcharter, data-visualization, minipost]
 lang: en
-draft: true
+draft: false
 image: images/preview.png
 image-alt: Cropped detail of colored metro-style lines and white-centered markers on a pale background.
 ---

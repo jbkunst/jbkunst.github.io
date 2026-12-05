@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Joshua Kunst">
+<meta name="dcterms.date" content="2026-12-04">
+<meta name="description" content="Growing networks, but where’s the metro plot?">
+<title>Vibing with metro growth – Joshua Kunst</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-15034f6797788032fb30af79c1021f8b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-ECZ9XLT78C"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
+</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="../../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="../../../site_libs/jquery-3.5.1/jquery.min.js"></script><script src="../../../site_libs/proj4js-2.3.15/proj4.js"></script><link href="../../../site_libs/highcharts-12.6.2/highcharts/custom/tooltip.css" rel="stylesheet">
+<script src="../../../site_libs/highcharts-12.6.2/highcharter-bundle.js"></script><script src="../../../site_libs/highcharts-12.6.2/highcharts/custom/reset.js"></script><script src="../../../site_libs/highcharts-12.6.2/highcharts/custom/highcharter-widget.js"></script><script src="../../../site_libs/highchart-binding-0.12.6.1/highchart.js"></script><link href="../../../site_libs/highcharter-font-roboto-5.3.0.1/font.css" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/navbar.css">
+<link rel="stylesheet" href="../../../assets/css/blog.css">
+</head>
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark" aria-label="Site"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">jk</span>
+    </a>
+  </div>
+          <ul class="navbar-nav navbar-nav-scroll ms-auto">
+<li class="nav-item">
+    <a class="nav-link" href="../../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+</ul>
+<div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Vibing with metro growth</h1>
+                  <div>
+        <div class="description">
+          Growing networks, but where’s the metro plot?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">R</div>
+                <div class="quarto-category">highcharter</div>
+                <div class="quarto-category">data-visualization</div>
+                <div class="quarto-category">minipost</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Joshua Kunst </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 4, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content" tabindex="-1"><script>document.body.style.setProperty("--blog-background", "#080C13")</script><p>I was playing with <a href="https://vibes.highcharts.com/p/how-six-great-metros-grew-5541fee8-ccf7-4d98-acd6-9c83296b918c">How Six Great Metros Grew</a>, an interactive piece on Highcharts Vibes. Six networks grow on maps while you move through the years. London gets a head start; Beijing catches up rather quickly.</p>
+<p>While watching, I thought: <em>I could plot the length of each network by year!</em> There was my next little project. Then I scrolled down. The chart was already there. Of course it was.</p>
+<p>Well, there goes my idea. But wait… they missed the chance to make a <strong>metro plot</strong>. What’s a metro plot? A line chart with little white-centered circles, like stations on a metro map. That’s what I’m calling it, anyway :P.</p>
+<p>And since I was going to borrow the data, I wanted to add Santiago, Mexico City, Madrid, and Tokyo to the comparison. For Tokyo, I’m combining Tokyo Metro and Toei Subway, leaving the suburban railways out.</p>
+<section id="first-the-tracks" class="level2"><h2 class="anchored" data-anchor-id="first-the-tracks">First, the tracks</h2>
+<p>Citylines has a public API, so let’s get the sections directly from there and select the networks we want.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://purrr.tidyverse.org/">purrr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://readr.tidyverse.org">readr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://jkunst.com/highcharter/">highcharter</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://httr2.r-lib.org">httr2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://jeroen.r-universe.dev/jsonlite">jsonlite</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<details class="code-fold"><summary>Download and prepare the API data</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Keep a local snapshot, so each run uses the same source data.</span></span>
+<span><span class="co"># Delete a snapshot file to request a fresh copy from its endpoint.</span></span>
+<span><span class="va">fetch_snapshot</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">url</span>, <span class="va">snapshot</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html">file.exists</a></span><span class="op">(</span><span class="va">snapshot</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/httr2/man/request.html">request</a></span><span class="op">(</span><span class="va">url</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/httr2/man/req_user_agent.html">req_user_agent</a></span><span class="op">(</span><span class="st">"Mozilla/5.0 (metro-growth-example)"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/httr2/man/req_timeout.html">req_timeout</a></span><span class="op">(</span><span class="fl">60</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/httr2/man/req_perform.html">req_perform</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">snapshot</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/readLines.html">readLines</a></span><span class="op">(</span><span class="va">snapshot</span>, warn <span class="op">=</span> <span class="cn">FALSE</span>, encoding <span class="op">=</span> <span class="st">"UTF-8"</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">city_systems</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span>  <span class="op">~</span><span class="va">slug</span>, <span class="op">~</span><span class="va">city</span>, <span class="op">~</span><span class="va">systems</span>,</span>
+<span>  <span class="st">"london"</span>, <span class="st">"London"</span>, <span class="st">"(TfL) Underground"</span>,</span>
+<span>  <span class="co"># Nord-Sud's lines became part of the Paris metro; include their earlier history.</span></span>
+<span>  <span class="st">"paris"</span>, <span class="st">"Paris"</span>, <span class="st">"M\u00e9tro de Paris|Nord-Sud"</span>,</span>
+<span>  <span class="st">"moscow"</span>, <span class="st">"Moscow"</span>, <span class="st">"Moscow Metro"</span>,</span>
+<span>  <span class="st">"beijing"</span>, <span class="st">"Beijing"</span>, <span class="st">"Beijing Subway"</span>,</span>
+<span>  <span class="st">"los-angeles"</span>, <span class="st">"Los Angeles"</span>, <span class="st">"LA Metro Rail"</span>,</span>
+<span>  <span class="st">"tokyo"</span>, <span class="st">"Tokyo"</span>, <span class="st">"Tokyo Metro|Toei Subway"</span>,</span>
+<span>  <span class="st">"santiago-de-chile"</span>, <span class="st">"Santiago"</span>, <span class="st">"Metro de Santiago"</span>,</span>
+<span>  <span class="st">"mexico-city"</span>, <span class="st">"Mexico City"</span>, <span class="st">"Sistema de Transporte Colectivo (STC)"</span>,</span>
+<span>  <span class="st">"madrid"</span>, <span class="st">"Madrid"</span>, <span class="st">"Metro"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">citylines_sections</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/bind_rows.html">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">city_systems</span><span class="op">)</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">i</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">city_data</span> <span class="op">&lt;-</span> <span class="va">city_systems</span><span class="op">[</span><span class="va">i</span>, <span class="op">]</span></span>
+<span>  <span class="va">selected_systems</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/strsplit.html">strsplit</a></span><span class="op">(</span><span class="va">city_data</span><span class="op">$</span><span class="va">systems</span>, <span class="st">"|"</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span>  <span class="va">response</span> <span class="op">&lt;-</span> <span class="fu">fetch_snapshot</span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"https://www.citylines.co/api/"</span>, <span class="va">city_data</span><span class="op">$</span><span class="va">slug</span>, <span class="st">"/raw_source/sections"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span></span>
+<span>      <span class="st">"blog/posts/2026-12-04-vibing-with-metro-growth/data/sources/"</span>,</span>
+<span>      <span class="va">city_data</span><span class="op">$</span><span class="va">slug</span>, <span class="st">".json"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html">fromJSON</a></span><span class="op">(</span>simplifyVector <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/bind_rows.html">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">response</span><span class="op">$</span><span class="va">features</span>, <span class="kw">function</span><span class="op">(</span><span class="va">feature</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">section</span> <span class="op">&lt;-</span> <span class="va">feature</span><span class="op">$</span><span class="va">properties</span></span>
+<span>    <span class="va">metro_lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/funprog.html">Filter</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">line</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">line</span><span class="op">$</span><span class="va">system</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="va">selected_systems</span></span>
+<span>    <span class="op">}</span>, <span class="va">section</span><span class="op">$</span><span class="va">lines</span><span class="op">)</span></span>
+<span></span>
+<span>    <span class="co"># Exclude planned sections and those without a known opening year.</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">metro_lines</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/NULL.html">is.null</a></span><span class="op">(</span><span class="va">section</span><span class="op">$</span><span class="va">opening</span><span class="op">)</span> <span class="op">||</span></span>
+<span>        <span class="va">section</span><span class="op">$</span><span class="va">opening</span> <span class="op">&lt;=</span> <span class="fl">0</span> <span class="op">||</span> <span class="va">section</span><span class="op">$</span><span class="va">opening</span> <span class="op">&gt;</span> <span class="fl">2026</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span>    <span class="co"># Track when this section belonged to the selected network, not just</span></span>
+<span>    <span class="co"># when the physical railway first opened under a different operator.</span></span>
+<span>    <span class="va">intervals</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/bind_rows.html">bind_rows</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">lapply</a></span><span class="op">(</span><span class="va">metro_lines</span>, <span class="kw">function</span><span class="op">(</span><span class="va">line</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tibble.html">tibble</a></span><span class="op">(</span></span>
+<span>        opening <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">section</span><span class="op">$</span><span class="va">opening</span>, <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html">is.null</a></span><span class="op">(</span><span class="va">line</span><span class="op">$</span><span class="va">from</span><span class="op">)</span><span class="op">)</span> <span class="fl">0</span> <span class="kw">else</span> <span class="va">line</span><span class="op">$</span><span class="va">from</span><span class="op">)</span>,</span>
+<span>        closure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span></span>
+<span>          <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html">is.null</a></span><span class="op">(</span><span class="va">section</span><span class="op">$</span><span class="va">closure</span><span class="op">)</span><span class="op">)</span> <span class="fl">999999</span> <span class="kw">else</span> <span class="va">section</span><span class="op">$</span><span class="va">closure</span>,</span>
+<span>          <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html">is.null</a></span><span class="op">(</span><span class="va">line</span><span class="op">$</span><span class="va">to</span><span class="op">)</span><span class="op">)</span> <span class="fl">999999</span> <span class="kw">else</span> <span class="va">line</span><span class="op">$</span><span class="va">to</span></span>
+<span>        <span class="op">)</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">}</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">opening</span> <span class="op">&lt;</span> <span class="va">closure</span>, <span class="va">opening</span> <span class="op">&lt;=</span> <span class="fl">2026</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="va">opening</span>, <span class="va">closure</span><span class="op">)</span></span>
+<span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">intervals</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="cn">NULL</span><span class="op">)</span></span>
+<span></span>
+<span>    <span class="co"># Merge overlapping or adjoining service periods. Shared tracks must</span></span>
+<span>    <span class="co"># count once in any given year, even when several metro lines use them.</span></span>
+<span>    <span class="va">periods</span> <span class="op">&lt;-</span> <span class="va">intervals</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">j</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">intervals</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">last</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">periods</span><span class="op">)</span></span>
+<span>      <span class="kw">if</span> <span class="op">(</span><span class="va">intervals</span><span class="op">$</span><span class="va">opening</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="va">periods</span><span class="op">$</span><span class="va">closure</span><span class="op">[</span><span class="va">last</span><span class="op">]</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="va">periods</span><span class="op">$</span><span class="va">closure</span><span class="op">[</span><span class="va">last</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">periods</span><span class="op">$</span><span class="va">closure</span><span class="op">[</span><span class="va">last</span><span class="op">]</span>, <span class="va">intervals</span><span class="op">$</span><span class="va">closure</span><span class="op">[</span><span class="va">j</span><span class="op">]</span><span class="op">)</span></span>
+<span>      <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>        <span class="va">periods</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/bind_rows.html">bind_rows</a></span><span class="op">(</span><span class="va">periods</span>, <span class="va">intervals</span><span class="op">[</span><span class="va">j</span>, <span class="op">]</span><span class="op">)</span></span>
+<span>      <span class="op">}</span></span>
+<span>    <span class="op">}</span></span>
+<span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tibble.html">tibble</a></span><span class="op">(</span></span>
+<span>      city <span class="op">=</span> <span class="va">city_data</span><span class="op">$</span><span class="va">city</span>, system <span class="op">=</span> <span class="va">city_data</span><span class="op">$</span><span class="va">systems</span>,</span>
+<span>      section_id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"citylines-"</span>, <span class="va">section</span><span class="op">$</span><span class="va">id</span>, <span class="st">"-"</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">periods</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      opening <span class="op">=</span> <span class="va">periods</span><span class="op">$</span><span class="va">opening</span>,</span>
+<span>      <span class="co"># Citylines uses 999999 when a section has no closing year.</span></span>
+<span>      closure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/if_else.html">if_else</a></span><span class="op">(</span><span class="va">periods</span><span class="op">$</span><span class="va">closure</span> <span class="op">&gt;=</span> <span class="fl">999999</span>, <span class="cn">NA_real_</span>, <span class="va">periods</span><span class="op">$</span><span class="va">closure</span><span class="op">)</span>,</span>
+<span>      <span class="co"># Citylines reports metres; convert them to kilometres.</span></span>
+<span>      length_km <span class="op">=</span> <span class="va">section</span><span class="op">$</span><span class="va">length</span> <span class="op">/</span> <span class="fl">1000</span>,</span>
+<span>      source <span class="op">=</span> <span class="st">"Citylines, retrieved 2026-12-04"</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">sections</span> <span class="op">&lt;-</span> <span class="va">citylines_sections</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/readr/man/write_delim.html">write_csv</a></span><span class="op">(</span></span>
+<span>  <span class="va">sections</span>,</span>
+<span>  <span class="st">"blog/posts/2026-12-04-vibing-with-metro-growth/data/metro-sections.csv"</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Each row is a mapped section’s continuous period of metro service, with an opening year, an optional closing year, and a length in kilometres. Some tracks started as ordinary railways, so their metro service can begin later than the track itself. Here’s what we got:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sections</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="va">city</span>, <span class="va">opening</span>, <span class="va">closure</span>, <span class="va">length_km</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/slice.html">slice_head</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 6 x 4
+  city   opening closure length_km
+  &lt;chr&gt;    &lt;dbl&gt;   &lt;dbl&gt;     &lt;dbl&gt;
+1 London    1884    1990     0.428
+2 London    1884    1990     1.50 
+3 London    1868      NA     0.131
+4 London    1969      NA     0.929
+5 London    1868      NA     0.538
+6 London    1892      NA     1.91 </code></pre>
+</div>
+</div>
+<p>To get a network’s length in a given year, add the sections that were open then. A closed section no longer counts. This measures <strong>kilometres open in each year</strong>, rather than kilometres built during that year.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">network_by_year</span> <span class="op">&lt;-</span> <span class="va">sections</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/reframe.html">reframe</a></span><span class="op">(</span></span>
+<span>    year <span class="op">=</span> <span class="fl">1860</span><span class="op">:</span><span class="fl">2026</span>,</span>
+<span>    km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">vapply</a></span><span class="op">(</span><span class="va">year</span>, <span class="kw">function</span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="co"># A section stops counting in its closing year, as in the original.</span></span>
+<span>      <span class="va">open</span> <span class="op">&lt;-</span> <span class="va">opening</span> <span class="op">&lt;=</span> <span class="va">y</span> <span class="op">&amp;</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">closure</span><span class="op">)</span> <span class="op">|</span> <span class="va">closure</span> <span class="op">&gt;</span> <span class="va">y</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">[</span><span class="va">open</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    first_year <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">opening</span><span class="op">)</span>,</span>
+<span>    .by <span class="op">=</span> <span class="va">city</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">network_length</span> <span class="op">&lt;-</span> <span class="va">network_by_year</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># Start each line when its network opens, rather than at a long row of zeros.</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">year</span> <span class="op">&gt;=</span> <span class="va">first_year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="va">city</span>, <span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    <span class="co"># Mark changes, not every unchanged year: those are our "stations".</span></span>
+<span>    station <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/row_number.html">row_number</a></span><span class="op">(</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">km</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/lead-lag.html">lag</a></span><span class="op">(</span><span class="va">km</span><span class="op">)</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0.001</span>,</span>
+<span>    .by <span class="op">=</span> <span class="va">city</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Include zero before a network opens, so the set of cities stays constant.</span></span>
+<span><span class="va">navigator_mean</span> <span class="op">&lt;-</span> <span class="va">network_by_year</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/summarise.html">summarise</a></span><span class="op">(</span>km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">km</span><span class="op">)</span>, .by <span class="op">=</span> <span class="va">year</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>These are collaborative, mapped lengths, not audited official network totals; some later extensions may be missing. The selection also mixes metro and light rail in Los Angeles. This isn’t a ranking of the world’s largest metros.</p>
+</section><section id="now-the-stations" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="now-the-stations">Now, the stations</h2>
+<p>Each city gets one color. The lines keep their actual values; the metro-map part is just the white centers and colored rims. I only add a circle when the length changes, so a long pause doesn’t become a pile of stations.</p>
+<div class="cell column-screen-inset">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">city_colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  <span class="co"># Navy from the UK flag, and teal inspired by Paris public transport.</span></span>
+<span>  <span class="st">"London"</span> <span class="op">=</span> <span class="st">"#012169"</span>, <span class="st">"Paris"</span> <span class="op">=</span> <span class="st">"#00A88F"</span>,</span>
+<span>  <span class="co"># Blue and red inspired by the Russian and Chinese flags.</span></span>
+<span>  <span class="st">"Moscow"</span> <span class="op">=</span> <span class="st">"#0039A6"</span>, <span class="st">"Beijing"</span> <span class="op">=</span> <span class="st">"#DE2910"</span>,</span>
+<span>  <span class="co"># Lakers purple for LA; a deeper metro-inspired red for Santiago.</span></span>
+<span>  <span class="st">"Los Angeles"</span> <span class="op">=</span> <span class="st">"#552583"</span>, <span class="st">"Santiago"</span> <span class="op">=</span> <span class="st">"#A6192E"</span>,</span>
+<span>  <span class="co"># Green and yellow from the Mexican and Spanish flag palettes.</span></span>
+<span>  <span class="st">"Mexico City"</span> <span class="op">=</span> <span class="st">"#006847"</span>, <span class="st">"Madrid"</span> <span class="op">=</span> <span class="st">"#F1BF00"</span>,</span>
+<span>  <span class="co"># Light blue inspired by Tokyo Metro.</span></span>
+<span>  <span class="st">"Tokyo"</span> <span class="op">=</span> <span class="st">"#00A7DB"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Keep one observation per year for the shared tooltip, even without a marker.</span></span>
+<span><span class="va">metro_series</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/purrr/man/map2.html">map2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">city_colors</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="va">city_colors</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">city_name</span>, <span class="va">city_color</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">city_data</span> <span class="op">&lt;-</span> <span class="va">network_length</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">city</span> <span class="op">==</span> <span class="va">city_name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/transmute.html">transmute</a></span><span class="op">(</span></span>
+<span>      <span class="co"># Calendar range buttons and the navigator use real dates.</span></span>
+<span>      x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/datetime_to_timestamp.html">datetime_to_timestamp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="va">year</span>, <span class="st">"-01-01"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="va">km</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      <span class="va">station</span></span>
+<span>    <span class="op">)</span></span>
+<span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="va">city_name</span>,</span>
+<span>    color <span class="op">=</span> <span class="va">city_color</span>,</span>
+<span>    marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>lineColor <span class="op">=</span> <span class="va">city_color</span><span class="op">)</span>,</span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/purrr/man/pmap.html">pmap</a></span><span class="op">(</span><span class="va">city_data</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, <span class="va">station</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>        x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>,</span>
+<span>        marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="va">station</span><span class="op">)</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">}</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Double the previous 480 px height to give the "stations" more space.</span></span>
+<span><span class="va">metro_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/highchart.html">highchart</a></span><span class="op">(</span>height <span class="op">=</span> <span class="fl">960</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># Use a white canvas, like a printed transit map.</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_chart.html">hc_chart</a></span><span class="op">(</span></span>
+<span>    type <span class="op">=</span> <span class="st">"line"</span>, backgroundColor <span class="op">=</span> <span class="st">"#FFFFFF"</span>, plotBackgroundColor <span class="op">=</span> <span class="st">"#FFFFFF"</span>,</span>
+<span>    zooming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_xAxis.html">hc_xAxis</a></span><span class="op">(</span></span>
+<span>    type <span class="op">=</span> <span class="st">"datetime"</span>, title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>,</span>
+<span>    min <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/datetime_to_timestamp.html">datetime_to_timestamp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="st">"2006-01-01"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/datetime_to_timestamp.html">datetime_to_timestamp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="st">"2026-01-01"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"{value:%Y}"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_yAxis.html">hc_yAxis</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Kilometres of network open"</span><span class="op">)</span>, min <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>format <span class="op">=</span> <span class="st">"{value} km"</span><span class="op">)</span>,</span>
+<span>    gridLineColor <span class="op">=</span> <span class="st">"#EDF0F3"</span>,</span>
+<span>    opposite <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_plotOptions.html">hc_plotOptions</a></span><span class="op">(</span>series <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    lineWidth <span class="op">=</span> <span class="fl">2.5</span>,</span>
+<span>    <span class="co"># Keep annual observations intact, even when the full history is visible.</span></span>
+<span>    dataGrouping <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    <span class="co"># The navigator gets its own mean series instead of the individual city lines.</span></span>
+<span>    showInNavigator <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      enabled <span class="op">=</span> <span class="cn">TRUE</span>, symbol <span class="op">=</span> <span class="st">"circle"</span>, radius <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>      fillColor <span class="op">=</span> <span class="st">"#FFFFFF"</span>, lineWidth <span class="op">=</span> <span class="fl">2</span></span>
+<span>    <span class="op">)</span>,</span>
+<span>    states <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>hover <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>lineWidthPlus <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_add_series_list.html">hc_add_series_list</a></span><span class="op">(</span><span class="va">metro_series</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_legend.html">hc_legend</a></span><span class="op">(</span></span>
+<span>    enabled <span class="op">=</span> <span class="cn">TRUE</span>, layout <span class="op">=</span> <span class="st">"proximate"</span>, align <span class="op">=</span> <span class="st">"right"</span>,</span>
+<span>    <span class="co"># A short colored line with a white-centered "station", just like the plot.</span></span>
+<span>    symbolWidth <span class="op">=</span> <span class="fl">32</span>, symbolHeight <span class="op">=</span> <span class="fl">8</span>, symbolPadding <span class="op">=</span> <span class="fl">8</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_navigator.html">hc_navigator</a></span><span class="op">(</span></span>
+<span>    enabled <span class="op">=</span> <span class="cn">TRUE</span>, adaptToUpdatedData <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    yAxis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">""</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    series <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      name <span class="op">=</span> <span class="st">"Mean across networks"</span>, type <span class="op">=</span> <span class="st">"line"</span>, color <span class="op">=</span> <span class="st">"#080C13"</span>,</span>
+<span>      lineWidth <span class="op">=</span> <span class="fl">1.5</span>, marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/purrr/man/map2.html">map2</a></span><span class="op">(</span></span>
+<span>        <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/datetime_to_timestamp.html">datetime_to_timestamp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="va">navigator_mean</span><span class="op">$</span><span class="va">year</span>, <span class="st">"-01-01"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>        <span class="va">navigator_mean</span><span class="op">$</span><span class="va">km</span>,</span>
+<span>        <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_scrollbar.html">hc_scrollbar</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_rangeSelector.html">hc_rangeSelector</a></span><span class="op">(</span></span>
+<span>    enabled <span class="op">=</span> <span class="cn">TRUE</span>, selected <span class="op">=</span> <span class="fl">0</span>, inputEnabled <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    <span class="co"># Reserve enough room for the full year labels and separate the buttons.</span></span>
+<span>    buttonTheme <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>width <span class="op">=</span> <span class="fl">88</span><span class="op">)</span>, buttonSpacing <span class="op">=</span> <span class="fl">12</span>,</span>
+<span>    buttons <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"year"</span>, count <span class="op">=</span> <span class="fl">20</span>, text <span class="op">=</span> <span class="st">"20 years"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"year"</span>, count <span class="op">=</span> <span class="fl">40</span>, text <span class="op">=</span> <span class="st">"40 years"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"all"</span>, text <span class="op">=</span> <span class="st">"All"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_tooltip.html">hc_tooltip</a></span><span class="op">(</span></span>
+<span>    shared <span class="op">=</span> <span class="cn">TRUE</span>, table <span class="op">=</span> <span class="cn">TRUE</span>, sort <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>    valueDecimals <span class="op">=</span> <span class="fl">1</span>, valueSuffix <span class="op">=</span> <span class="st">" km"</span>, xDateFormat <span class="op">=</span> <span class="st">"%Y"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># On narrow screens, move the legend below and hide the navigation controls.</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_responsive.html">hc_responsive</a></span><span class="op">(</span>rules <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    condition <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>maxWidth <span class="op">=</span> <span class="fl">700</span><span class="op">)</span>,</span>
+<span>    chartOptions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>        layout <span class="op">=</span> <span class="st">"horizontal"</span>, align <span class="op">=</span> <span class="st">"center"</span>, verticalAlign <span class="op">=</span> <span class="st">"bottom"</span></span>
+<span>      <span class="op">)</span>,</span>
+<span>      rangeSelector <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      navigator <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>      scrollbar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_exporting.html">hc_exporting</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/highcharter/man/hc_credits.html">hc_credits</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">metro_plot</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display column-screen-inset">
+<div id="htmlwidget-e335aa2538832232e5d0" style="width:100%;height:960px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-e335aa2538832232e5d0">{"x":{"hc_opts":{"chart":{"reflow":true,"height":960.0,"type":"line","backgroundColor":"#FFFFFF","plotBackgroundColor":"#FFFFFF","zooming":{"type":"x"}},"title":{"text":null},"yAxis":{"title":{"text":"Kilometres of network open"},"min":0.0,"labels":{"format":"{value} km"},"gridLineColor":"#EDF0F3","opposite":false},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"lineWidth":2.5,"dataGrouping":{"enabled":false},"showInNavigator":false,"marker":{"enabled":true,"symbol":"circle","radius":4.0,"fillColor":"#FFFFFF","lineWidth":2.0},"states":{"hover":{"lineWidthPlus":0.0}}},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"xAxis":{"type":"datetime","title":{"text":null},"min":1136073600000.0,"max":1767225600000.0,"labels":{"format":"{value:%Y}"}},"series":[{"name":"London","color":"#012169","marker":{"lineColor":"#012169"},"data":[{"x":-3376598400000.0,"y":5.9,"marker":{"enabled":true}},{"x":-3345062400000.0,"y":14.0,"marker":{"enabled":true}},{"x":-3313440000000.0,"y":15.2,"marker":{"enabled":true}},{"x":-3281904000000.0,"y":15.2,"marker":{"enabled":false}},{"x":-3250368000000.0,"y":15.2,"marker":{"enabled":false}},{"x":-3218832000000.0,"y":27.5,"marker":{"enabled":true}},{"x":-3187209600000.0,"y":28.2,"marker":{"enabled":true}},{"x":-3155673600000.0,"y":30.3,"marker":{"enabled":true}},{"x":-3124137600000.0,"y":31.0,"marker":{"enabled":true}},{"x":-3092601600000.0,"y":31.0,"marker":{"enabled":false}},{"x":-3060979200000.0,"y":31.0,"marker":{"enabled":false}},{"x":-3029443200000.0,"y":33.1,"marker":{"enabled":true}},{"x":-2997907200000.0,"y":33.5,"marker":{"enabled":true}},{"x":-2966371200000.0,"y":34.1,"marker":{"enabled":true}},{"x":-2934748800000.0,"y":41.70000000000001,"marker":{"enabled":true}},{"x":-2903212800000.0,"y":41.70000000000001,"marker":{"enabled":false}},{"x":-2871676800000.0,"y":49.3,"marker":{"enabled":true}},{"x":-2840140800000.0,"y":60.9,"marker":{"enabled":true}},{"x":-2808518400000.0,"y":60.9,"marker":{"enabled":false}},{"x":-2776982400000.0,"y":60.9,"marker":{"enabled":false}},{"x":-2745446400000.0,"y":60.9,"marker":{"enabled":false}},{"x":-2713910400000.0,"y":71.2,"marker":{"enabled":true}},{"x":-2682288000000.0,"y":74.6,"marker":{"enabled":true}},{"x":-2650752000000.0,"y":74.6,"marker":{"enabled":false}},{"x":-2619216000000.0,"y":84.0,"marker":{"enabled":true}},{"x":-2587680000000.0,"y":84.0,"marker":{"enabled":false}},{"x":-2556057600000.0,"y":102.9,"marker":{"enabled":true}},{"x":-2524521600000.0,"y":107.4,"marker":{"enabled":true}},{"x":-2492985600000.0,"y":107.4,"marker":{"enabled":false}},{"x":-2461449600000.0,"y":109.3,"marker":{"enabled":true}},{"x":-2429827200000.0,"y":109.3,"marker":{"enabled":false}},{"x":-2398291200000.0,"y":109.3,"marker":{"enabled":false}},{"x":-2366755200000.0,"y":109.3,"marker":{"enabled":false}},{"x":-2335219200000.0,"y":109.3,"marker":{"enabled":false}},{"x":-2303596800000.0,"y":109.3,"marker":{"enabled":false}},{"x":-2272060800000.0,"y":111.6,"marker":{"enabled":true}},{"x":-2240524800000.0,"y":111.6,"marker":{"enabled":false}},{"x":-2208988800000.0,"y":124.0,"marker":{"enabled":true}},{"x":-2177452800000.0,"y":126.3,"marker":{"enabled":true}},{"x":-2145916800000.0,"y":136.9,"marker":{"enabled":true}},{"x":-2114380800000.0,"y":145.0,"marker":{"enabled":true}},{"x":-2082844800000.0,"y":155.2,"marker":{"enabled":true}},{"x":-2051222400000.0,"y":155.2,"marker":{"enabled":false}},{"x":-2019686400000.0,"y":172.6,"marker":{"enabled":true}},{"x":-1988150400000.0,"y":188.0,"marker":{"enabled":true}},{"x":-1956614400000.0,"y":188.9,"marker":{"enabled":true}},{"x":-1924992000000.0,"y":188.9,"marker":{"enabled":false}},{"x":-1893456000000.0,"y":190.6,"marker":{"enabled":true}},{"x":-1861920000000.0,"y":190.6,"marker":{"enabled":false}},{"x":-1830384000000.0,"y":191.3,"marker":{"enabled":true}},{"x":-1798761600000.0,"y":196.7,"marker":{"enabled":true}},{"x":-1767225600000.0,"y":196.7,"marker":{"enabled":false}},{"x":-1735689600000.0,"y":202.8,"marker":{"enabled":true}},{"x":-1704153600000.0,"y":202.8,"marker":{"enabled":false}},{"x":-1672531200000.0,"y":222.4,"marker":{"enabled":true}},{"x":-1640995200000.0,"y":222.4,"marker":{"enabled":false}},{"x":-1609459200000.0,"y":222.4,"marker":{"enabled":false}},{"x":-1577923200000.0,"y":229.3,"marker":{"enabled":true}},{"x":-1546300800000.0,"y":229.3,"marker":{"enabled":false}},{"x":-1514764800000.0,"y":229.3,"marker":{"enabled":false}},{"x":-1483228800000.0,"y":232.0,"marker":{"enabled":true}},{"x":-1451692800000.0,"y":238.2,"marker":{"enabled":true}},{"x":-1420070400000.0,"y":241.4,"marker":{"enabled":true}},{"x":-1388534400000.0,"y":252.4,"marker":{"enabled":true}},{"x":-1356998400000.0,"y":254.0,"marker":{"enabled":true}},{"x":-1325462400000.0,"y":254.0,"marker":{"enabled":false}},{"x":-1293840000000.0,"y":254.0,"marker":{"enabled":false}},{"x":-1262304000000.0,"y":254.0,"marker":{"enabled":false}},{"x":-1230768000000.0,"y":254.0,"marker":{"enabled":false}},{"x":-1199232000000.0,"y":279.4,"marker":{"enabled":true}},{"x":-1167609600000.0,"y":294.2,"marker":{"enabled":true}},{"x":-1136073600000.0,"y":294.2,"marker":{"enabled":false}},{"x":-1104537600000.0,"y":294.2,"marker":{"enabled":false}},{"x":-1073001600000.0,"y":294.2,"marker":{"enabled":false}},{"x":-1041379200000.0,"y":294.2,"marker":{"enabled":false}},{"x":-1009843200000.0,"y":294.2,"marker":{"enabled":false}},{"x":-978307200000.0,"y":300.8,"marker":{"enabled":true}},{"x":-946771200000.0,"y":308.4,"marker":{"enabled":true}},{"x":-915148800000.0,"y":309.7,"marker":{"enabled":true}},{"x":-883612800000.0,"y":309.7,"marker":{"enabled":false}},{"x":-852076800000.0,"y":309.7,"marker":{"enabled":false}},{"x":-820540800000.0,"y":309.7,"marker":{"enabled":false}},{"x":-788918400000.0,"y":309.7,"marker":{"enabled":false}},{"x":-757382400000.0,"y":316.2,"marker":{"enabled":true}},{"x":-725846400000.0,"y":332.2,"marker":{"enabled":true}},{"x":-694310400000.0,"y":347.0,"marker":{"enabled":true}},{"x":-662688000000.0,"y":374.0,"marker":{"enabled":true}},{"x":-631152000000.0,"y":374.0,"marker":{"enabled":false}},{"x":-599616000000.0,"y":374.0,"marker":{"enabled":false}},{"x":-568080000000.0,"y":374.0,"marker":{"enabled":false}},{"x":-536457600000.0,"y":374.0,"marker":{"enabled":false}},{"x":-504921600000.0,"y":374.0,"marker":{"enabled":false}},{"x":-473385600000.0,"y":374.0,"marker":{"enabled":false}},{"x":-441849600000.0,"y":374.0,"marker":{"enabled":false}},{"x":-410227200000.0,"y":374.0,"marker":{"enabled":false}},{"x":-378691200000.0,"y":372.4,"marker":{"enabled":true}},{"x":-347155200000.0,"y":372.4,"marker":{"enabled":false}},{"x":-315619200000.0,"y":372.4,"marker":{"enabled":false}},{"x":-283996800000.0,"y":372.4,"marker":{"enabled":false}},{"x":-252460800000.0,"y":372.4,"marker":{"enabled":false}},{"x":-220924800000.0,"y":373.5,"marker":{"enabled":true}},{"x":-189388800000.0,"y":373.5,"marker":{"enabled":false}},{"x":-157766400000.0,"y":373.5,"marker":{"enabled":false}},{"x":-126230400000.0,"y":373.5,"marker":{"enabled":false}},{"x":-94694400000.0,"y":373.5,"marker":{"enabled":false}},{"x":-63158400000.0,"y":386.4,"marker":{"enabled":true}},{"x":-31536000000.0,"y":389.6,"marker":{"enabled":true}},{"x":0.0,"y":389.6,"marker":{"enabled":false}},{"x":31536000000.0,"y":394.8,"marker":{"enabled":true}},{"x":63072000000.0,"y":394.8,"marker":{"enabled":false}},{"x":94694400000.0,"y":394.8,"marker":{"enabled":false}},{"x":126230400000.0,"y":394.8,"marker":{"enabled":false}},{"x":157766400000.0,"y":394.3,"marker":{"enabled":true}},{"x":189302400000.0,"y":393.0,"marker":{"enabled":true}},{"x":220924800000.0,"y":395.1,"marker":{"enabled":true}},{"x":252460800000.0,"y":395.1,"marker":{"enabled":false}},{"x":283996800000.0,"y":398.7,"marker":{"enabled":true}},{"x":315532800000.0,"y":398.7,"marker":{"enabled":false}},{"x":347155200000.0,"y":398.7,"marker":{"enabled":false}},{"x":378691200000.0,"y":388.7,"marker":{"enabled":true}},{"x":410227200000.0,"y":388.7,"marker":{"enabled":false}},{"x":441763200000.0,"y":388.7,"marker":{"enabled":false}},{"x":473385600000.0,"y":388.7,"marker":{"enabled":false}},{"x":504921600000.0,"y":391.9,"marker":{"enabled":true}},{"x":536457600000.0,"y":391.9,"marker":{"enabled":false}},{"x":567993600000.0,"y":391.9,"marker":{"enabled":false}},{"x":599616000000.0,"y":391.9,"marker":{"enabled":false}},{"x":631152000000.0,"y":387.8,"marker":{"enabled":true}},{"x":662688000000.0,"y":387.8,"marker":{"enabled":false}},{"x":694224000000.0,"y":387.8,"marker":{"enabled":false}},{"x":725846400000.0,"y":387.8,"marker":{"enabled":false}},{"x":757382400000.0,"y":377.4,"marker":{"enabled":true}},{"x":788918400000.0,"y":377.4,"marker":{"enabled":false}},{"x":820454400000.0,"y":377.4,"marker":{"enabled":false}},{"x":852076800000.0,"y":377.4,"marker":{"enabled":false}},{"x":883612800000.0,"y":377.4,"marker":{"enabled":false}},{"x":915148800000.0,"y":392.1,"marker":{"enabled":true}},{"x":946684800000.0,"y":392.1,"marker":{"enabled":false}},{"x":978307200000.0,"y":392.1,"marker":{"enabled":false}},{"x":1009843200000.0,"y":392.1,"marker":{"enabled":false}},{"x":1041379200000.0,"y":392.1,"marker":{"enabled":false}},{"x":1072915200000.0,"y":392.1,"marker":{"enabled":false}},{"x":1104537600000.0,"y":392.1,"marker":{"enabled":false}},{"x":1136073600000.0,"y":392.1,"marker":{"enabled":false}},{"x":1167609600000.0,"y":388.9,"marker":{"enabled":true}},{"x":1199145600000.0,"y":391.4,"marker":{"enabled":true}},{"x":1230768000000.0,"y":391.4,"marker":{"enabled":false}},{"x":1262304000000.0,"y":391.4,"marker":{"enabled":false}},{"x":1293840000000.0,"y":391.4,"marker":{"enabled":false}},{"x":1325376000000.0,"y":395.6,"marker":{"enabled":true}},{"x":1356998400000.0,"y":395.6,"marker":{"enabled":false}},{"x":1388534400000.0,"y":395.6,"marker":{"enabled":false}},{"x":1420070400000.0,"y":393.4,"marker":{"enabled":true}},{"x":1451606400000.0,"y":391.4,"marker":{"enabled":true}},{"x":1483228800000.0,"y":391.4,"marker":{"enabled":false}},{"x":1514764800000.0,"y":391.4,"marker":{"enabled":false}},{"x":1546300800000.0,"y":391.4,"marker":{"enabled":false}},{"x":1577836800000.0,"y":394.5,"marker":{"enabled":true}},{"x":1609459200000.0,"y":394.5,"marker":{"enabled":false}},{"x":1640995200000.0,"y":394.5,"marker":{"enabled":false}},{"x":1672531200000.0,"y":394.5,"marker":{"enabled":false}},{"x":1704067200000.0,"y":394.5,"marker":{"enabled":false}},{"x":1735689600000.0,"y":394.5,"marker":{"enabled":false}},{"x":1767225600000.0,"y":394.5,"marker":{"enabled":false}}]},{"name":"Paris","color":"#00A88F","marker":{"lineColor":"#00A88F"},"data":[{"x":-2208988800000.0,"y":13.1,"marker":{"enabled":true}},{"x":-2177452800000.0,"y":13.1,"marker":{"enabled":false}},{"x":-2145916800000.0,"y":17.3,"marker":{"enabled":true}},{"x":-2114380800000.0,"y":18.8,"marker":{"enabled":true}},{"x":-2082844800000.0,"y":24.8,"marker":{"enabled":true}},{"x":-2051222400000.0,"y":25.7,"marker":{"enabled":true}},{"x":-2019686400000.0,"y":37.6,"marker":{"enabled":true}},{"x":-1988150400000.0,"y":37.20000000000001,"marker":{"enabled":true}},{"x":-1956614400000.0,"y":42.3,"marker":{"enabled":true}},{"x":-1924992000000.0,"y":48.9,"marker":{"enabled":true}},{"x":-1893456000000.0,"y":67.5,"marker":{"enabled":true}},{"x":-1861920000000.0,"y":77.8,"marker":{"enabled":true}},{"x":-1830384000000.0,"y":80.5,"marker":{"enabled":true}},{"x":-1798761600000.0,"y":88.5,"marker":{"enabled":true}},{"x":-1767225600000.0,"y":88.5,"marker":{"enabled":false}},{"x":-1735689600000.0,"y":88.5,"marker":{"enabled":false}},{"x":-1704153600000.0,"y":91.5,"marker":{"enabled":true}},{"x":-1672531200000.0,"y":91.5,"marker":{"enabled":false}},{"x":-1640995200000.0,"y":91.5,"marker":{"enabled":false}},{"x":-1609459200000.0,"y":91.5,"marker":{"enabled":false}},{"x":-1577923200000.0,"y":91.5,"marker":{"enabled":false}},{"x":-1546300800000.0,"y":92.9,"marker":{"enabled":true}},{"x":-1514764800000.0,"y":96.3,"marker":{"enabled":true}},{"x":-1483228800000.0,"y":103.7,"marker":{"enabled":true}},{"x":-1451692800000.0,"y":103.7,"marker":{"enabled":false}},{"x":-1420070400000.0,"y":104.5,"marker":{"enabled":true}},{"x":-1388534400000.0,"y":106.5,"marker":{"enabled":true}},{"x":-1356998400000.0,"y":106.5,"marker":{"enabled":false}},{"x":-1325462400000.0,"y":106.8,"marker":{"enabled":true}},{"x":-1293840000000.0,"y":106.8,"marker":{"enabled":false}},{"x":-1262304000000.0,"y":105.9,"marker":{"enabled":true}},{"x":-1230768000000.0,"y":118.0,"marker":{"enabled":true}},{"x":-1199232000000.0,"y":118.0,"marker":{"enabled":false}},{"x":-1167609600000.0,"y":124.3,"marker":{"enabled":true}},{"x":-1136073600000.0,"y":129.8,"marker":{"enabled":true}},{"x":-1104537600000.0,"y":135.2,"marker":{"enabled":true}},{"x":-1073001600000.0,"y":135.2,"marker":{"enabled":false}},{"x":-1041379200000.0,"y":148.1,"marker":{"enabled":true}},{"x":-1009843200000.0,"y":148.1,"marker":{"enabled":false}},{"x":-978307200000.0,"y":149.5,"marker":{"enabled":true}},{"x":-946771200000.0,"y":149.5,"marker":{"enabled":false}},{"x":-915148800000.0,"y":149.5,"marker":{"enabled":false}},{"x":-883612800000.0,"y":165.9,"marker":{"enabled":true}},{"x":-852076800000.0,"y":165.9,"marker":{"enabled":false}},{"x":-820540800000.0,"y":165.9,"marker":{"enabled":false}},{"x":-788918400000.0,"y":165.9,"marker":{"enabled":false}},{"x":-757382400000.0,"y":167.5,"marker":{"enabled":true}},{"x":-725846400000.0,"y":167.5,"marker":{"enabled":false}},{"x":-694310400000.0,"y":167.5,"marker":{"enabled":false}},{"x":-662688000000.0,"y":167.5,"marker":{"enabled":false}},{"x":-631152000000.0,"y":167.5,"marker":{"enabled":false}},{"x":-599616000000.0,"y":167.5,"marker":{"enabled":false}},{"x":-568080000000.0,"y":171.6,"marker":{"enabled":true}},{"x":-536457600000.0,"y":171.6,"marker":{"enabled":false}},{"x":-504921600000.0,"y":171.6,"marker":{"enabled":false}},{"x":-473385600000.0,"y":171.6,"marker":{"enabled":false}},{"x":-441849600000.0,"y":171.6,"marker":{"enabled":false}},{"x":-410227200000.0,"y":171.6,"marker":{"enabled":false}},{"x":-378691200000.0,"y":171.6,"marker":{"enabled":false}},{"x":-347155200000.0,"y":171.6,"marker":{"enabled":false}},{"x":-315619200000.0,"y":171.6,"marker":{"enabled":false}},{"x":-283996800000.0,"y":171.6,"marker":{"enabled":false}},{"x":-252460800000.0,"y":171.6,"marker":{"enabled":false}},{"x":-220924800000.0,"y":171.6,"marker":{"enabled":false}},{"x":-189388800000.0,"y":171.6,"marker":{"enabled":false}},{"x":-157766400000.0,"y":171.6,"marker":{"enabled":false}},{"x":-126230400000.0,"y":171.6,"marker":{"enabled":false}},{"x":-94694400000.0,"y":171.6,"marker":{"enabled":true}},{"x":-63158400000.0,"y":171.6,"marker":{"enabled":false}},{"x":-31536000000.0,"y":171.6,"marker":{"enabled":false}},{"x":0.0,"y":173.7,"marker":{"enabled":true}},{"x":31536000000.0,"y":175.0,"marker":{"enabled":true}},{"x":63072000000.0,"y":176.0,"marker":{"enabled":true}},{"x":94694400000.0,"y":180.4,"marker":{"enabled":true}},{"x":126230400000.0,"y":182.5,"marker":{"enabled":true}},{"x":157766400000.0,"y":183.3,"marker":{"enabled":true}},{"x":189302400000.0,"y":191.0,"marker":{"enabled":true}},{"x":220924800000.0,"y":190.9,"marker":{"enabled":true}},{"x":252460800000.0,"y":190.9,"marker":{"enabled":false}},{"x":283996800000.0,"y":193.2,"marker":{"enabled":true}},{"x":315532800000.0,"y":198.7,"marker":{"enabled":true}},{"x":347155200000.0,"y":199.4,"marker":{"enabled":true}},{"x":378691200000.0,"y":199.4,"marker":{"enabled":false}},{"x":410227200000.0,"y":199.4,"marker":{"enabled":false}},{"x":441763200000.0,"y":199.4,"marker":{"enabled":false}},{"x":473385600000.0,"y":205.4,"marker":{"enabled":true}},{"x":504921600000.0,"y":205.4,"marker":{"enabled":false}},{"x":536457600000.0,"y":206.3,"marker":{"enabled":true}},{"x":567993600000.0,"y":206.3,"marker":{"enabled":false}},{"x":599616000000.0,"y":206.3,"marker":{"enabled":false}},{"x":631152000000.0,"y":206.3,"marker":{"enabled":false}},{"x":662688000000.0,"y":206.3,"marker":{"enabled":false}},{"x":694224000000.0,"y":207.9,"marker":{"enabled":true}},{"x":725846400000.0,"y":207.9,"marker":{"enabled":false}},{"x":757382400000.0,"y":207.9,"marker":{"enabled":false}},{"x":788918400000.0,"y":207.9,"marker":{"enabled":false}},{"x":820454400000.0,"y":207.9,"marker":{"enabled":false}},{"x":852076800000.0,"y":207.9,"marker":{"enabled":false}},{"x":883612800000.0,"y":218.9,"marker":{"enabled":true}},{"x":915148800000.0,"y":218.9,"marker":{"enabled":false}},{"x":946684800000.0,"y":218.9,"marker":{"enabled":false}},{"x":978307200000.0,"y":218.9,"marker":{"enabled":false}},{"x":1009843200000.0,"y":218.9,"marker":{"enabled":false}},{"x":1041379200000.0,"y":219.6,"marker":{"enabled":true}},{"x":1072915200000.0,"y":219.6,"marker":{"enabled":false}},{"x":1104537600000.0,"y":219.6,"marker":{"enabled":false}},{"x":1136073600000.0,"y":219.6,"marker":{"enabled":false}},{"x":1167609600000.0,"y":220.4,"marker":{"enabled":true}},{"x":1199145600000.0,"y":222.2,"marker":{"enabled":true}},{"x":1230768000000.0,"y":222.2,"marker":{"enabled":false}},{"x":1262304000000.0,"y":222.2,"marker":{"enabled":false}},{"x":1293840000000.0,"y":223.5,"marker":{"enabled":true}},{"x":1325376000000.0,"y":224.7,"marker":{"enabled":true}},{"x":1356998400000.0,"y":225.5,"marker":{"enabled":true}},{"x":1388534400000.0,"y":225.5,"marker":{"enabled":false}},{"x":1420070400000.0,"y":225.5,"marker":{"enabled":false}},{"x":1451606400000.0,"y":225.5,"marker":{"enabled":false}},{"x":1483228800000.0,"y":225.5,"marker":{"enabled":false}},{"x":1514764800000.0,"y":225.5,"marker":{"enabled":false}},{"x":1546300800000.0,"y":230.2,"marker":{"enabled":true}},{"x":1577836800000.0,"y":232.1,"marker":{"enabled":true}},{"x":1609459200000.0,"y":232.1,"marker":{"enabled":false}},{"x":1640995200000.0,"y":232.1,"marker":{"enabled":false}},{"x":1672531200000.0,"y":239.1,"marker":{"enabled":true}},{"x":1704067200000.0,"y":251.0,"marker":{"enabled":true}},{"x":1735689600000.0,"y":261.1,"marker":{"enabled":true}},{"x":1767225600000.0,"y":261.1,"marker":{"enabled":false}}]},{"name":"Moscow","color":"#0039A6","marker":{"lineColor":"#0039A6"},"data":[{"x":-1104537600000.0,"y":11.0,"marker":{"enabled":true}},{"x":-1073001600000.0,"y":11.0,"marker":{"enabled":false}},{"x":-1041379200000.0,"y":12.3,"marker":{"enabled":true}},{"x":-1009843200000.0,"y":24.1,"marker":{"enabled":true}},{"x":-978307200000.0,"y":24.1,"marker":{"enabled":false}},{"x":-946771200000.0,"y":24.1,"marker":{"enabled":false}},{"x":-915148800000.0,"y":24.1,"marker":{"enabled":false}},{"x":-883612800000.0,"y":24.1,"marker":{"enabled":false}},{"x":-852076800000.0,"y":30.3,"marker":{"enabled":true}},{"x":-820540800000.0,"y":37.4,"marker":{"enabled":true}},{"x":-788918400000.0,"y":37.4,"marker":{"enabled":false}},{"x":-757382400000.0,"y":37.4,"marker":{"enabled":false}},{"x":-725846400000.0,"y":37.4,"marker":{"enabled":false}},{"x":-694310400000.0,"y":37.4,"marker":{"enabled":false}},{"x":-662688000000.0,"y":37.4,"marker":{"enabled":false}},{"x":-631152000000.0,"y":43.8,"marker":{"enabled":true}},{"x":-599616000000.0,"y":43.8,"marker":{"enabled":false}},{"x":-568080000000.0,"y":50.9,"marker":{"enabled":true}},{"x":-536457600000.0,"y":50.6,"marker":{"enabled":true}},{"x":-504921600000.0,"y":57.8,"marker":{"enabled":true}},{"x":-473385600000.0,"y":57.8,"marker":{"enabled":false}},{"x":-441849600000.0,"y":57.8,"marker":{"enabled":false}},{"x":-410227200000.0,"y":60.3,"marker":{"enabled":true}},{"x":-378691200000.0,"y":70.4,"marker":{"enabled":true}},{"x":-347155200000.0,"y":76.7,"marker":{"enabled":true}},{"x":-315619200000.0,"y":76.7,"marker":{"enabled":false}},{"x":-283996800000.0,"y":82.5,"marker":{"enabled":true}},{"x":-252460800000.0,"y":90.7,"marker":{"enabled":true}},{"x":-220924800000.0,"y":96.9,"marker":{"enabled":true}},{"x":-189388800000.0,"y":104.5,"marker":{"enabled":true}},{"x":-157766400000.0,"y":112.2,"marker":{"enabled":true}},{"x":-126230400000.0,"y":125.3,"marker":{"enabled":true}},{"x":-94694400000.0,"y":125.3,"marker":{"enabled":false}},{"x":-63158400000.0,"y":125.3,"marker":{"enabled":false}},{"x":-31536000000.0,"y":134.8,"marker":{"enabled":true}},{"x":0.0,"y":140.8,"marker":{"enabled":true}},{"x":31536000000.0,"y":143.9,"marker":{"enabled":true}},{"x":63072000000.0,"y":151.0,"marker":{"enabled":true}},{"x":94694400000.0,"y":151.0,"marker":{"enabled":false}},{"x":126230400000.0,"y":153.2,"marker":{"enabled":true}},{"x":157766400000.0,"y":166.8,"marker":{"enabled":true}},{"x":189302400000.0,"y":166.8,"marker":{"enabled":false}},{"x":220924800000.0,"y":166.8,"marker":{"enabled":false}},{"x":252460800000.0,"y":174.8,"marker":{"enabled":true}},{"x":283996800000.0,"y":186.3,"marker":{"enabled":true}},{"x":315532800000.0,"y":186.3,"marker":{"enabled":false}},{"x":347155200000.0,"y":186.3,"marker":{"enabled":false}},{"x":378691200000.0,"y":186.3,"marker":{"enabled":false}},{"x":410227200000.0,"y":199.4,"marker":{"enabled":true}},{"x":441763200000.0,"y":199.4,"marker":{"enabled":false}},{"x":473385600000.0,"y":210.3,"marker":{"enabled":true}},{"x":504921600000.0,"y":214.9,"marker":{"enabled":true}},{"x":536457600000.0,"y":219.4,"marker":{"enabled":true}},{"x":567993600000.0,"y":223.7,"marker":{"enabled":true}},{"x":599616000000.0,"y":225.5,"marker":{"enabled":true}},{"x":631152000000.0,"y":233.0,"marker":{"enabled":true}},{"x":662688000000.0,"y":241.7,"marker":{"enabled":true}},{"x":694224000000.0,"y":244.2,"marker":{"enabled":true}},{"x":725846400000.0,"y":244.2,"marker":{"enabled":false}},{"x":757382400000.0,"y":246.2,"marker":{"enabled":true}},{"x":788918400000.0,"y":255.6,"marker":{"enabled":true}},{"x":820454400000.0,"y":261.0,"marker":{"enabled":true}},{"x":852076800000.0,"y":261.0,"marker":{"enabled":false}},{"x":883612800000.0,"y":261.0,"marker":{"enabled":false}},{"x":915148800000.0,"y":261.0,"marker":{"enabled":false}},{"x":946684800000.0,"y":263.0,"marker":{"enabled":true}},{"x":978307200000.0,"y":264.4,"marker":{"enabled":true}},{"x":1009843200000.0,"y":266.5,"marker":{"enabled":true}},{"x":1041379200000.0,"y":275.3,"marker":{"enabled":true}},{"x":1072915200000.0,"y":280.1,"marker":{"enabled":true}},{"x":1104537600000.0,"y":282.2,"marker":{"enabled":true}},{"x":1136073600000.0,"y":282.8,"marker":{"enabled":true}},{"x":1167609600000.0,"y":285.8,"marker":{"enabled":true}},{"x":1199145600000.0,"y":297.4,"marker":{"enabled":true}},{"x":1230768000000.0,"y":303.4,"marker":{"enabled":true}},{"x":1262304000000.0,"y":306.5,"marker":{"enabled":true}},{"x":1293840000000.0,"y":310.7,"marker":{"enabled":true}},{"x":1325376000000.0,"y":319.0,"marker":{"enabled":true}},{"x":1356998400000.0,"y":323.8,"marker":{"enabled":true}},{"x":1388534400000.0,"y":333.0,"marker":{"enabled":true}},{"x":1420070400000.0,"y":334.9,"marker":{"enabled":true}},{"x":1451606400000.0,"y":398.6,"marker":{"enabled":true}},{"x":1483228800000.0,"y":409.2,"marker":{"enabled":true}},{"x":1514764800000.0,"y":435.3,"marker":{"enabled":true}},{"x":1546300800000.0,"y":450.6,"marker":{"enabled":true}},{"x":1577836800000.0,"y":465.5,"marker":{"enabled":true}},{"x":1609459200000.0,"y":488.2,"marker":{"enabled":true}},{"x":1640995200000.0,"y":488.2,"marker":{"enabled":false}},{"x":1672531200000.0,"y":521.3,"marker":{"enabled":true}},{"x":1704067200000.0,"y":535.3,"marker":{"enabled":true}},{"x":1735689600000.0,"y":544.9,"marker":{"enabled":true}},{"x":1767225600000.0,"y":552.5,"marker":{"enabled":true}}]},{"name":"Beijing","color":"#DE2910","marker":{"lineColor":"#DE2910"},"data":[{"x":31536000000.0,"y":20.9,"marker":{"enabled":true}},{"x":63072000000.0,"y":20.9,"marker":{"enabled":false}},{"x":94694400000.0,"y":23.4,"marker":{"enabled":true}},{"x":126230400000.0,"y":23.4,"marker":{"enabled":false}},{"x":157766400000.0,"y":23.4,"marker":{"enabled":false}},{"x":189302400000.0,"y":23.4,"marker":{"enabled":false}},{"x":220924800000.0,"y":23.4,"marker":{"enabled":false}},{"x":252460800000.0,"y":23.4,"marker":{"enabled":false}},{"x":283996800000.0,"y":23.4,"marker":{"enabled":false}},{"x":315532800000.0,"y":23.4,"marker":{"enabled":false}},{"x":347155200000.0,"y":23.4,"marker":{"enabled":false}},{"x":378691200000.0,"y":23.4,"marker":{"enabled":false}},{"x":410227200000.0,"y":23.4,"marker":{"enabled":false}},{"x":441763200000.0,"y":38.5,"marker":{"enabled":true}},{"x":473385600000.0,"y":38.5,"marker":{"enabled":false}},{"x":504921600000.0,"y":38.5,"marker":{"enabled":false}},{"x":536457600000.0,"y":39.6,"marker":{"enabled":true}},{"x":567993600000.0,"y":39.6,"marker":{"enabled":false}},{"x":599616000000.0,"y":39.6,"marker":{"enabled":false}},{"x":631152000000.0,"y":39.6,"marker":{"enabled":false}},{"x":662688000000.0,"y":39.6,"marker":{"enabled":false}},{"x":694224000000.0,"y":41.1,"marker":{"enabled":true}},{"x":725846400000.0,"y":41.1,"marker":{"enabled":false}},{"x":757382400000.0,"y":41.1,"marker":{"enabled":false}},{"x":788918400000.0,"y":41.1,"marker":{"enabled":false}},{"x":820454400000.0,"y":41.1,"marker":{"enabled":false}},{"x":852076800000.0,"y":41.1,"marker":{"enabled":false}},{"x":883612800000.0,"y":41.1,"marker":{"enabled":false}},{"x":915148800000.0,"y":51.8,"marker":{"enabled":true}},{"x":946684800000.0,"y":53.2,"marker":{"enabled":true}},{"x":978307200000.0,"y":53.2,"marker":{"enabled":false}},{"x":1009843200000.0,"y":73.3,"marker":{"enabled":true}},{"x":1041379200000.0,"y":111.8,"marker":{"enabled":true}},{"x":1072915200000.0,"y":111.8,"marker":{"enabled":false}},{"x":1104537600000.0,"y":111.8,"marker":{"enabled":false}},{"x":1136073600000.0,"y":111.8,"marker":{"enabled":false}},{"x":1167609600000.0,"y":138.9,"marker":{"enabled":true}},{"x":1199145600000.0,"y":193.7,"marker":{"enabled":true}},{"x":1230768000000.0,"y":220.7,"marker":{"enabled":true}},{"x":1262304000000.0,"y":326.5,"marker":{"enabled":true}},{"x":1293840000000.0,"y":360.8,"marker":{"enabled":true}},{"x":1325376000000.0,"y":428.0,"marker":{"enabled":true}},{"x":1356998400000.0,"y":450.9,"marker":{"enabled":true}},{"x":1388534400000.0,"y":509.7,"marker":{"enabled":true}},{"x":1420070400000.0,"y":535.3,"marker":{"enabled":true}},{"x":1451606400000.0,"y":554.9,"marker":{"enabled":true}},{"x":1483228800000.0,"y":578.9,"marker":{"enabled":true}},{"x":1514764800000.0,"y":609.6,"marker":{"enabled":true}},{"x":1546300800000.0,"y":665.3,"marker":{"enabled":true}},{"x":1577836800000.0,"y":681.9,"marker":{"enabled":true}},{"x":1609459200000.0,"y":739.0,"marker":{"enabled":true}},{"x":1640995200000.0,"y":739.0,"marker":{"enabled":false}},{"x":1672531200000.0,"y":783.9,"marker":{"enabled":true}},{"x":1704067200000.0,"y":825.4,"marker":{"enabled":true}},{"x":1735689600000.0,"y":863.9,"marker":{"enabled":true}},{"x":1767225600000.0,"y":863.9,"marker":{"enabled":false}}]},{"name":"Los Angeles","color":"#552583","marker":{"lineColor":"#552583"},"data":[{"x":631152000000.0,"y":34.70000000000001,"marker":{"enabled":true}},{"x":662688000000.0,"y":35.70000000000001,"marker":{"enabled":true}},{"x":694224000000.0,"y":35.70000000000001,"marker":{"enabled":false}},{"x":725846400000.0,"y":41.1,"marker":{"enabled":true}},{"x":757382400000.0,"y":41.1,"marker":{"enabled":false}},{"x":788918400000.0,"y":73.0,"marker":{"enabled":true}},{"x":820454400000.0,"y":76.5,"marker":{"enabled":true}},{"x":852076800000.0,"y":76.5,"marker":{"enabled":false}},{"x":883612800000.0,"y":76.5,"marker":{"enabled":false}},{"x":915148800000.0,"y":84.1,"marker":{"enabled":true}},{"x":946684800000.0,"y":94.2,"marker":{"enabled":true}},{"x":978307200000.0,"y":94.2,"marker":{"enabled":false}},{"x":1009843200000.0,"y":94.2,"marker":{"enabled":false}},{"x":1041379200000.0,"y":117.1,"marker":{"enabled":true}},{"x":1072915200000.0,"y":117.1,"marker":{"enabled":false}},{"x":1104537600000.0,"y":117.1,"marker":{"enabled":false}},{"x":1136073600000.0,"y":117.1,"marker":{"enabled":false}},{"x":1167609600000.0,"y":117.1,"marker":{"enabled":false}},{"x":1199145600000.0,"y":117.1,"marker":{"enabled":false}},{"x":1230768000000.0,"y":125.4,"marker":{"enabled":true}},{"x":1262304000000.0,"y":125.4,"marker":{"enabled":false}},{"x":1293840000000.0,"y":125.4,"marker":{"enabled":false}},{"x":1325376000000.0,"y":137.7,"marker":{"enabled":true}},{"x":1356998400000.0,"y":137.7,"marker":{"enabled":false}},{"x":1388534400000.0,"y":137.7,"marker":{"enabled":false}},{"x":1420070400000.0,"y":137.7,"marker":{"enabled":false}},{"x":1451606400000.0,"y":166.2,"marker":{"enabled":true}},{"x":1483228800000.0,"y":166.2,"marker":{"enabled":false}},{"x":1514764800000.0,"y":166.2,"marker":{"enabled":false}},{"x":1546300800000.0,"y":166.2,"marker":{"enabled":false}},{"x":1577836800000.0,"y":166.2,"marker":{"enabled":false}},{"x":1609459200000.0,"y":166.2,"marker":{"enabled":false}},{"x":1640995200000.0,"y":175.8,"marker":{"enabled":true}},{"x":1672531200000.0,"y":178.3,"marker":{"enabled":true}},{"x":1704067200000.0,"y":180.2,"marker":{"enabled":true}},{"x":1735689600000.0,"y":196.7,"marker":{"enabled":true}},{"x":1767225600000.0,"y":202.7,"marker":{"enabled":true}}]},{"name":"Santiago","color":"#A6192E","marker":{"lineColor":"#A6192E"},"data":[{"x":157766400000.0,"y":7.8,"marker":{"enabled":true}},{"x":189302400000.0,"y":7.8,"marker":{"enabled":false}},{"x":220924800000.0,"y":11.1,"marker":{"enabled":true}},{"x":252460800000.0,"y":19.6,"marker":{"enabled":true}},{"x":283996800000.0,"y":19.6,"marker":{"enabled":false}},{"x":315532800000.0,"y":24.1,"marker":{"enabled":true}},{"x":347155200000.0,"y":24.1,"marker":{"enabled":false}},{"x":378691200000.0,"y":24.1,"marker":{"enabled":false}},{"x":410227200000.0,"y":24.1,"marker":{"enabled":false}},{"x":441763200000.0,"y":24.1,"marker":{"enabled":false}},{"x":473385600000.0,"y":24.1,"marker":{"enabled":false}},{"x":504921600000.0,"y":25.0,"marker":{"enabled":true}},{"x":536457600000.0,"y":26.4,"marker":{"enabled":true}},{"x":567993600000.0,"y":26.4,"marker":{"enabled":false}},{"x":599616000000.0,"y":26.4,"marker":{"enabled":false}},{"x":631152000000.0,"y":26.4,"marker":{"enabled":false}},{"x":662688000000.0,"y":26.4,"marker":{"enabled":false}},{"x":694224000000.0,"y":26.4,"marker":{"enabled":false}},{"x":725846400000.0,"y":26.4,"marker":{"enabled":false}},{"x":757382400000.0,"y":26.4,"marker":{"enabled":false}},{"x":788918400000.0,"y":26.4,"marker":{"enabled":false}},{"x":820454400000.0,"y":26.4,"marker":{"enabled":false}},{"x":852076800000.0,"y":36.20000000000001,"marker":{"enabled":true}},{"x":883612800000.0,"y":36.20000000000001,"marker":{"enabled":false}},{"x":915148800000.0,"y":36.20000000000001,"marker":{"enabled":false}},{"x":946684800000.0,"y":38.9,"marker":{"enabled":true}},{"x":978307200000.0,"y":38.9,"marker":{"enabled":false}},{"x":1009843200000.0,"y":38.9,"marker":{"enabled":false}},{"x":1041379200000.0,"y":38.9,"marker":{"enabled":false}},{"x":1072915200000.0,"y":44.6,"marker":{"enabled":true}},{"x":1104537600000.0,"y":63.8,"marker":{"enabled":true}},{"x":1136073600000.0,"y":81.1,"marker":{"enabled":true}},{"x":1167609600000.0,"y":81.1,"marker":{"enabled":false}},{"x":1199145600000.0,"y":81.1,"marker":{"enabled":false}},{"x":1230768000000.0,"y":81.1,"marker":{"enabled":false}},{"x":1262304000000.0,"y":90.2,"marker":{"enabled":true}},{"x":1293840000000.0,"y":98.5,"marker":{"enabled":true}},{"x":1325376000000.0,"y":98.5,"marker":{"enabled":false}},{"x":1356998400000.0,"y":98.5,"marker":{"enabled":false}},{"x":1388534400000.0,"y":98.5,"marker":{"enabled":false}},{"x":1420070400000.0,"y":98.5,"marker":{"enabled":false}},{"x":1451606400000.0,"y":98.5,"marker":{"enabled":false}},{"x":1483228800000.0,"y":112.8,"marker":{"enabled":true}},{"x":1514764800000.0,"y":112.8,"marker":{"enabled":false}},{"x":1546300800000.0,"y":132.8,"marker":{"enabled":true}},{"x":1577836800000.0,"y":132.8,"marker":{"enabled":false}},{"x":1609459200000.0,"y":132.8,"marker":{"enabled":false}},{"x":1640995200000.0,"y":136.5,"marker":{"enabled":true}},{"x":1672531200000.0,"y":141.6,"marker":{"enabled":true}},{"x":1704067200000.0,"y":141.6,"marker":{"enabled":false}},{"x":1735689600000.0,"y":141.6,"marker":{"enabled":false}},{"x":1767225600000.0,"y":141.6,"marker":{"enabled":false}}]},{"name":"Mexico City","color":"#006847","marker":{"lineColor":"#006847"},"data":[{"x":-31536000000.0,"y":11.4,"marker":{"enabled":true}},{"x":0.0,"y":36.1,"marker":{"enabled":true}},{"x":31536000000.0,"y":36.1,"marker":{"enabled":false}},{"x":63072000000.0,"y":37.6,"marker":{"enabled":true}},{"x":94694400000.0,"y":37.6,"marker":{"enabled":false}},{"x":126230400000.0,"y":37.6,"marker":{"enabled":false}},{"x":157766400000.0,"y":37.6,"marker":{"enabled":false}},{"x":189302400000.0,"y":37.6,"marker":{"enabled":false}},{"x":220924800000.0,"y":37.6,"marker":{"enabled":false}},{"x":252460800000.0,"y":39.20000000000001,"marker":{"enabled":true}},{"x":283996800000.0,"y":42.8,"marker":{"enabled":true}},{"x":315532800000.0,"y":47.9,"marker":{"enabled":true}},{"x":347155200000.0,"y":62.1,"marker":{"enabled":true}},{"x":378691200000.0,"y":71.7,"marker":{"enabled":true}},{"x":410227200000.0,"y":85.0,"marker":{"enabled":true}},{"x":441763200000.0,"y":96.3,"marker":{"enabled":true}},{"x":473385600000.0,"y":100.9,"marker":{"enabled":true}},{"x":504921600000.0,"y":105.4,"marker":{"enabled":true}},{"x":536457600000.0,"y":114.6,"marker":{"enabled":true}},{"x":567993600000.0,"y":124.1,"marker":{"enabled":true}},{"x":599616000000.0,"y":124.1,"marker":{"enabled":false}},{"x":631152000000.0,"y":124.1,"marker":{"enabled":false}},{"x":662688000000.0,"y":139.0,"marker":{"enabled":true}},{"x":694224000000.0,"y":139.0,"marker":{"enabled":false}},{"x":725846400000.0,"y":139.0,"marker":{"enabled":false}},{"x":757382400000.0,"y":156.6,"marker":{"enabled":true}},{"x":788918400000.0,"y":156.6,"marker":{"enabled":false}},{"x":820454400000.0,"y":156.6,"marker":{"enabled":false}},{"x":852076800000.0,"y":156.6,"marker":{"enabled":false}},{"x":883612800000.0,"y":156.6,"marker":{"enabled":false}},{"x":915148800000.0,"y":168.0,"marker":{"enabled":true}},{"x":946684800000.0,"y":176.9,"marker":{"enabled":true}},{"x":978307200000.0,"y":176.9,"marker":{"enabled":false}},{"x":1009843200000.0,"y":176.9,"marker":{"enabled":false}},{"x":1041379200000.0,"y":176.9,"marker":{"enabled":false}},{"x":1072915200000.0,"y":176.9,"marker":{"enabled":false}},{"x":1104537600000.0,"y":176.9,"marker":{"enabled":false}},{"x":1136073600000.0,"y":176.9,"marker":{"enabled":false}},{"x":1167609600000.0,"y":176.9,"marker":{"enabled":false}},{"x":1199145600000.0,"y":176.9,"marker":{"enabled":false}},{"x":1230768000000.0,"y":176.9,"marker":{"enabled":false}},{"x":1262304000000.0,"y":176.9,"marker":{"enabled":false}},{"x":1293840000000.0,"y":176.9,"marker":{"enabled":false}},{"x":1325376000000.0,"y":201.1,"marker":{"enabled":true}},{"x":1356998400000.0,"y":201.1,"marker":{"enabled":false}},{"x":1388534400000.0,"y":201.1,"marker":{"enabled":false}},{"x":1420070400000.0,"y":201.1,"marker":{"enabled":false}},{"x":1451606400000.0,"y":201.1,"marker":{"enabled":false}},{"x":1483228800000.0,"y":201.1,"marker":{"enabled":false}},{"x":1514764800000.0,"y":205.1,"marker":{"enabled":true}},{"x":1546300800000.0,"y":205.1,"marker":{"enabled":false}},{"x":1577836800000.0,"y":205.1,"marker":{"enabled":false}},{"x":1609459200000.0,"y":205.1,"marker":{"enabled":false}},{"x":1640995200000.0,"y":205.1,"marker":{"enabled":false}},{"x":1672531200000.0,"y":205.1,"marker":{"enabled":false}},{"x":1704067200000.0,"y":205.1,"marker":{"enabled":false}},{"x":1735689600000.0,"y":205.1,"marker":{"enabled":false}},{"x":1767225600000.0,"y":205.1,"marker":{"enabled":false}}]},{"name":"Madrid","color":"#F1BF00","marker":{"lineColor":"#F1BF00"},"data":[{"x":-1609459200000.0,"y":3.6,"marker":{"enabled":true}},{"x":-1577923200000.0,"y":3.6,"marker":{"enabled":false}},{"x":-1546300800000.0,"y":5.5,"marker":{"enabled":true}},{"x":-1514764800000.0,"y":5.5,"marker":{"enabled":false}},{"x":-1483228800000.0,"y":7.7,"marker":{"enabled":true}},{"x":-1451692800000.0,"y":11.5,"marker":{"enabled":true}},{"x":-1420070400000.0,"y":14.9,"marker":{"enabled":true}},{"x":-1388534400000.0,"y":14.9,"marker":{"enabled":false}},{"x":-1356998400000.0,"y":14.9,"marker":{"enabled":false}},{"x":-1325462400000.0,"y":14.9,"marker":{"enabled":false}},{"x":-1293840000000.0,"y":18.1,"marker":{"enabled":true}},{"x":-1262304000000.0,"y":18.1,"marker":{"enabled":false}},{"x":-1230768000000.0,"y":18.1,"marker":{"enabled":false}},{"x":-1199232000000.0,"y":19.3,"marker":{"enabled":true}},{"x":-1167609600000.0,"y":19.3,"marker":{"enabled":false}},{"x":-1136073600000.0,"y":19.3,"marker":{"enabled":false}},{"x":-1104537600000.0,"y":19.3,"marker":{"enabled":false}},{"x":-1073001600000.0,"y":20.7,"marker":{"enabled":true}},{"x":-1041379200000.0,"y":20.7,"marker":{"enabled":false}},{"x":-1009843200000.0,"y":20.7,"marker":{"enabled":false}},{"x":-978307200000.0,"y":20.7,"marker":{"enabled":false}},{"x":-946771200000.0,"y":20.7,"marker":{"enabled":false}},{"x":-915148800000.0,"y":22.6,"marker":{"enabled":true}},{"x":-883612800000.0,"y":22.6,"marker":{"enabled":false}},{"x":-852076800000.0,"y":22.6,"marker":{"enabled":false}},{"x":-820540800000.0,"y":26.1,"marker":{"enabled":true}},{"x":-788918400000.0,"y":26.1,"marker":{"enabled":false}},{"x":-757382400000.0,"y":26.1,"marker":{"enabled":false}},{"x":-725846400000.0,"y":26.1,"marker":{"enabled":false}},{"x":-694310400000.0,"y":26.1,"marker":{"enabled":false}},{"x":-662688000000.0,"y":27.3,"marker":{"enabled":true}},{"x":-631152000000.0,"y":27.3,"marker":{"enabled":false}},{"x":-599616000000.0,"y":28.3,"marker":{"enabled":true}},{"x":-568080000000.0,"y":28.3,"marker":{"enabled":false}},{"x":-536457600000.0,"y":28.3,"marker":{"enabled":false}},{"x":-504921600000.0,"y":28.3,"marker":{"enabled":false}},{"x":-473385600000.0,"y":28.3,"marker":{"enabled":false}},{"x":-441849600000.0,"y":28.3,"marker":{"enabled":false}},{"x":-410227200000.0,"y":28.3,"marker":{"enabled":false}},{"x":-378691200000.0,"y":28.3,"marker":{"enabled":false}},{"x":-347155200000.0,"y":28.3,"marker":{"enabled":false}},{"x":-315619200000.0,"y":28.3,"marker":{"enabled":false}},{"x":-283996800000.0,"y":38.4,"marker":{"enabled":true}},{"x":-252460800000.0,"y":39.5,"marker":{"enabled":true}},{"x":-220924800000.0,"y":40.1,"marker":{"enabled":true}},{"x":-189388800000.0,"y":42.4,"marker":{"enabled":true}},{"x":-157766400000.0,"y":42.4,"marker":{"enabled":false}},{"x":-126230400000.0,"y":42.4,"marker":{"enabled":false}},{"x":-94694400000.0,"y":42.4,"marker":{"enabled":false}},{"x":-63158400000.0,"y":49.0,"marker":{"enabled":true}},{"x":-31536000000.0,"y":49.0,"marker":{"enabled":false}},{"x":0.0,"y":53.6,"marker":{"enabled":true}},{"x":31536000000.0,"y":53.6,"marker":{"enabled":false}},{"x":63072000000.0,"y":53.6,"marker":{"enabled":false}},{"x":94694400000.0,"y":55.6,"marker":{"enabled":true}},{"x":126230400000.0,"y":60.5,"marker":{"enabled":true}},{"x":157766400000.0,"y":62.8,"marker":{"enabled":true}},{"x":189302400000.0,"y":62.8,"marker":{"enabled":false}},{"x":220924800000.0,"y":62.8,"marker":{"enabled":false}},{"x":252460800000.0,"y":62.8,"marker":{"enabled":false}},{"x":283996800000.0,"y":72.1,"marker":{"enabled":true}},{"x":315532800000.0,"y":78.3,"marker":{"enabled":true}},{"x":347155200000.0,"y":85.3,"marker":{"enabled":true}},{"x":378691200000.0,"y":91.0,"marker":{"enabled":true}},{"x":410227200000.0,"y":99.8,"marker":{"enabled":true}},{"x":441763200000.0,"y":99.8,"marker":{"enabled":false}},{"x":473385600000.0,"y":99.8,"marker":{"enabled":false}},{"x":504921600000.0,"y":104.8,"marker":{"enabled":true}},{"x":536457600000.0,"y":106.9,"marker":{"enabled":true}},{"x":567993600000.0,"y":106.9,"marker":{"enabled":false}},{"x":599616000000.0,"y":106.9,"marker":{"enabled":false}},{"x":631152000000.0,"y":106.9,"marker":{"enabled":false}},{"x":662688000000.0,"y":106.9,"marker":{"enabled":false}},{"x":694224000000.0,"y":106.9,"marker":{"enabled":false}},{"x":725846400000.0,"y":106.9,"marker":{"enabled":false}},{"x":757382400000.0,"y":108.7,"marker":{"enabled":true}},{"x":788918400000.0,"y":115.6,"marker":{"enabled":true}},{"x":820454400000.0,"y":113.7,"marker":{"enabled":true}},{"x":852076800000.0,"y":113.7,"marker":{"enabled":false}},{"x":883612800000.0,"y":129.1,"marker":{"enabled":true}},{"x":915148800000.0,"y":164.8,"marker":{"enabled":true}},{"x":946684800000.0,"y":164.8,"marker":{"enabled":false}},{"x":978307200000.0,"y":164.8,"marker":{"enabled":false}},{"x":1009843200000.0,"y":171.5,"marker":{"enabled":true}},{"x":1041379200000.0,"y":218.4,"marker":{"enabled":true}},{"x":1072915200000.0,"y":218.4,"marker":{"enabled":false}},{"x":1104537600000.0,"y":218.4,"marker":{"enabled":false}},{"x":1136073600000.0,"y":223.3,"marker":{"enabled":true}},{"x":1167609600000.0,"y":265.8,"marker":{"enabled":true}},{"x":1199145600000.0,"y":266.5,"marker":{"enabled":true}},{"x":1230768000000.0,"y":266.5,"marker":{"enabled":false}},{"x":1262304000000.0,"y":271.4,"marker":{"enabled":true}},{"x":1293840000000.0,"y":276.8,"marker":{"enabled":true}},{"x":1325376000000.0,"y":276.8,"marker":{"enabled":false}},{"x":1356998400000.0,"y":276.8,"marker":{"enabled":false}},{"x":1388534400000.0,"y":276.8,"marker":{"enabled":false}},{"x":1420070400000.0,"y":278.0,"marker":{"enabled":true}},{"x":1451606400000.0,"y":278.0,"marker":{"enabled":false}},{"x":1483228800000.0,"y":278.0,"marker":{"enabled":false}},{"x":1514764800000.0,"y":278.0,"marker":{"enabled":false}},{"x":1546300800000.0,"y":278.0,"marker":{"enabled":false}},{"x":1577836800000.0,"y":278.0,"marker":{"enabled":false}},{"x":1609459200000.0,"y":278.0,"marker":{"enabled":false}},{"x":1640995200000.0,"y":278.0,"marker":{"enabled":false}},{"x":1672531200000.0,"y":278.0,"marker":{"enabled":false}},{"x":1704067200000.0,"y":278.0,"marker":{"enabled":false}},{"x":1735689600000.0,"y":285.3,"marker":{"enabled":true}},{"x":1767225600000.0,"y":285.3,"marker":{"enabled":false}}]},{"name":"Tokyo","color":"#00A7DB","marker":{"lineColor":"#00A7DB"},"data":[{"x":-1356998400000.0,"y":2.1,"marker":{"enabled":true}},{"x":-1325462400000.0,"y":2.1,"marker":{"enabled":false}},{"x":-1293840000000.0,"y":2.1,"marker":{"enabled":false}},{"x":-1262304000000.0,"y":3.8,"marker":{"enabled":true}},{"x":-1230768000000.0,"y":4.400000000000001,"marker":{"enabled":true}},{"x":-1199232000000.0,"y":6.4,"marker":{"enabled":true}},{"x":-1167609600000.0,"y":6.4,"marker":{"enabled":false}},{"x":-1136073600000.0,"y":7.9,"marker":{"enabled":true}},{"x":-1104537600000.0,"y":7.9,"marker":{"enabled":false}},{"x":-1073001600000.0,"y":7.9,"marker":{"enabled":false}},{"x":-1041379200000.0,"y":7.9,"marker":{"enabled":false}},{"x":-1009843200000.0,"y":13.5,"marker":{"enabled":true}},{"x":-978307200000.0,"y":14.4,"marker":{"enabled":true}},{"x":-946771200000.0,"y":14.4,"marker":{"enabled":false}},{"x":-915148800000.0,"y":14.4,"marker":{"enabled":false}},{"x":-883612800000.0,"y":14.4,"marker":{"enabled":false}},{"x":-852076800000.0,"y":14.4,"marker":{"enabled":false}},{"x":-820540800000.0,"y":14.4,"marker":{"enabled":false}},{"x":-788918400000.0,"y":14.4,"marker":{"enabled":false}},{"x":-757382400000.0,"y":14.4,"marker":{"enabled":false}},{"x":-725846400000.0,"y":14.4,"marker":{"enabled":false}},{"x":-694310400000.0,"y":14.4,"marker":{"enabled":false}},{"x":-662688000000.0,"y":14.4,"marker":{"enabled":false}},{"x":-631152000000.0,"y":14.4,"marker":{"enabled":false}},{"x":-599616000000.0,"y":14.4,"marker":{"enabled":false}},{"x":-568080000000.0,"y":14.4,"marker":{"enabled":false}},{"x":-536457600000.0,"y":14.4,"marker":{"enabled":false}},{"x":-504921600000.0,"y":20.9,"marker":{"enabled":true}},{"x":-473385600000.0,"y":20.9,"marker":{"enabled":false}},{"x":-441849600000.0,"y":23.2,"marker":{"enabled":true}},{"x":-410227200000.0,"y":24.3,"marker":{"enabled":true}},{"x":-378691200000.0,"y":25.3,"marker":{"enabled":true}},{"x":-347155200000.0,"y":31.2,"marker":{"enabled":true}},{"x":-315619200000.0,"y":34.5,"marker":{"enabled":true}},{"x":-283996800000.0,"y":45.7,"marker":{"enabled":true}},{"x":-252460800000.0,"y":54.2,"marker":{"enabled":true}},{"x":-220924800000.0,"y":60.5,"marker":{"enabled":true}},{"x":-189388800000.0,"y":75.5,"marker":{"enabled":true}},{"x":-157766400000.0,"y":75.5,"marker":{"enabled":false}},{"x":-126230400000.0,"y":81.3,"marker":{"enabled":true}},{"x":-94694400000.0,"y":86.4,"marker":{"enabled":true}},{"x":-63158400000.0,"y":106.4,"marker":{"enabled":true}},{"x":-31536000000.0,"y":131.5,"marker":{"enabled":true}},{"x":0.0,"y":131.5,"marker":{"enabled":false}},{"x":31536000000.0,"y":136.3,"marker":{"enabled":true}},{"x":63072000000.0,"y":150.0,"marker":{"enabled":true}},{"x":94694400000.0,"y":153.2,"marker":{"enabled":true}},{"x":126230400000.0,"y":163.5,"marker":{"enabled":true}},{"x":157766400000.0,"y":163.5,"marker":{"enabled":false}},{"x":189302400000.0,"y":164.9,"marker":{"enabled":true}},{"x":220924800000.0,"y":164.9,"marker":{"enabled":false}},{"x":252460800000.0,"y":172.7,"marker":{"enabled":true}},{"x":283996800000.0,"y":178.8,"marker":{"enabled":true}},{"x":315532800000.0,"y":186.7,"marker":{"enabled":true}},{"x":347155200000.0,"y":186.7,"marker":{"enabled":false}},{"x":378691200000.0,"y":187.7,"marker":{"enabled":true}},{"x":410227200000.0,"y":198.4,"marker":{"enabled":true}},{"x":441763200000.0,"y":198.4,"marker":{"enabled":false}},{"x":473385600000.0,"y":198.4,"marker":{"enabled":false}},{"x":504921600000.0,"y":203.3,"marker":{"enabled":true}},{"x":536457600000.0,"y":205.6,"marker":{"enabled":true}},{"x":567993600000.0,"y":211.6,"marker":{"enabled":true}},{"x":599616000000.0,"y":218.8,"marker":{"enabled":true}},{"x":631152000000.0,"y":220.2,"marker":{"enabled":true}},{"x":662688000000.0,"y":230.3,"marker":{"enabled":true}},{"x":694224000000.0,"y":230.3,"marker":{"enabled":false}},{"x":725846400000.0,"y":230.3,"marker":{"enabled":false}},{"x":757382400000.0,"y":230.3,"marker":{"enabled":false}},{"x":788918400000.0,"y":230.3,"marker":{"enabled":false}},{"x":820454400000.0,"y":237.5,"marker":{"enabled":true}},{"x":852076800000.0,"y":248.9,"marker":{"enabled":true}},{"x":883612800000.0,"y":248.9,"marker":{"enabled":false}},{"x":915148800000.0,"y":248.9,"marker":{"enabled":false}},{"x":946684800000.0,"y":283.0,"marker":{"enabled":true}},{"x":978307200000.0,"y":283.0,"marker":{"enabled":false}},{"x":1009843200000.0,"y":283.0,"marker":{"enabled":false}},{"x":1041379200000.0,"y":289.2,"marker":{"enabled":true}},{"x":1072915200000.0,"y":289.2,"marker":{"enabled":false}},{"x":1104537600000.0,"y":289.2,"marker":{"enabled":false}},{"x":1136073600000.0,"y":289.2,"marker":{"enabled":false}},{"x":1167609600000.0,"y":289.2,"marker":{"enabled":false}},{"x":1199145600000.0,"y":297.3,"marker":{"enabled":true}},{"x":1230768000000.0,"y":297.3,"marker":{"enabled":false}},{"x":1262304000000.0,"y":297.3,"marker":{"enabled":false}},{"x":1293840000000.0,"y":297.3,"marker":{"enabled":false}},{"x":1325376000000.0,"y":297.3,"marker":{"enabled":false}},{"x":1356998400000.0,"y":297.3,"marker":{"enabled":false}},{"x":1388534400000.0,"y":297.3,"marker":{"enabled":false}},{"x":1420070400000.0,"y":297.3,"marker":{"enabled":false}},{"x":1451606400000.0,"y":297.3,"marker":{"enabled":false}},{"x":1483228800000.0,"y":297.3,"marker":{"enabled":false}},{"x":1514764800000.0,"y":297.3,"marker":{"enabled":false}},{"x":1546300800000.0,"y":297.3,"marker":{"enabled":false}},{"x":1577836800000.0,"y":297.2,"marker":{"enabled":true}},{"x":1609459200000.0,"y":297.2,"marker":{"enabled":false}},{"x":1640995200000.0,"y":297.2,"marker":{"enabled":false}},{"x":1672531200000.0,"y":297.2,"marker":{"enabled":false}},{"x":1704067200000.0,"y":297.2,"marker":{"enabled":false}},{"x":1735689600000.0,"y":297.2,"marker":{"enabled":false}},{"x":1767225600000.0,"y":297.2,"marker":{"enabled":false}}]}],"legend":{"enabled":true,"layout":"proximate","align":"right","symbolWidth":32.0,"symbolHeight":8.0,"symbolPadding":8.0},"navigator":{"enabled":true,"adaptToUpdatedData":false,"yAxis":{"title":{"text":""},"labels":{"enabled":false}},"series":{"name":"Mean across networks","type":"line","color":"#080C13","lineWidth":1.5,"marker":{"enabled":false},"data":[[-3471292800000.0,0.0],[-3439670400000.0,0.0],[-3408134400000.0,0.0],[-3376598400000.0,0.6514444444444445],[-3345062400000.0,1.558333333333333],[-3313440000000.0,1.694444444444445],[-3281904000000.0,1.694444444444445],[-3250368000000.0,1.694444444444445],[-3218832000000.0,3.056888888888889],[-3187209600000.0,3.128333333333334],[-3155673600000.0,3.371888888888889],[-3124137600000.0,3.444888888888889],[-3092601600000.0,3.444888888888889],[-3060979200000.0,3.444888888888889],[-3029443200000.0,3.674444444444445],[-2997907200000.0,3.724666666666667],[-2966371200000.0,3.786666666666667],[-2934748800000.0,4.638666666666666],[-2903212800000.0,4.638666666666666],[-2871676800000.0,5.473555555555556],[-2840140800000.0,6.764222222222222],[-2808518400000.0,6.764222222222222],[-2776982400000.0,6.764222222222222],[-2745446400000.0,6.764222222222222],[-2713910400000.0,7.906555555555556],[-2682288000000.0,8.293111111111111],[-2650752000000.0,8.293111111111111],[-2619216000000.0,9.332444444444445],[-2587680000000.0,9.332444444444445],[-2556057600000.0,11.43544444444445],[-2524521600000.0,11.93455555555556],[-2492985600000.0,11.93455555555556],[-2461449600000.0,12.14633333333333],[-2429827200000.0,12.14633333333333],[-2398291200000.0,12.14633333333333],[-2366755200000.0,12.14633333333333],[-2335219200000.0,12.14633333333333],[-2303596800000.0,12.14633333333333],[-2272060800000.0,12.4],[-2240524800000.0,12.4],[-2208988800000.0,15.22988888888889],[-2177452800000.0,15.48955555555556],[-2145916800000.0,17.13311111111111],[-2114380800000.0,18.20688888888889],[-2082844800000.0,20.00622222222222],[-2051222400000.0,20.10466666666667],[-2019686400000.0,23.35044444444444],[-1988150400000.0,25.02144444444445],[-1956614400000.0,25.68355555555556],[-1924992000000.0,26.416],[-1893456000000.0,28.67566666666667],[-1861920000000.0,29.82244444444445],[-1830384000000.0,30.19877777777778],[-1798761600000.0,31.69055555555556],[-1767225600000.0,31.69055555555556],[-1735689600000.0,32.373],[-1704153600000.0,32.70000000000001],[-1672531200000.0,34.87033333333334],[-1640995200000.0,34.87033333333334],[-1609459200000.0,35.27366666666667],[-1577923200000.0,36.04322222222222],[-1546300800000.0,36.41266666666667],[-1514764800000.0,36.79122222222223],[-1483228800000.0,38.156],[-1451692800000.0,39.26866666666667],[-1420070400000.0,40.09811111111111],[-1388534400000.0,41.53833333333334],[-1356998400000.0,41.95277777777778],[-1325462400000.0,41.99311111111111],[-1293840000000.0,42.34233333333334],[-1262304000000.0,42.43055555555556],[-1230768000000.0,43.83566666666667],[-1199232000000.0,47.01088888888889],[-1167609600000.0,49.35422222222222],[-1136073600000.0,50.129],[-1104537600000.0,51.95833333333333],[-1073001600000.0,52.11744444444444],[-1041379200000.0,53.68788888888889],[-1009843200000.0,55.61766666666666],[-978307200000.0,56.61888888888889],[-946771200000.0,57.46133333333334],[-915148800000.0,57.81311111111111],[-883612800000.0,59.63222222222222],[-852076800000.0,60.32522222222222],[-820540800000.0,61.49777777777778],[-788918400000.0,61.49777777777778],[-757382400000.0,62.40033333333334],[-725846400000.0,64.17022222222222],[-694310400000.0,65.81333333333333],[-662688000000.0,68.95966666666666],[-631152000000.0,69.67177777777778],[-599616000000.0,69.77377777777778],[-568080000000.0,71.01222222222222],[-536457600000.0,70.98833333333333],[-504921600000.0,72.50822222222222],[-473385600000.0,72.50822222222222],[-441849600000.0,72.76311111111112],[-410227200000.0,73.16111111111111],[-378691200000.0,74.22077777777777],[-347155200000.0,75.57366666666667],[-315619200000.0,75.93666666666667],[-283996800000.0,78.95566666666666],[-252460800000.0,80.93577777777777],[-220924800000.0,82.51488888888889],[-189388800000.0,85.27622222222222],[-157766400000.0,86.12766666666667],[-126230400000.0,88.22622222222222],[-94694400000.0,88.79244444444444],[-63158400000.0,93.18877777777779],[-31536000000.0,98.6668888888889],[0.0,102.8258888888889],[31536000000.0,106.7406666666667],[63072000000.0,109.3285555555556],[94694400000.0,110.6673333333333],[126230400000.0,112.839],[157766400000.0,115.5011111111111],[189302400000.0,116.3601111111111],[220924800000.0,116.9506666666667],[252460800000.0,119.8488888888889],[283996800000.0,123.8901111111111],[315532800000.0,127.1182222222222],[347155200000.0,129.5676666666667],[378691200000.0,130.2686666666667],[410227200000.0,135.3665555555556],[441763200000.0,138.2977777777778],[473385600000.0,140.6816666666667],[504921600000.0,143.2388888888889],[536457600000.0,145.6275555555556],[567993600000.0,147.8176666666667],[599616000000.0,148.819],[631152000000.0,153.2165555555556],[662688000000.0,157.0595555555556],[694224000000.0,157.6901111111111],[725846400000.0,158.2928888888889],[757382400000.0,159.5208888888889],[788918400000.0,164.8836666666667],[820454400000.0,166.4613333333333],[852076800000.0,168.8201111111111],[883612800000.0,171.7615555555556],[915148800000.0,180.6596666666667],[946684800000.0,187.2277777777778],[978307200000.0,187.3833333333333],[1009843200000.0,190.6041111111111],[1041379200000.0,204.3651111111111],[1072915200000.0,205.53],[1104537600000.0,207.9053333333334],[1136073600000.0,210.4251111111111],[1167609600000.0,218.2226666666667],[1199145600000.0,227.061],[1230768000000.0,231.664],[1262304000000.0,245.3164444444445],[1293840000000.0,251.2541111111111],[1325376000000.0,264.2921111111112],[1356998400000.0,267.459],[1388534400000.0,275.0072222222222],[1420070400000.0,277.9638888888889],[1451606400000.0,290.1584444444445],[1483228800000.0,295.6024444444445],[1514764800000.0,302.354],[1546300800000.0,312.9973333333334],[1577836800000.0,317.0141111111111],[1609459200000.0,325.8856666666667],[1640995200000.0,327.3647777777778],[1672531200000.0,337.6578888888889],[1704067200000.0,345.3483333333333],[1735689600000.0,354.465],[1767225600000.0,355.9845555555556]]}},"scrollbar":{"enabled":true},"rangeSelector":{"enabled":true,"selected":0.0,"inputEnabled":false,"buttonTheme":{"width":88.0},"buttonSpacing":12.0,"buttons":[{"type":"year","count":20.0,"text":"20 years"},{"type":"year","count":40.0,"text":"40 years"},{"type":"all","text":"All"}]},"tooltip":{"shared":true,"formatter":"function(tooltip){\n          function isArray(obj) {\n          return Object.prototype.toString.call(obj) === '[object Array]';\n          }\n\n          function splat(obj) {\n          return isArray(obj) ? obj : [obj];\n          }\n\n          var items = this.points || splat(this), series = items[0].series, s;\n\n          // sort the values\n          items.sort(function(a, b){\n          return ((a.y < b.y) ? -1 : ((a.y > b.y) ? 1 : 0));\n          });\n          items.reverse();\n\n          return tooltip.defaultFormatter.call(this, tooltip);\n        }","useHTML":true,"headerFormat":"<small>{point.key}\u003c/small><table>","pointFormat":"<tr><td style=\"color: {series.color}\">{series.name}: \u003c/td><td style=\"text-align: right\"><b>{point.y}\u003c/b>\u003c/td>\u003c/tr>","footerFormat":"\u003c/table>","valueDecimals":1.0,"valueSuffix":" km","xDateFormat":"%Y"},"responsive":{"rules":[{"condition":{"maxWidth":700.0},"chartOptions":{"legend":{"layout":"horizontal","align":"center","verticalAlign":"bottom"},"rangeSelector":{"enabled":false},"navigator":{"enabled":false},"scrollbar":{"enabled":false}}}]}},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#080C13","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"normal"}},"subtitle":{"align":"left","style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"-apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.tooltip.formatter"],"jsHooks":{"render":[{"code":"function followVisibleLegend(el) {\n  const chart = Highcharts.charts.find(candidate =>\n    candidate && (candidate.renderTo === el || el.contains(candidate.renderTo))\n  );\n  if (!chart || !chart.legend || chart.legend.metroVisibleEndpoints) return;\n\n  const legend = chart.legend;\n  const nativeLayout = legend.proximatePositions;\n  const nativePosition = legend.positionItem;\n  legend.metroVisibleEndpoints = true;\n\n  // Keep Highcharts' collision handling, but supply only points in the window\n  // while it calculates label positions. Restore the real series immediately.\n  legend.proximatePositions = function() {\n    const saved = this.allItems.map(series => ({ series, points: series.points }));\n    try {\n      saved.forEach(({ series, points }) => {\n        if (!points || !series.xAxis) return;\n        const { min, max } = series.xAxis.getExtremes();\n        series.points = points.filter(point =>\n          Number.isFinite(point.y) && point.x >= min && point.x <= max\n        );\n      });\n      return nativeLayout.call(this);\n    } finally {\n      saved.forEach(({ series, points }) => { series.points = points; });\n    }\n  };\n\n  // Navigator redraws can disable chart animation. Give just the proximate\n  // labels a short transition, leaving the mobile layout to Highcharts.\n  legend.positionItem = function(series) {\n    const item = series.legendItem;\n    if (!this.proximate || series.checkbox || !item || !item.group) {\n      return nativePosition.call(this, series);\n    }\n    const x = item.x || 0;\n    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;\n    item.group.animate({\n      translateX: this.options.rtl ? this.legendWidth - x - 2 * this.options.symbolPadding - 4 : x,\n      translateY: item.y || 0\n    }, { duration: reduced ? 0 : 180 }, () => {\n      Highcharts.fireEvent(this, 'afterPositionItem', { item: series });\n    });\n  };\n\n  if (legend.proximate) {\n    legend.proximatePositions();\n    legend.positionItems();\n  }\n}","data":null}]}}</script>
+</div>
+</div>
+<p>Hover over a year and the table sorts the cities from longest to shortest. The chart starts with the last 20 years. Try <strong>40 years</strong> or <strong>All</strong>, or move the handles in the navigator below the plot to pick your own period. The city labels move with the last observation inside the selected period. Its single line shows the annual mean across all nine networks, counting networks that haven’t opened yet as zero. Click a city label to hide its line. Try hiding Beijing: the smaller networks get a little more breathing room.</p>
+<p>The circles aren’t actual stations, and a crossing isn’t an interchange. They’re a small visual joke about the subject. The dates and kilometres still do the real work.</p>
+</section><section id="references" class="level2"><h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li><p>Highcharts Vibes, 2026. <a href="https://vibes.highcharts.com/p/how-six-great-metros-grew-5541fee8-ccf7-4d98-acd6-9c83296b918c">How Six Great Metros Grew</a> — the inspiration for this example.</p></li>
+<li><p>Citylines contributors. <a href="https://www.citylines.co">Citylines</a> — the source for nine networks, retrieved directly through its public API on December 4, 2026. The original credits <a href="https://www.citylines.co/london">London</a>, <a href="https://www.citylines.co/paris">Paris</a>, <a href="https://www.citylines.co/moscow">Moscow</a>, <a href="https://www.citylines.co/beijing">Beijing</a>, and <a href="https://www.citylines.co/los-angeles">Los Angeles</a>. We also use <a href="https://www.citylines.co/santiago-de-chile">Santiago</a>, <a href="https://www.citylines.co/mexico-city">Mexico City</a>, <a href="https://www.citylines.co/madrid">Madrid</a>, and <a href="https://www.citylines.co/tokyo">Tokyo</a>, combining Tokyo Metro and Toei Subway. Shared sections are counted once, and sections without an opening year or with future opening dates are excluded.</p></li>
+<li><p>Highsoft. <a href="https://api.highcharts.com/highcharts/legend.layout">Highcharts legend layout</a> — proximate placement of the city labels.</p></li>
+</ul>
+<p><a href="data/metro-sections.csv">Download the section data</a>.</p>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jkunst\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Joshua Kunst · 2026 · Built with <a href="https://quarto.org/">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

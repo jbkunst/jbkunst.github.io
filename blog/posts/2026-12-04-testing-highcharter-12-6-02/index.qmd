@@ -81,13 +81,36 @@ common <- highchart() |>
   hc_size(height = 340)
 ```
 
+For a small companion chart, we can recover the innovations using the known coefficient:
+$\varepsilon_t = X_t - 0.75 X_{t-1}$. Let's put that third chart in the margin,
+using Quarto's native `column: margin`. It belongs to the same connected group.
+
+```{r}
+#| label: prepare-connected-innovations
+
+innovations_chart <- common |>
+  hc_title(text = "Innovations", style = list(fontSize = "13px")) |>
+  hc_chart(spacing = c(4, 4, 4, 4)) |>
+  hc_yAxis(visible = FALSE) |>
+  hc_xAxis(visible = FALSE) |>
+  hc_add_series(
+    data = data |> transmute(x = time, y = innovation) |> list_parse(),
+    name = "Innovation", color = "#6A1B9A", lineWidth = .6,
+    # Keep the sparkline unchanged when any connected chart is hovered.
+    marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
+    states = list(hover = list(lineWidthPlus = 0, halo = list(size = 0)),
+                  inactive = list(opacity = 1))
+  ) |>
+  hc_size(height = 100)
+```
+
 The widgets can even be rendered in separate Quarto chunks. Let's draw the
 level first.
 
 ```{r}
-#| label: show-connected-level
+#| label: prepare-connected-level
 
-common |>
+simulated_chart <- common |>
   hc_title(text = "Simulated AR(1) series") |>
   hc_yAxis(title = list(text = "X(t)")) |>
   hc_add_series(
@@ -96,8 +119,34 @@ common |>
   )
 ```
 
+```{r}
+#| label: show-connected-level
+#| echo: false
+
+simulated_chart
+```
+
+```{r}
+#| label: show-connected-innovations
+#| column: margin
+#| echo: false
+
+innovations_chart
+```
+
 Now apply first-order differencing. This is a transformation of the simulated
-series, not the innovation itself: $\Delta X_t = -0.25 X_{t-1} + \varepsilon_t$.
+series. It is different from the innovation in the margin:
+
+$$
+\begin{aligned}
+\Delta X_t &= X_t - X_{t-1} \\
+           &= -0.25 X_{t-1} + \varepsilon_t, \\
+\varepsilon_t &= X_t - 0.75 X_{t-1}.
+\end{aligned}
+$$
+
+First-order differencing uses a coefficient of 1 on the lagged observation;
+recovering the innovations uses the AR coefficient, 0.75 here.
 
 ```{r}
 #| label: show-connected-change
@@ -109,32 +158,6 @@ common |>
     data = data |> transmute(x = time, y = change) |> list_parse(),
     name = "First difference", id = "change", color = "#D84315"
   )
-```
-
-For comparison, we can recover the innovations using the known coefficient:
-$\varepsilon_t = X_t - 0.75 X_{t-1}$. Let's put that third chart in the margin,
-using Quarto's native `column: margin`. It belongs to the same connected group.
-
-```{r}
-#| label: prepare-connected-innovations
-
-innovations_chart <- common |>
-  hc_title(text = "Innovations", style = list(fontSize = "13px")) |>
-  hc_yAxis(title = list(text = "")) |>
-  hc_xAxis(title = list(text = "")) |>
-  hc_add_series(
-    data = data |> transmute(x = time, y = innovation) |> list_parse(),
-    name = "Innovation", color = "#6A1B9A"
-  ) |>
-  hc_size(height = 210)
-```
-
-```{r}
-#| label: show-connected-innovations
-#| column: margin
-#| echo: false
-
-innovations_chart
 ```
 
 Hover over a point: all three tooltips and crosshairs should follow that same

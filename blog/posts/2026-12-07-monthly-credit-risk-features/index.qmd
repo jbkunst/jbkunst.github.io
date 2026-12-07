@@ -1,0 +1,86 @@
+---
+title: "What does a loan's history add to a credit risk model?"
+description: "A monthly mortgage panel, a calendar split, and an experiment that adds one family of features at a time."
+author: "Joshua Kunst"
+draft: true
+categories: [R, credit risk, model validation]
+---
+
+Start with a loan at the end of a month. You know its balance and whether it's overdue. You could also look back six months, count how often it was late, or measure how quickly its balance has changed. How much do those extra variables actually buy you?
+
+I want to answer that with a small experiment. I'll score the same loans with logistic regression and XGBoost, add one family of variables at a time, and see what survives on later months. The split comes first. Otherwise, a nice-looking improvement might just come from a different set of loans or information we didn't have at the time.
+
+## One row per loan and month
+
+I'll start with the 2020 and 2021 origination samples from [Freddie Mac's Single-Family Loan-Level Dataset](https://www.freddiemac.com/research/datasets/sf-loanlevel-dataset). Each sample comes with origination and monthly performance files. The monthly file has a calendar period, the closing balance, the loan's age, and a delinquency status. The [data guide](https://www.freddiemac.com/fmac-resources/research/pdf/user_guide.pdf) explains the status and exit codes. The files stay local; the post can ship with code and aggregated results.
+
+The modeling row is `loan_id × month`. At month `t`, a loan must be active and not have reached 90 days past due at or before `t` **in the observed history**. I'll call the target `first_90dpd_3m`: did it first reach 90+ DPD in months `t+1` to `t+3`? This is a three-month behavioral target for the experiment, not a regulatory default definition.
+
+For a concrete example, take the sequence `00, 01, 02, 03` from September to December. The September row has a positive target. Its features use September and earlier; the last three values only tell us what happened next. In contrast, for an observed voluntary payoff before any event, the realized 90+ outcome before exit is zero **for this estimand**. Unexplained disappearances or gaps that could hide a first event, unmapped terminal statuses, and immature horizons aren't filled with zeros. I'll report their counts and check whether excluding them changes the cohort.
+
+## The split goes by calendar month
+
+These are proposed scoring months, not origination vintages. The three-month target window ends after the last scoring month in each block.
+
+| Block | Months scored | Latest outcome month | What I use it for |
+|---|---|---|---|
+| Train | Apr 2022 to Nov 2023 | Feb 2024 | Fit models; tune with forward folds inside train |
+| Test | Apr to Aug 2024 | Nov 2024 | Compare feature sets and choose a specification |
+| Out of time (OOT) | Jan 2025 to Mar 2026 | Jun 2026 | Evaluate the frozen specification on later months |
+
+The gaps allow the labels to mature before the next block starts. Inside train, the forward folds follow the same rule: if I validate on a given month, I fit only on earlier rows whose outcomes are already known before that month. The official reporting cutoff and any publication lag need checking before running the split. If the last OOT labels aren't available, I'll trim the OOT endpoint rather than treat them as negatives.
+
+The same loan can appear in train and OOT. That's consistent with scoring an existing portfolio again next month. I won't feed the loan ID into either model or split rows randomly. As a separate question, I can test generalization to loans not used for fitting. With only two origination vintages, I'll also show the age and vintage mix by block so an older portfolio doesn't get mistaken for a pure calendar effect.
+
+## Add one block at a time
+
+Each row below keeps the variables from the previous row. The inputs at month `t` only use data available at that decision date.
+
+| Set | Add | Examples |
+|---|---|---|
+| B0 · Current snapshot | What I know this month | Current balance, current delinquency |
+| B1 · Rolling statistics | Levels and range over 3, 6 and 12 calendar months | Mean/min/max balance, maximum delinquency, count of delinquent months |
+| B2 · Ratios and changes | Scale balances and compare them with their own past | Balance / original principal, balance change over 3 months, current balance / trailing 6-month mean |
+| B3 · Recency and age | When something last happened and how long the loan has been observed | Months since last 30+ DPD, consecutive delinquent months as of today, loan age, separate flag if no delinquency has been observed |
+| B4 · RSI | Try a momentum indicator on the balance series | RSI over 14 monthly changes, with a six-month balance slope as a simple comparator |
+
+I won't let 14 observations stand in for 14 calendar months if there are gaps. RSI(14) needs 15 consecutive balance observations. For the primary comparison, I'll use the same eligible loan-months across all five sets, with enough history for both RSI and the rolling windows, and show how much coverage that costs. As a secondary check, I'll compare B0–B3 on the broader portfolio. For ratios, a missing or zero denominator stays missing. For recencies, “never observed” stays distinct from “last month.” I won't treat unknown delinquency codes as current. Windows, missing-value handling, and preprocessing will be the same within each comparison and fixed before looking at OOT.
+
+Before adding a block, I’ll check each variable on train: coverage by month, its univariate Gini in forward folds, and the observed event rate by quantile. These checks help catch mistakes and unstable directions. The decision to keep a block depends on its incremental contribution to the model, not on a ranking of individual variables.
+
+A mortgage balance normally falls as it amortizes. That can leave RSI near one extreme for a long time. So I'll compare three versions on the same rows: **B3**, **B3 + slope**, and **B3 + slope + RSI**. The last comparison is the one that tells me whether RSI adds anything beyond a simple trend.
+
+## Measure what each block adds
+
+I'll keep one logistic regression and one XGBoost model as the two benchmarks. Within each model, every block gets the same temporal folds and tuning budget; any fitted imputation or calibration uses train data only, with forward validation for decisions about tuning. On test I'll compare blocks on the same rows, choose a specification, and freeze it. I'll report the full ladder on test and the frozen specification against B0 on OOT, without using OOT to pick the winner.
+
+The main table will show **Gini**, **change in Gini vs. the prior block**, **change vs. B0**, **Brier score**, and **mean predicted PD vs. observed default rate**. I'll show Gini and calibration by month as well as pooled, with the number of rows, unique loans and events. For uncertainty around the change, I can resample loans rather than individual months and keep all observations from each sampled loan together. That captures repeated rows within a loan; it doesn't replace checking stability across months.
+
+| Model | Set | Test Gini | Δ vs. previous | Δ vs. B0 | Test Brier | Mean PD / event rate |
+|---|---|---:|---:|---:|---:|---|
+| Logistic / XGBoost | B0–B4, one row per combination | — | — | — | — | — |
+
+The figure I'd put next to the table is simple: one line per model, one point per feature set. Then a second chart with monthly OOT Gini for the chosen model and the baseline. If a feature set helps only in one month, or raises Gini while moving PDs further away from observed rates, I want to see that before calling it an improvement.
+
+## Before running the models
+
+1. Read both files and verify the unique loan-month key and the actual reporting cutoff.
+2. Build one small panel by hand and check three cases: a 90+ event, a voluntary payoff, and a missing outcome.
+3. Freeze the calendar split and export the row, loan and event counts before fitting B0.
+4. Fit B0 through B4 and fill the table from the saved predictions. Leave the draft unpublished until those numbers exist.
+
+*Draft: the split and feature definitions are proposed. No models or performance figures have been run for this post.*
+
+<!--
+Implementation checklist for the next pass
+
+- [ ] Download the Freddie Mac 2020 and 2021 origination and monthly performance samples. Document vintage, files, data dictionary, reporting cutoff and publication lag. Keep raw files local.
+- [ ] Build and validate one row per loan-month: origination join, unique key, monthly continuity, coverage, unknown codes and exit reasons.
+- [ ] Implement first_90dpd_3m using only t+1 to t+3 for labels. Test first event, prior event exclusion, voluntary payoff, gaps and immature horizons with hand-checked cases.
+- [ ] Lock the chronological train/test/OOT split and forward folds with label maturity. Report monthly rows, distinct loans, events, vintage/age and exclusions.
+- [ ] Add B0 current snapshot, B1 rolling 3/6/12-month statistics, B2 ratios and changes, B3 recency and age, and B4 momentum. Check point-in-time availability, missingness and zero denominators.
+- [ ] Compare B3, B3 plus six-month slope, and B3 plus slope and RSI on common support. Consider CMO as a separate optional comparison; report the coverage cost and run B0–B3 on the broader sample.
+- [ ] Screen features on train only: monthly coverage, forward-fold univariate Gini and event rates by quantile. Fit logistic regression and XGBoost with matched folds and comparable tuning budgets.
+- [ ] Score the cumulative ladder on test, choose and freeze the specification, then compare it with B0 on OOT. Save predictions and report Gini, deltas vs. the prior block and B0, Brier, PD vs. event rate, monthly stability and loan-clustered uncertainty.
+- [ ] Generate the comparison table and charts from saved predictions. Verify reproducibility with public code and aggregated outputs only; keep draft: true until ready to publish.
+-->

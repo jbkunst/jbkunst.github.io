@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="author" content="Joshua Kunst">
 <meta name="dcterms.date" content="2026-09-10">
@@ -67,14 +67,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-f3e72166e8ed84488c2fc99c7e0cd09c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-15034f6797788032fb30af79c1021f8b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -98,10 +99,10 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <link rel="stylesheet" href="../../../assets/css/navbar.css">
 <link rel="stylesheet" href="../../../assets/css/blog.css">
 </head>
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark"><div class="navbar-container container-fluid">
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark" aria-label="Site"><div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../../index.html">
     <span class="navbar-title">jk</span>
@@ -162,47 +163,173 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">On this page</h2>
    
   <ul class="collapse">
-<li><a href="#map-area" id="toc-map-area" class="nav-link active" data-scroll-target="#map-area">Map area</a></li>
-  <li><a href="#data" id="toc-data" class="nav-link" data-scroll-target="#data">Data</a></li>
+<li><a href="#data" id="toc-data" class="nav-link active" data-scroll-target="#data">Data</a></li>
+  <li><a href="#map-area" id="toc-map-area" class="nav-link" data-scroll-target="#map-area">Map area</a></li>
   <li><a href="#one-line-weight" id="toc-one-line-weight" class="nav-link" data-scroll-target="#one-line-weight">One line weight</a></li>
   <li><a href="#line-widths" id="toc-line-widths" class="nav-link" data-scroll-target="#line-widths">Line widths</a></li>
   <li><a href="#surroundings-and-the-circuit" id="toc-surroundings-and-the-circuit" class="nav-link" data-scroll-target="#surroundings-and-the-circuit">Surroundings and the circuit</a></li>
   <li><a href="#a-darker-version" id="toc-a-darker-version" class="nav-link" data-scroll-target="#a-darker-version">A darker version</a></li>
   <li><a href="#circuit-details" id="toc-circuit-details" class="nav-link" data-scroll-target="#circuit-details">Circuit details</a></li>
   <li><a href="#export-plots" id="toc-export-plots" class="nav-link" data-scroll-target="#export-plots">Export plots</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul></nav>
     </div>
 <!-- main -->
-<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content"><script>document.body.style.setProperty("--blog-background", "#47714D")</script><p>OpenStreetMap gives us enough detail to draw the Nürburgring without a basemap. In this post we build the map progressively: first the surrounding road network, then line-width hierarchy, waterways and the racetrack itself, finishing with a few named Nordschleife sections and the Sprintstrecke.</p>
+<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content" tabindex="-1"><script>document.body.style.setProperty("--blog-background", "#47714D")</script><p>OpenStreetMap gives us enough detail to draw the Nürburgring without a basemap. In this post we build the map progressively: first the surrounding road network, then line-width hierarchy, waterways and the racetrack itself, finishing with a few named Nordschleife sections and the Sprintstrecke.</p>
 <p>The palette follows the place rather than a generic map style. Forest green nods to the Nordschleife’s <a href="https://nuerburgring.de/info/nuerburgring/race-tracks/nordschleife" style="color: #47714D;"><strong>Green Hell</strong></a> nickname, while cool asphalt greys keep the surrounding roads quiet.</p>
 <div class="column-body">
 <p><img src="images/preview.png" class="img-fluid" style="width:100.0%" alt="A stylised map of Nürburgring with the racetrack highlighted against the surrounding road network."></p>
 </div>
-<section id="map-area" class="level2"><h2 class="anchored" data-anchor-id="map-area">Map area</h2>
-<p>Set the screen resolution, map width and palette here. Height follows the screen ratio. Reduce <code>width_km</code> to zoom in; <code>extra_area_pct</code> adds space around the shared map view. The download uses the coordinates below; the visible maps are centred on the racetrack bounds, with optional east/north shifts for fine-tuning.</p>
+<section id="data" class="level2"><h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>All three posts run the exact same download block below: the same parameters, OpenStreetMap query, elevation source, projected frame and cache files. The other two posts hide this block and refer here for its explanation.</p>
+<p>We first retrieve roads, raceways, rivers and streams together. The raceway bounds then define the terrain frame, with a 12% margin and a 16:9 ratio. AWS Terrain Tiles provide the heights through <code>elevatr</code> at zoom level 13; we project them to EPSG:25832 before cropping and making the numeric matrix. Existing files are reused, so every view starts from the same saved inputs.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Map palette: forest green for the circuit and cool asphalt greys for the canvas.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Longitude/latitude locate the search; distances below use kilometres.</span></span>
+<span><span class="va">centre_lon</span> <span class="op">&lt;-</span> <span class="fl">6.95</span></span>
+<span><span class="va">centre_lat</span> <span class="op">&lt;-</span> <span class="fl">50.35</span></span>
+<span><span class="va">width_km</span> <span class="op">&lt;-</span> <span class="fl">14</span></span>
+<span><span class="va">screen_ratio</span> <span class="op">&lt;-</span> <span class="fl">16</span> <span class="op">/</span> <span class="fl">9</span></span>
+<span><span class="co"># Expand the search area by 15%; the terrain uses a 12% margin around the track.</span></span>
+<span><span class="va">extra_area_pct</span> <span class="op">&lt;-</span> <span class="fl">15</span></span>
+<span><span class="va">terrain_margin_pct</span> <span class="op">&lt;-</span> <span class="fl">12</span></span>
+<span><span class="co"># AWS terrain tile zoom controls the resolution of the downloaded elevation.</span></span>
+<span><span class="va">elevation_zoom</span> <span class="op">&lt;-</span> <span class="fl">13</span></span>
+<span></span>
+<span><span class="co"># Project the search centre to a CRS measured in metres.</span></span>
+<span><span class="va">search_centre</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/sfc.html">st_sfc</a></span><span class="op">(</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st.html">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">centre_lon</span>, <span class="va">centre_lat</span><span class="op">)</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_coordinates.html">st_coordinates</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">height_km</span> <span class="op">&lt;-</span> <span class="va">width_km</span> <span class="op">/</span> <span class="va">screen_ratio</span></span>
+<span><span class="co"># Scale each side by the square root to expand the area by the chosen percentage.</span></span>
+<span><span class="va">half_width</span> <span class="op">&lt;-</span> <span class="va">width_km</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">extra_area_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="va">half_height</span> <span class="op">&lt;-</span> <span class="va">height_km</span> <span class="op">*</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">extra_area_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="va">search_frame</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  xmin <span class="op">=</span> <span class="va">search_centre</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">half_width</span>,</span>
+<span>  ymin <span class="op">=</span> <span class="va">search_centre</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">half_height</span>,</span>
+<span>  xmax <span class="op">=</span> <span class="va">search_centre</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">half_width</span>,</span>
+<span>  ymax <span class="op">=</span> <span class="va">search_centre</span><span class="op">[[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">half_height</span></span>
+<span><span class="op">)</span>, crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_crs.html">st_crs</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_as_sfc.html">st_as_sfc</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Every search parameter participates in the cache filename.</span></span>
+<span><span class="va">area_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">centre_lon</span>, <span class="va">centre_lat</span>, <span class="va">width_km</span>, <span class="va">height_km</span>, <span class="va">extra_area_pct</span>,</span>
+<span>  sep <span class="op">=</span> <span class="st">"_"</span><span class="op">)</span></span>
+<span><span class="va">osm_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="st">"blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"osm-"</span>, <span class="va">area_id</span>, <span class="st">".rds"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html">file.exists</a></span><span class="op">(</span><span class="va">osm_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">bbox</span> <span class="op">&lt;-</span> <span class="va">search_frame</span> <span class="op">|&gt;</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="va">query</span> <span class="op">&lt;-</span> <span class="fu">osmdata</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/osmdata/man/opq.html">opq</a></span><span class="op">(</span>bbox <span class="op">=</span> <span class="va">bbox</span>, osm_types <span class="op">=</span> <span class="st">"way"</span>, timeout <span class="op">=</span> <span class="fl">180</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="co"># One OR query retrieves roads, raceways, rivers and streams together.</span></span>
+<span>    <span class="fu">osmdata</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/osmdata/man/add_osm_features.html">add_osm_features</a></span><span class="op">(</span>features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>      <span class="st">'"highway"'</span>, <span class="st">'"waterway"~"^(river|stream)$"'</span></span>
+<span>    <span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">downloaded_osm</span> <span class="op">&lt;-</span> <span class="fu">osmdata</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/osmdata/man/osmdata_sf.html">osmdata_sf</a></span><span class="op">(</span><span class="va">query</span>, quiet <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html">is.null</a></span><span class="op">(</span><span class="va">downloaded_osm</span><span class="op">$</span><span class="va">osm_lines</span><span class="op">)</span> <span class="op">||</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">downloaded_osm</span><span class="op">$</span><span class="va">osm_lines</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw"><a href="https://rdrr.io/r/base/stop.html">stop</a></span><span class="op">(</span><span class="st">"OpenStreetMap returned no lines for the requested area."</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html">dirname</a></span><span class="op">(</span><span class="va">osm_file</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>osm_lines <span class="op">=</span> <span class="va">downloaded_osm</span><span class="op">$</span><span class="va">osm_lines</span><span class="op">)</span>, <span class="va">osm_file</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">osm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">osm_file</span><span class="op">)</span></span>
+<span><span class="va">track</span> <span class="op">&lt;-</span> <span class="va">osm</span><span class="op">$</span><span class="va">osm_lines</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">highway</span> <span class="op">==</span> <span class="st">"raceway"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="va">osm_id</span>, <span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">track</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">bounds</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">track</span><span class="op">)</span></span>
+<span><span class="co"># Fit the terrain to the raceways, rather than to the broader download window.</span></span>
+<span><span class="va">terrain_width_m</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">bounds</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">bounds</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span></span>
+<span>  <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">terrain_margin_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">terrain_height_m</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">bounds</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">bounds</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span></span>
+<span>  <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">terrain_margin_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
+<span><span class="va">terrain_width_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">terrain_width_m</span>, <span class="va">terrain_height_m</span> <span class="op">*</span> <span class="va">screen_ratio</span><span class="op">)</span></span>
+<span><span class="va">terrain_height_m</span> <span class="op">&lt;-</span> <span class="va">terrain_width_m</span> <span class="op">/</span> <span class="va">screen_ratio</span></span>
+<span><span class="va">terrain_centre_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"xmax"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">terrain_centre_y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">bounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ymin"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">terrain_frame</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  xmin <span class="op">=</span> <span class="va">terrain_centre_x</span> <span class="op">-</span> <span class="va">terrain_width_m</span> <span class="op">/</span> <span class="fl">2</span>,</span>
+<span>  ymin <span class="op">=</span> <span class="va">terrain_centre_y</span> <span class="op">-</span> <span class="va">terrain_height_m</span> <span class="op">/</span> <span class="fl">2</span>,</span>
+<span>  xmax <span class="op">=</span> <span class="va">terrain_centre_x</span> <span class="op">+</span> <span class="va">terrain_width_m</span> <span class="op">/</span> <span class="fl">2</span>,</span>
+<span>  ymax <span class="op">=</span> <span class="va">terrain_centre_y</span> <span class="op">+</span> <span class="va">terrain_height_m</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="op">)</span>, crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_crs.html">st_crs</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_as_sfc.html">st_as_sfc</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">terrain_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">area_id</span>, <span class="va">terrain_margin_pct</span>, <span class="va">elevation_zoom</span>, sep <span class="op">=</span> <span class="st">"_"</span><span class="op">)</span></span>
+<span><span class="va">terrain_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="st">"blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"terrain-"</span>, <span class="va">terrain_id</span>, <span class="st">".rds"</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html">file.exists</a></span><span class="op">(</span><span class="va">terrain_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">geographic_bounds</span> <span class="op">&lt;-</span> <span class="va">terrain_frame</span> <span class="op">|&gt;</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="co"># Two corners identify the tiles covering the full terrain frame.</span></span>
+<span>  <span class="va">locations</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="va">geographic_bounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"xmax"</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>    y <span class="op">=</span> <span class="va">geographic_bounds</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ymin"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">dem</span> <span class="op">&lt;-</span> <span class="fu">elevatr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/elevatr/man/get_elev_raster.html">get_elev_raster</a></span><span class="op">(</span></span>
+<span>    locations <span class="op">=</span> <span class="va">locations</span>, z <span class="op">=</span> <span class="va">elevation_zoom</span>, prj <span class="op">=</span> <span class="st">"EPSG:4326"</span>,</span>
+<span>    src <span class="op">=</span> <span class="st">"aws"</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/rast.html">rast</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/project.html">project</a></span><span class="op">(</span><span class="st">"EPSG:25832"</span>, method <span class="op">=</span> <span class="st">"bilinear"</span><span class="op">)</span></span>
+<span>  <span class="va">dem</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/crop.html">crop</a></span><span class="op">(</span><span class="va">dem</span>, <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/ext.html">ext</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/vect.html">vect</a></span><span class="op">(</span><span class="va">terrain_frame</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">terrain_extent</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/ext.html">ext</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">terrain_extent</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"xmax"</span>, <span class="st">"ymin"</span>, <span class="st">"ymax"</span><span class="op">)</span></span>
+<span>  <span class="co"># Match raster_to_matrix(): west-east in rows, north-south in columns.</span></span>
+<span>  <span class="va">elevation</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/values.html">values</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">ncol</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">terrain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>    elevation <span class="op">=</span> <span class="va">elevation</span>, extent <span class="op">=</span> <span class="va">terrain_extent</span>,</span>
+<span>    resolution_m <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/terra/man/dimensions.html">res</a></span><span class="op">(</span><span class="va">dem</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html">dirname</a></span><span class="op">(</span><span class="va">terrain_file</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">saveRDS</a></span><span class="op">(</span><span class="va">terrain</span>, <span class="va">terrain_file</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="va">terrain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">terrain_file</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The terrain object contains the elevation matrix, its extent and ground resolution. Each plotting package will use those same values in its own way.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/str.html">str</a></span><span class="op">(</span><span class="va">terrain</span>, max.level <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 3
+ $ elevation   : num [1:2062, 1:1160] 375 374 374 373 373 ...
+ $ extent      : Named num [1:4] 348818 361400 5576270 5583349
+  ..- attr(*, "names")= chr [1:4] "xmin" "xmax" "ymin" "ymax"
+ $ resolution_m: num 6.1</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">terrain</span><span class="op">$</span><span class="va">elevation</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 302.1828 706.1880</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">terrain</span><span class="op">$</span><span class="va">extent</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     xmin      xmax      ymin      ymax 
+ 348817.5  361400.4 5576270.5 5583349.1 </code></pre>
+</div>
+</div>
+</section><section id="map-area" class="level2"><h2 class="anchored" data-anchor-id="map-area">Map area</h2>
+<p>Set the export resolution, palette and visible crop here. The download area and aspect ratio are defined in Data above. The visible maps are centred on the racetrack bounds, with optional east/north shifts for fine-tuning.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Map palette: forest green for the circuit and cool asphalt greys for the canvas.</span></span>
 <span><span class="va">forest_green</span> <span class="op">&lt;-</span> <span class="st">"#47714D"</span></span>
 <span><span class="va">asphalt_light</span> <span class="op">&lt;-</span> <span class="st">"#E3E8EB"</span></span>
 <span><span class="va">asphalt_dark</span> <span class="op">&lt;-</span> <span class="st">"#30373D"</span></span>
 <span></span>
 <span><span class="co"># 1440p in landscape orientation.</span></span>
 <span><span class="va">screen_width_px</span> <span class="op">&lt;-</span> <span class="fl">2560</span></span>
-<span><span class="va">screen_height_px</span> <span class="op">&lt;-</span> <span class="fl">1440</span></span>
+<span><span class="va">screen_height_px</span> <span class="op">&lt;-</span> <span class="va">screen_width_px</span> <span class="op">/</span> <span class="va">screen_ratio</span></span>
 <span><span class="co"># Sets text and stroke scale at the requested pixel dimensions.</span></span>
 <span><span class="va">export_dpi</span> <span class="op">&lt;-</span> <span class="fl">160</span></span>
 <span></span>
-<span><span class="co"># Download centre: longitude in decimal degrees, east of Greenwich.</span></span>
-<span><span class="va">centre_lon</span> <span class="op">&lt;-</span> <span class="fl">6.95</span></span>
-<span><span class="co"># Download centre: latitude in decimal degrees, north of the equator.</span></span>
-<span><span class="va">centre_lat</span> <span class="op">&lt;-</span> <span class="fl">50.35</span></span>
-<span><span class="co"># Lower this to show less space around the circuit.</span></span>
-<span><span class="va">width_km</span> <span class="op">&lt;-</span> <span class="fl">14</span></span>
-<span><span class="co"># Extra area around the shared map view.</span></span>
-<span><span class="va">extra_area_pct</span> <span class="op">&lt;-</span> <span class="fl">15</span></span>
 <span><span class="co"># Trim the visible frame without changing the cached download area.</span></span>
 <span><span class="va">visible_crop_pct</span> <span class="op">&lt;-</span> <span class="fl">14</span></span>
 <span><span class="co"># Optional offset from the racetrack centre: positive east moves the track left.</span></span>
@@ -214,14 +341,10 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span>          <span class="va">width_km</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="va">extra_area_pct</span> <span class="op">&gt;=</span> <span class="fl">0</span>,</span>
 <span>          <span class="va">visible_crop_pct</span> <span class="op">&gt;=</span> <span class="fl">0</span>, <span class="va">visible_crop_pct</span> <span class="op">&lt;</span> <span class="fl">100</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Match the geographic frame to the screen without stretching the roads.</span></span>
-<span><span class="va">screen_ratio</span> <span class="op">&lt;-</span> <span class="va">screen_width_px</span> <span class="op">/</span> <span class="va">screen_height_px</span></span>
-<span><span class="va">height_km</span> <span class="op">&lt;-</span> <span class="va">width_km</span> <span class="op">/</span> <span class="va">screen_ratio</span></span>
-<span></span>
 <span><span class="co"># Keep the same proportions for the maps in the post and the wallpaper exports.</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/knitr/man/opts_chunk.html">opts_chunk</a></span><span class="op">$</span><span class="fu">set</span><span class="op">(</span>fig.asp <span class="op">=</span> <span class="fl">1</span> <span class="op">/</span> <span class="va">screen_ratio</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Show the projected frame areas before making any download request.</span></span>
+<span><span class="co"># Show the nominal frame areas before applying the visible crop.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>detail_km2 <span class="op">=</span> <span class="va">width_km</span> <span class="op">*</span> <span class="va">height_km</span>,</span>
 <span>  surroundings_km2 <span class="op">=</span> <span class="va">width_km</span> <span class="op">*</span> <span class="va">height_km</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">extra_area_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -229,28 +352,28 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
         110.2500         126.7875 </code></pre>
 </div>
 </div>
-<p>Build the download frame in metres using the local UTM projection.</p>
+<p>Build the plotting frame in metres using the local UTM projection.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># EPSG:4326 identifies longitude/latitude coordinates in WGS84.</span></span>
-<span><span class="va">centre</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html">st_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">centre_lon</span>, <span class="va">centre_lat</span><span class="op">)</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># EPSG:4326 identifies longitude/latitude coordinates in WGS84.</span></span>
+<span><span class="va">centre</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/sfc.html">st_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st.html">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">centre_lon</span>, <span class="va">centre_lat</span><span class="op">)</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># ETRS89 / UTM zone 32N uses metres in this region.</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># Extract the projected x and y coordinates.</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html">st_coordinates</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_coordinates.html">st_coordinates</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Use a plain vector for the frame calculations.</span></span>
 <span><span class="va">centre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">centre</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">make_frame</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">width_m</span>, <span class="va">height_m</span>, <span class="va">frame_centre</span> <span class="op">=</span> <span class="va">centre</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># Half the width and height on each side keep the rectangle centred.</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
 <span>    xmin <span class="op">=</span> <span class="va">frame_centre</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">width_m</span> <span class="op">/</span> <span class="fl">2</span>,</span>
 <span>    ymin <span class="op">=</span> <span class="va">frame_centre</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">-</span> <span class="va">height_m</span> <span class="op">/</span> <span class="fl">2</span>,</span>
 <span>    xmax <span class="op">=</span> <span class="va">frame_centre</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="va">width_m</span> <span class="op">/</span> <span class="fl">2</span>,</span>
 <span>    ymax <span class="op">=</span> <span class="va">frame_centre</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="va">height_m</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span>  <span class="op">)</span>, crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html">st_crs</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="op">)</span>, crs <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_crs.html">st_crs</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="co"># Turn the bounds into a polygon for clipping and plotting.</span></span>
-<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html">st_as_sfc</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_as_sfc.html">st_as_sfc</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Convert kilometres to the projection's metre units.</span></span>
@@ -258,70 +381,33 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span><span class="va">height_m</span> <span class="op">&lt;-</span> <span class="va">height_km</span> <span class="op">*</span> <span class="fl">1000</span></span>
 <span></span>
 <span><span class="co"># Area = width × height: scale both sides by the square root of the area multiplier.</span></span>
-<span><span class="va">margin_scale</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">extra_area_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">download_frame</span> <span class="op">&lt;-</span> <span class="fu">make_frame</span><span class="op">(</span></span>
-<span>  <span class="va">width_m</span> <span class="op">*</span> <span class="va">margin_scale</span>,</span>
-<span>  <span class="va">height_m</span> <span class="op">*</span> <span class="va">margin_scale</span></span>
-<span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">margin_scale</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">sqrt</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">extra_area_pct</span> <span class="op">/</span> <span class="fl">100</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</section><section id="data" class="level2"><h2 class="anchored" data-anchor-id="data">Data</h2>
-<p>Download once per area and save an RDS. The same settings reuse the file; changing them creates a separate cache.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Include every area setting so a different frame cannot reuse the wrong data.</span></span>
-<span><span class="va">area_id</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">centre_lon</span>, <span class="va">centre_lat</span>, <span class="va">width_km</span>, <span class="va">height_km</span>, <span class="va">extra_area_pct</span>, sep <span class="op">=</span> <span class="st">"_"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">osm_file</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="st">"blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data"</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"osm-"</span>, <span class="va">area_id</span>, <span class="st">".rds"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/files.html">file.exists</a></span><span class="op">(</span><span class="va">osm_file</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="co"># Overpass needs longitude/latitude bounds; their envelope is slightly larger.</span></span>
-<span>  <span class="va">bbox_wgs84</span> <span class="op">&lt;-</span> <span class="va">download_frame</span> <span class="op">|&gt;</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">4326</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="co"># Ways contain the road and river geometry; timeout is a server time limit in seconds.</span></span>
-<span>  <span class="va">query</span> <span class="op">&lt;-</span> <span class="fu">osmdata</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/osmdata/reference/opq.html">opq</a></span><span class="op">(</span>bbox <span class="op">=</span> <span class="va">bbox_wgs84</span>, osm_types <span class="op">=</span> <span class="st">"way"</span>, timeout <span class="op">=</span> <span class="fl">180</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="co"># The plural function combines filters with OR: highways OR rivers/streams.</span></span>
-<span>    <span class="co"># Match these waterway values exactly.</span></span>
-<span>    <span class="fu">osmdata</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/osmdata/reference/add_osm_features.html">add_osm_features</a></span><span class="op">(</span>features <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
-<span>      <span class="st">'"highway"'</span>, <span class="st">'"waterway"~"^(river|stream)$"'</span></span>
-<span>    <span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html">message</a></span><span class="op">(</span><span class="st">"Downloading and converting roads and rivers..."</span><span class="op">)</span></span>
-<span>  <span class="co"># Convert the response to sf objects and show progress messages.</span></span>
-<span>  <span class="va">osm</span> <span class="op">&lt;-</span> <span class="fu">osmdata</span><span class="fu">::</span><span class="fu"><a href="https://docs.ropensci.org/osmdata/reference/osmdata_sf.html">osmdata_sf</a></span><span class="op">(</span><span class="va">query</span>, quiet <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="co"># Keep only the line layer used below.</span></span>
-<span>  <span class="va">osm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>osm_lines <span class="op">=</span> <span class="va">osm</span><span class="op">$</span><span class="va">osm_lines</span><span class="op">)</span></span>
-<span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/message.html">message</a></span><span class="op">(</span><span class="st">"Saving data..."</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/basename.html">dirname</a></span><span class="op">(</span><span class="va">osm_file</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">saveRDS</a></span><span class="op">(</span><span class="va">osm</span>, <span class="va">osm_file</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="va">osm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html">readRDS</a></span><span class="op">(</span><span class="va">osm_file</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Tighten the visible frame without changing the cached download area.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Tighten the visible frame without changing the downloaded area.</span></span>
 <span><span class="va">visible_scale</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">visible_crop_pct</span> <span class="op">/</span> <span class="fl">100</span></span>
 <span><span class="va">visible_width_m</span> <span class="op">&lt;-</span> <span class="va">width_m</span> <span class="op">*</span> <span class="va">visible_scale</span></span>
 <span><span class="va">visible_height_m</span> <span class="op">&lt;-</span> <span class="va">height_m</span> <span class="op">*</span> <span class="va">visible_scale</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The query uses <a href="https://docs.ropensci.org/osmdata/articles/osmdata.html"><code>osmdata</code></a>. Separate the roads and waterways into layers.</p>
+<p>Now separate the roads and waterways into layers.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">roads</span> <span class="op">&lt;-</span> <span class="va">osm</span><span class="op">$</span><span class="va">osm_lines</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># The highway tag includes paths and racetracks.</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">highway</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html">is.na</a></span><span class="op">(</span><span class="va">highway</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># Keep useful tags; sf retains the geometry.</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">osm_id</span>, <span class="va">name</span>, <span class="va">highway</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="va">osm_id</span>, <span class="va">name</span>, <span class="va">highway</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">waterways</span> <span class="op">&lt;-</span> <span class="va">osm</span><span class="op">$</span><span class="va">osm_lines</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">waterway</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"river"</span>, <span class="st">"stream"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">waterway</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"river"</span>, <span class="st">"stream"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_transform.html">st_transform</a></span><span class="op">(</span><span class="fl">25832</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Measure the racetracks before clipping so the crop cannot bias their centre.</span></span>
 <span><span class="va">circuit_bbox</span> <span class="op">&lt;-</span> <span class="va">roads</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">highway</span> <span class="op">==</span> <span class="st">"raceway"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">highway</span> <span class="op">==</span> <span class="st">"raceway"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">circuit_bbox</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/stop.html">stop</a></span><span class="op">(</span><span class="st">"No racetrack geometry found in the downloaded area."</span><span class="op">)</span></span>
@@ -343,17 +429,17 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Reuse these bounds across every map in the post.</span></span>
-<span><span class="va">map_bbox</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">map_frame</span><span class="op">)</span></span>
+<span><span class="va">map_bbox</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">map_frame</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Clip lines to the frame itself: Overpass may return ways that extend outside it.</span></span>
-<span><span class="va">roads_surroundings</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html">st_intersection</a></span><span class="op">(</span><span class="va">roads</span>, <span class="va">map_frame</span><span class="op">)</span></span>
-<span><span class="va">water_map</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crop.html">st_crop</a></span><span class="op">(</span><span class="va">waterways</span>, <span class="va">map_bbox</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span><span class="va">roads_surroundings</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/geos_binary_ops.html">st_intersection</a></span><span class="op">(</span><span class="va">roads</span>, <span class="va">map_frame</span><span class="op">)</span></span>
+<span><span class="va">water_map</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_crop.html">st_crop</a></span><span class="op">(</span><span class="va">waterways</span>, <span class="va">map_bbox</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>A quick look at the selected road fields keeps the following steps grounded in the data actually returned by OpenStreetMap.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roads</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://pillar.r-lib.org/reference/glimpse.html">glimpse</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roads</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/pillar/man/glimpse.html">glimpse</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Rows: 4,911
 Columns: 3
@@ -363,24 +449,24 @@ $ highway &lt;chr&gt; "secondary", "service", "tertiary", "tertiary", "residenti
 </div>
 </div>
 </section><section id="one-line-weight" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="one-line-weight">One line weight</h2>
-<p>Start with every road drawn alike. Apply <code><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">coord_sf()</a></code> after the spatial layers to keep the explicit limits and <code>expand = FALSE</code>, avoiding an empty border around the clipped roads. A small credit sits inside the map; no scale bar, caption strip or outer margin is added to the wallpaper.</p>
+<p>Start with every road drawn alike. Apply <code><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">coord_sf()</a></code> after the spatial layers to keep the explicit limits and <code>expand = FALSE</code>, avoiding an empty border around the clipped roads. A small credit sits inside the map; no scale bar, caption strip or outer margin is added to the wallpaper.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Reuse the blog's shared typography.</span></span>
-<span><span class="va">map_font</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html">theme_get</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">text</span><span class="op">$</span><span class="va">family</span></span>
+<span><span class="va">map_font</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/get_theme.html">theme_get</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">text</span><span class="op">$</span><span class="va">family</span></span>
 <span></span>
 <span><span class="co"># Matching panel and canvas backgrounds keep the wallpaper filled to its edges.</span></span>
-<span><span class="va">map_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_void</a></span><span class="op">(</span>base_family <span class="op">=</span> <span class="va">map_font</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span></span>
-<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_light</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_light</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.margin <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">margin</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">map_theme</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggtheme.html">theme_void</a></span><span class="op">(</span>base_family <span class="op">=</span> <span class="va">map_font</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/theme.html">theme</a></span><span class="op">(</span></span>
+<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_light</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_light</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.margin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">margin</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Put the credit inside either frame, without a text box or an external caption.</span></span>
 <span><span class="va">map_credit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">bounds</span> <span class="op">=</span> <span class="va">map_bbox</span>, <span class="va">colour</span> <span class="op">=</span> <span class="st">"#62717A"</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html">annotate</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/annotate.html">annotate</a></span><span class="op">(</span></span>
 <span>    <span class="st">"text"</span>,</span>
 <span>    <span class="co"># Inset the text 1.2% from the left and bottom edges of the projected frame.</span></span>
 <span>    x <span class="op">=</span> <span class="va">bounds</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.012</span> <span class="op">*</span> <span class="op">(</span><span class="va">bounds</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">bounds</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -395,7 +481,7 @@ $ highway &lt;chr&gt; "secondary", "service", "tertiary", "tertiary", "residenti
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Fixed limits let us compare styles without changing the close view.</span></span>
-<span><span class="va">map_coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">coord_sf</a></span><span class="op">(</span></span>
+<span><span class="va">map_coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">coord_sf</a></span><span class="op">(</span></span>
 <span>  crs <span class="op">=</span> <span class="fl">25832</span>,</span>
 <span>  xlim <span class="op">=</span> <span class="va">map_bbox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"xmax"</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  ylim <span class="op">=</span> <span class="va">map_bbox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ymin"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -405,11 +491,11 @@ $ highway &lt;chr&gt; "secondary", "service", "tertiary", "tertiary", "residenti
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Keep the canvas free of captions; add the credit after the road layers.</span></span>
-<span><span class="va">detail_canvas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">detail_canvas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_theme</span></span>
 <span></span>
 <span><span class="va">uniform_map</span> <span class="op">&lt;-</span> <span class="va">detail_canvas</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">roads_surroundings</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"#77858E"</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.15</span></span>
@@ -428,15 +514,15 @@ $ highway &lt;chr&gt; "secondary", "service", "tertiary", "tertiary", "residenti
 </section><section id="line-widths" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="line-widths">Line widths</h2>
 <p>Use <code>highway</code> to set a visual hierarchy, including <a href="https://wiki.openstreetmap.org/wiki/Tag:highway%3Draceway"><code>raceway</code> for racetracks</a>. The widths are design choices, rather than physical road measurements. Before defining broader visual groups, inspect which <code>highway</code> tags are present inside the shared map frame. Because the geometries use EPSG:25832, their lengths can also be summed directly in kilometres.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>length_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html">st_length</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
-<span>    ways <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/n_distinct.html">n_distinct</a></span><span class="op">(</span><span class="va">osm_id</span><span class="op">)</span>,</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>length_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/geos_measures.html">st_length</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>    ways <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/n_distinct.html">n_distinct</a></span><span class="op">(</span><span class="va">osm_id</span><span class="op">)</span>,</span>
 <span>    length_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    .by <span class="op">=</span> <span class="va">highway</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html">desc</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/desc.html">desc</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          highway ways length_km
 1           track 1459     591.2
@@ -459,29 +545,29 @@ $ highway &lt;chr&gt; "secondary", "service", "tertiary", "tertiary", "residenti
 </div>
 <p>For comparison, the <a href="https://www.nuerburgring.de/info/nuerburgring/records?locale=en">official Nürburgring record definitions</a> list the Nordschleife at 20.832 km and the Grand Prix Track at 5.148 km. The OSM <code>raceway</code> total is a geometry check over all raceway-tagged ways in the frame, not an official circuit length.</p>
 <p>The <code>name</code> tag shows how that total is split across the raceway ways. Missing names stay visible as <code>Unnamed</code> rather than being dropped. The full list is kept collapsed because OSM names many individual track sections, not just whole circuits.</p>
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">raceways</span> <span class="op">&lt;-</span> <span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">highway</span> <span class="op">==</span> <span class="st">"raceway"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
-<span>    raceway_name <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/coalesce.html">coalesce</a></span><span class="op">(</span><span class="va">name</span>, <span class="st">"Unnamed"</span><span class="op">)</span>,</span>
-<span>    length_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html">st_length</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span></span>
+<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">raceways</span> <span class="op">&lt;-</span> <span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">highway</span> <span class="op">==</span> <span class="st">"raceway"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    raceway_name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/coalesce.html">coalesce</a></span><span class="op">(</span><span class="va">name</span>, <span class="st">"Unnamed"</span><span class="op">)</span>,</span>
+<span>    length_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/geos_measures.html">st_length</a></span><span class="op">(</span><span class="va">geometry</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">raceway_summary</span> <span class="op">&lt;-</span> <span class="va">raceways</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
-<span>    ways <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/n_distinct.html">n_distinct</a></span><span class="op">(</span><span class="va">osm_id</span><span class="op">)</span>,</span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_geometry.html">st_drop_geometry</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>    ways <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/n_distinct.html">n_distinct</a></span><span class="op">(</span><span class="va">osm_id</span><span class="op">)</span>,</span>
 <span>    length_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>,</span>
 <span>    .by <span class="op">=</span> <span class="va">raceway_name</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/desc.html">desc</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/desc.html">desc</a></span><span class="op">(</span><span class="va">length_km</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"&lt;details&gt;\n"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details><details><details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"&lt;summary&gt;Show all "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">raceway_summary</span><span class="op">)</span>, <span class="st">" raceway names&lt;/summary&gt;\n\n"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details><details><details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"&lt;summary&gt;Show all "</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">raceway_summary</span><span class="op">)</span>, <span class="st">" raceway names&lt;/summary&gt;\n\n"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><summary>
 Show all 60 raceway names
-</summary><details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">'&lt;div style="max-height: 22rem; overflow-y: auto;"&gt;\n'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</summary><details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">'&lt;div style="max-height: 22rem; overflow-y: auto;"&gt;\n'</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div style="max-height: 22rem; overflow-y: auto;">
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">raceway_summary</span>, format <span class="op">=</span> <span class="st">"html"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">raceway_summary</span>, format <span class="op">=</span> <span class="st">"html"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details><table>
 <thead><tr>
 <th style="text-align:left;">
@@ -1157,14 +1243,14 @@ Nürburgring Nordschleife
 </tr>
 </tbody>
 </table>
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"\n&lt;/div&gt;\n\n&lt;/details&gt;\n"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"\n&lt;/div&gt;\n\n&lt;/details&gt;\n"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </details><p>Keep every road group, but give minor paths thinner, quieter lines and the circuit a stronger stroke.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Combine related OSM tags so each road group can share one style.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Combine related OSM tags so each road group can share one style.</span></span>
 <span><span class="va">roads_surroundings</span> <span class="op">&lt;-</span> <span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>road_group <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/case_match.html">case_match</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>road_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/case_match.html">case_match</a></span><span class="op">(</span></span>
 <span>    <span class="va">highway</span>,</span>
 <span>    <span class="st">"raceway"</span> <span class="op">~</span> <span class="st">"Racetracks"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"motorway"</span>, <span class="st">"motorway_link"</span><span class="op">)</span> <span class="op">~</span> <span class="st">"Motorways"</span>,</span>
@@ -1182,7 +1268,7 @@ Nürburgring Nordschleife
 <span>  <span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># The table order also sets the drawing order, from quietest to strongest.</span></span>
-<span><span class="va">road_style</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span><span class="va">road_style</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">road_group</span>,                <span class="op">~</span><span class="va">line_width</span>, <span class="op">~</span><span class="va">line_colour</span>, <span class="op">~</span><span class="va">dark_colour</span>,</span>
 <span>  <span class="st">"Other"</span>,                         <span class="fl">0.06</span>, <span class="st">"#D3DADE"</span>,    <span class="st">"#3C4449"</span>,</span>
 <span>  <span class="st">"Non-motorised paths"</span>,           <span class="fl">0.06</span>, <span class="st">"#CCD5DA"</span>,    <span class="st">"#404A50"</span>,</span>
@@ -1197,22 +1283,22 @@ Nürburgring Nordschleife
 <span></span>
 <span><span class="va">roads_surroundings</span> <span class="op">&lt;-</span> <span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># Attach widths and colours to each road.</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">road_style</span>, by <span class="op">=</span> <span class="st">"road_group"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">road_style</span>, by <span class="op">=</span> <span class="st">"road_group"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="co"># Preserve the table order when drawing the layers.</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>road_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">road_group</span>, levels <span class="op">=</span> <span class="va">road_style</span><span class="op">$</span><span class="va">road_group</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="va">road_group</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>road_group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">road_group</span>, levels <span class="op">=</span> <span class="va">road_style</span><span class="op">$</span><span class="va">road_group</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="va">road_group</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Keep the colour constant to see what line width changes.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">width_map</span> <span class="op">&lt;-</span> <span class="va">detail_canvas</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">width_map</span> <span class="op">&lt;-</span> <span class="va">detail_canvas</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">roads_surroundings</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="va">line_width</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="va">line_width</span><span class="op">)</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"#77858E"</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Use the table's widths directly, without rescaling.</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">map_credit</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_coords</span></span>
 <span></span>
@@ -1227,25 +1313,25 @@ Nürburgring Nordschleife
 </section><section id="surroundings-and-the-circuit" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="surroundings-and-the-circuit">Surroundings and the circuit</h2>
 <p>Add colour and rivers first, keeping the racetrack out of the surrounding road layer. Faint blue-grey lines are minor roads and paths, including forest tracks; pale blue lines are waterways.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">water_colour</span> <span class="op">&lt;-</span> <span class="st">"#B7C9D1"</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">water_colour</span> <span class="op">&lt;-</span> <span class="st">"#B7C9D1"</span></span>
 <span></span>
 <span><span class="va">roads_context</span> <span class="op">&lt;-</span> <span class="va">roads_surroundings</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">road_group</span> <span class="op">!=</span> <span class="st">"Racetracks"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">road_group</span> <span class="op">!=</span> <span class="st">"Racetracks"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">surroundings_map</span> <span class="op">&lt;-</span> <span class="va">detail_canvas</span> <span class="op">+</span></span>
 <span>  <span class="co"># Water goes below roads so the road hierarchy stays legible at crossings.</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">water_map</span>,</span>
 <span>    colour <span class="op">=</span> <span class="va">water_colour</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.10</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">roads_context</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">line_colour</span>, linewidth <span class="op">=</span> <span class="va">line_width</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">line_colour</span>, linewidth <span class="op">=</span> <span class="va">line_width</span><span class="op">)</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">map_credit</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_coords</span></span>
 <span></span>
@@ -1259,8 +1345,8 @@ Nürburgring Nordschleife
 </div>
 <p>With the context in place, the Nürburgring is one more geometry: add the ways tagged as <code>raceway</code> on top of the same map.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">detail_map</span> <span class="op">&lt;-</span> <span class="va">surroundings_map</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">detail_map</span> <span class="op">&lt;-</span> <span class="va">surroundings_map</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">raceways</span>,</span>
 <span>    colour <span class="op">=</span> <span class="va">forest_green</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">1.10</span>,</span>
@@ -1279,24 +1365,24 @@ Nürburgring Nordschleife
 </section><section id="a-darker-version" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="a-darker-version">A darker version</h2>
 <p>The light version uses a cool asphalt grey. Blue-charcoal and lighter roads give the same map a darker treatment. The preview uses muted forest green (<code>#47714D</code>).</p>
 <div class="cell page-columns page-full">
-<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Reuse the exact frame and geometries; only the palette changes.</span></span>
+<details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Reuse the exact frame and geometries; only the palette changes.</span></span>
 <span><span class="va">dark_map</span> <span class="op">&lt;-</span> <span class="va">detail_canvas</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">water_map</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"#43545E"</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.10</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">roads_surroundings</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">dark_colour</span>, linewidth <span class="op">=</span> <span class="va">line_width</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">dark_colour</span>, linewidth <span class="op">=</span> <span class="va">line_width</span><span class="op">)</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Match both backgrounds and lighten the overlaid credit for this palette.</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span></span>
-<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_dark</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_dark</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/theme.html">theme</a></span><span class="op">(</span></span>
+<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_dark</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">asphalt_dark</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">map_credit</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#A6B6C0"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_coords</span></span>
@@ -1310,9 +1396,9 @@ Nürburgring Nordschleife
 </div>
 </div>
 </section><section id="circuit-details" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="circuit-details">Circuit details</h2>
-<p>OpenStreetMap stores the Nordschleife as individually named raceway ways. Rather than marking each section as a point, keep the actual line geometry and let <code><a href="https://ggforce.data-imaginist.com/reference/geom_mark_hull.html">ggforce::geom_mark_hull()</a></code> anchor each annotation to the full highlighted section. For this annotated view, remove the surrounding roads and waterways so the raceway geometry stays in focus. The short annotations below paraphrase the <a href="https://mobile.nuerburgring.de/info/nuerburgring/race-tracks/nordschleife?locale=en">official Nürburgring Nordschleife guide</a>.</p>
+<p>OpenStreetMap stores the Nordschleife as individually named raceway ways. Rather than marking each section as a point, keep the actual line geometry and let <code><a href="https://rdrr.io/pkg/ggforce/man/geom_mark_hull.html">ggforce::geom_mark_hull()</a></code> anchor each annotation to the full highlighted section. For this annotated view, remove the surrounding roads and waterways so the raceway geometry stays in focus. The short annotations below paraphrase the <a href="https://mobile.nuerburgring.de/info/nuerburgring/race-tracks/nordschleife?locale=en">official Nürburgring Nordschleife guide</a>.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">section_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb28"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">section_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Fuchsröhre"</span>,</span>
 <span>  <span class="st">"Flugplatz"</span>,</span>
 <span>  <span class="st">"Döttinger Höhe"</span>,</span>
@@ -1321,9 +1407,9 @@ Nürburgring Nordschleife
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">featured_raceways</span> <span class="op">&lt;-</span> <span class="va">raceways</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">raceway_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="va">section_names</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">raceway_name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html">%in%</a></span> <span class="va">section_names</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">section_descriptions</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span><span class="va">section_descriptions</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">section</span>,           <span class="op">~</span><span class="va">description</span>,</span>
 <span>  <span class="st">"Fuchsröhre"</span>,       <span class="st">"Named after a fox in a construction pipe."</span>,</span>
 <span>  <span class="st">"Flugplatz"</span>,        <span class="st">"Named after the former glider airfield."</span>,</span>
@@ -1333,27 +1419,27 @@ Nürburgring Nordschleife
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">track_sections</span> <span class="op">&lt;-</span> <span class="va">featured_raceways</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>section <span class="op">=</span> <span class="va">raceway_name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">section</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>section_label <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/if_else.html">if_else</a></span><span class="op">(</span><span class="va">section</span> <span class="op">==</span> <span class="st">"Karussell"</span>, <span class="st">"Caracciola-Karussell"</span>, <span class="va">section</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">section_descriptions</span>, by <span class="op">=</span> <span class="st">"section"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">section_label</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>section <span class="op">=</span> <span class="va">raceway_name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/group_by.html">group_by</a></span><span class="op">(</span><span class="va">section</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/summarise.html">summarise</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>section_label <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/if_else.html">if_else</a></span><span class="op">(</span><span class="va">section</span> <span class="op">==</span> <span class="st">"Karussell"</span>, <span class="st">"Caracciola-Karussell"</span>, <span class="va">section</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">section_descriptions</span>, by <span class="op">=</span> <span class="st">"section"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">section_label</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Densify the same section lines so the annotation stays tied to the full segment.</span></span>
 <span><span class="va">section_hull_points</span> <span class="op">&lt;-</span> <span class="va">track_sections</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_unary.html">st_segmentize</a></span><span class="op">(</span>dfMaxLength <span class="op">=</span> <span class="fl">25</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_cast.html">st_cast</a></span><span class="op">(</span><span class="st">"POINT"</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/geos_unary.html">st_segmentize</a></span><span class="op">(</span>dfMaxLength <span class="op">=</span> <span class="fl">25</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_cast.html">st_cast</a></span><span class="op">(</span><span class="st">"POINT"</span>, warn <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">section_xy</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_coordinates.html">st_coordinates</a></span><span class="op">(</span><span class="va">section_hull_points</span><span class="op">)</span></span>
+<span><span class="va">section_xy</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_coordinates.html">st_coordinates</a></span><span class="op">(</span><span class="va">section_hull_points</span><span class="op">)</span></span>
 <span><span class="va">section_hull_points</span> <span class="op">&lt;-</span> <span class="va">section_hull_points</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="va">section_xy</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span>,</span>
 <span>    y <span class="op">=</span> <span class="va">section_xy</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Fix annotation anchors around the outside of the track instead of letting them float.</span></span>
-<span><span class="va">section_label_positions</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tribble.html">tribble</a></span><span class="op">(</span></span>
+<span><span class="va">section_label_positions</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tribble.html">tribble</a></span><span class="op">(</span></span>
 <span>  <span class="op">~</span><span class="va">section</span>,           <span class="op">~</span><span class="va">x_frac</span>, <span class="op">~</span><span class="va">y_frac</span>,</span>
 <span>  <span class="st">"Fuchsröhre"</span>,          <span class="fl">0.14</span>,    <span class="fl">0.72</span>,</span>
 <span>  <span class="st">"Flugplatz"</span>,           <span class="fl">0.20</span>,    <span class="fl">0.28</span>,</span>
@@ -1361,38 +1447,38 @@ Nürburgring Nordschleife
 <span>  <span class="st">"Karussell"</span>,           <span class="fl">0.68</span>,    <span class="fl">0.86</span>,</span>
 <span>  <span class="st">"Brünnchen"</span>,           <span class="fl">0.80</span>,    <span class="fl">0.64</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
 <span>    x0 <span class="op">=</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">x_frac</span> <span class="op">*</span> <span class="op">(</span><span class="va">map_bbox</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    y0 <span class="op">=</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">y_frac</span> <span class="op">*</span> <span class="op">(</span><span class="va">map_bbox</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">section</span>, <span class="va">x0</span>, <span class="va">y0</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="va">section</span>, <span class="va">x0</span>, <span class="va">y0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">section_hull_points</span> <span class="op">&lt;-</span> <span class="va">section_hull_points</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">section_label_positions</span>, by <span class="op">=</span> <span class="st">"section"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">section_label_positions</span>, by <span class="op">=</span> <span class="st">"section"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">sections_background</span> <span class="op">&lt;-</span> <span class="st">"#29452F"</span></span>
 <span><span class="va">sections_track</span> <span class="op">&lt;-</span> <span class="st">"#788993"</span></span>
 <span><span class="va">sections_highlight</span> <span class="op">&lt;-</span> <span class="st">"#E6D6A8"</span></span>
 <span><span class="va">sections_annotation</span> <span class="op">&lt;-</span> <span class="st">"#C7D4CA"</span></span>
 <span></span>
-<span><span class="va">p_sections</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span><span class="va">p_sections</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">raceways</span>,</span>
 <span>    colour <span class="op">=</span> <span class="va">sections_track</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.70</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Keep the same line weight and distinguish selected sections only by colour.</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">track_sections</span>,</span>
 <span>    colour <span class="op">=</span> <span class="va">sections_highlight</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.70</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span>,</span>
 <span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggforce</span><span class="fu">::</span><span class="fu"><a href="https://ggforce.data-imaginist.com/reference/geom_mark_hull.html">geom_mark_hull</a></span><span class="op">(</span></span>
+<span>  <span class="fu">ggforce</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ggforce/man/geom_mark_hull.html">geom_mark_hull</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">section_hull_points</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span></span>
 <span>      x <span class="op">=</span> <span class="va">x</span>,</span>
 <span>      y <span class="op">=</span> <span class="va">y</span>,</span>
 <span>      x0 <span class="op">=</span> <span class="va">x0</span>,</span>
@@ -1420,7 +1506,7 @@ Nürburgring Nordschleife
 <span>    con.type <span class="op">=</span> <span class="st">"elbow"</span>,</span>
 <span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html">annotate</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/annotate.html">annotate</a></span><span class="op">(</span></span>
 <span>    <span class="st">"text"</span>,</span>
 <span>    x <span class="op">=</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.025</span> <span class="op">*</span> <span class="op">(</span><span class="va">map_bbox</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>    y <span class="op">=</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.035</span> <span class="op">*</span> <span class="op">(</span><span class="va">map_bbox</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span> <span class="op">-</span> <span class="va">map_bbox</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>,</span>
@@ -1432,11 +1518,11 @@ Nürburgring Nordschleife
 <span>    hjust <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>    vjust <span class="op">=</span> <span class="fl">1</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html">theme_void</a></span><span class="op">(</span>base_family <span class="op">=</span> <span class="va">map_font</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span></span>
-<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">sections_background</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">sections_background</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.margin <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">margin</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggtheme.html">theme_void</a></span><span class="op">(</span>base_family <span class="op">=</span> <span class="va">map_font</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/theme.html">theme</a></span><span class="op">(</span></span>
+<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">sections_background</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">sections_background</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.margin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">margin</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">map_credit</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#D3E0D1"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_coords</span></span>
@@ -1452,12 +1538,12 @@ Nürburgring Nordschleife
 <section id="sprintstrecke" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="sprintstrecke">Sprintstrecke</h3>
 <p>The name summary also reveals a compact layout stored across nine ways as <code>Nürburgring Sprintstrecke</code>. Keep only the nearby road network for context, with its line widths subdued so the Sprintstrecke remains the focus.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sprintstrecke</span> <span class="op">&lt;-</span> <span class="va">raceways</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">raceway_name</span> <span class="op">==</span> <span class="st">"Nürburgring Sprintstrecke"</span><span class="op">)</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">sprintstrecke</span> <span class="op">&lt;-</span> <span class="va">raceways</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">raceway_name</span> <span class="op">==</span> <span class="st">"Nürburgring Sprintstrecke"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">sprintstrecke</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sprint_bbox_raw</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">sprintstrecke</span><span class="op">)</span></span>
+<span><span class="va">sprint_bbox_raw</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">sprintstrecke</span><span class="op">)</span></span>
 <span><span class="va">sprint_centre</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
 <span>  <span class="op">(</span><span class="va">sprint_bbox_raw</span><span class="op">[[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">sprint_bbox_raw</span><span class="op">[[</span><span class="st">"xmax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span>,</span>
 <span>  <span class="op">(</span><span class="va">sprint_bbox_raw</span><span class="op">[[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">]</span> <span class="op">+</span> <span class="va">sprint_bbox_raw</span><span class="op">[[</span><span class="st">"ymax"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
@@ -1466,29 +1552,29 @@ Nürburgring Nordschleife
 <span><span class="co"># A slightly tighter frame makes the Sprintstrecke larger; shift south to move it up.</span></span>
 <span><span class="va">sprint_centre</span> <span class="op">&lt;-</span> <span class="va">sprint_centre</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">150</span><span class="op">)</span></span>
 <span><span class="va">sprint_frame</span> <span class="op">&lt;-</span> <span class="fu">make_frame</span><span class="op">(</span><span class="fl">4500</span>, <span class="fl">4500</span> <span class="op">/</span> <span class="va">screen_ratio</span>, <span class="va">sprint_centre</span><span class="op">)</span></span>
-<span><span class="va">sprint_bbox</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">sprint_frame</span><span class="op">)</span></span>
+<span><span class="va">sprint_bbox</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="va">sprint_frame</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sprint_roads</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_binary_ops.html">st_intersection</a></span><span class="op">(</span><span class="va">roads_surroundings</span>, <span class="va">sprint_frame</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>sprint_width <span class="op">=</span> <span class="va">line_width</span> <span class="op">*</span> <span class="fl">0.35</span><span class="op">)</span></span>
+<span><span class="va">sprint_roads</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/geos_binary_ops.html">st_intersection</a></span><span class="op">(</span><span class="va">roads_surroundings</span>, <span class="va">sprint_frame</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>sprint_width <span class="op">=</span> <span class="va">line_width</span> <span class="op">*</span> <span class="fl">0.35</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">sprint_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span><span class="va">sprint_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">sprint_roads</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">line_colour</span>, linewidth <span class="op">=</span> <span class="va">sprint_width</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">line_colour</span>, linewidth <span class="op">=</span> <span class="va">sprint_width</span><span class="op">)</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">sprintstrecke</span>,</span>
 <span>    colour <span class="op">=</span> <span class="va">forest_green</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">1.35</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span>,</span>
 <span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_colour_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">map_credit</span><span class="op">(</span>bounds <span class="op">=</span> <span class="va">sprint_bbox</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_theme</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">coord_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">coord_sf</a></span><span class="op">(</span></span>
 <span>    crs <span class="op">=</span> <span class="fl">25832</span>,</span>
 <span>    xlim <span class="op">=</span> <span class="va">sprint_bbox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"xmax"</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    ylim <span class="op">=</span> <span class="va">sprint_bbox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ymin"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -1507,12 +1593,12 @@ Nürburgring Nordschleife
 </section></section><section id="export-plots" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="export-plots">Export plots</h2>
 <p>Save the maps built through the post as PNG and SVG. The PNGs use the exact screen dimensions through <a href="https://ggplot2.tidyverse.org/reference/ggsave.html"><code>ggsave()</code></a>; SVG stays scalable.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">images_dir</span> <span class="op">&lt;-</span> <span class="st">"blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/images"</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb30"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">images_dir</span> <span class="op">&lt;-</span> <span class="st">"blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/images"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/files2.html">dir.create</a></span><span class="op">(</span><span class="va">images_dir</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span>, showWarnings <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Pixel dimensions fix the PNG size; dpi controls the physical scale used for styling.</span></span>
 <span><span class="va">save_map</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">map</span>, <span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html">ggsave</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsave.html">ggsave</a></span><span class="op">(</span></span>
 <span>    filename <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">images_dir</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="va">name</span>, <span class="st">".png"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    plot <span class="op">=</span> <span class="va">map</span>,</span>
 <span>    width <span class="op">=</span> <span class="va">screen_width_px</span>,</span>
@@ -1523,7 +1609,7 @@ Nürburgring Nordschleife
 <span>    bg <span class="op">=</span> <span class="cn">NULL</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html">ggsave</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsave.html">ggsave</a></span><span class="op">(</span></span>
 <span>    filename <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">images_dir</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="va">name</span>, <span class="st">".svg"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    plot <span class="op">=</span> <span class="va">map</span>,</span>
 <span>    width <span class="op">=</span> <span class="va">screen_width_px</span>,</span>
@@ -1545,43 +1631,43 @@ Nürburgring Nordschleife
 <section id="preview-version" class="level3 page-columns page-full"><h3 class="anchored" data-anchor-id="preview-version">Preview version</h3>
 <p>The blog preview uses a tighter frame. Nearby roads stay as a single quiet layer, while the circuit gets a two-stroke cartographic casing: a dark outer line and a narrower pale line. This keeps the GP complex legible without giving every road a heavy border.</p>
 <div class="cell page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Reuse the same centre with a tighter frame, without measuring clipped roads again.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb31"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Reuse the same centre with a tighter frame, without measuring clipped roads again.</span></span>
 <span><span class="va">preview_bbox</span> <span class="op">&lt;-</span> <span class="fu">make_frame</span><span class="op">(</span></span>
 <span>  <span class="va">visible_width_m</span>,</span>
 <span>  <span class="va">visible_height_m</span>,</span>
 <span>  <span class="va">map_centre</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/sf/man/st_bbox.html">st_bbox</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Keep context roads thin and uncased; reserve the stronger treatment for the circuit.</span></span>
 <span><span class="va">preview_context</span> <span class="op">&lt;-</span> <span class="va">roads_context</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>preview_width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">line_width</span>, <span class="fl">0.10</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>preview_width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">pmax</a></span><span class="op">(</span><span class="va">line_width</span>, <span class="fl">0.10</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">preview_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span><span class="va">preview_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">preview_context</span>,</span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="va">preview_width</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="va">preview_width</span><span class="op">)</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"#718894"</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Draw the circuit twice: a dark casing first, then a narrower pale stroke.</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">raceways</span>,</span>
 <span>    colour <span class="op">=</span> <span class="va">asphalt_dark</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">1.35</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span>,</span>
 <span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">geom_sf</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">raceways</span>,</span>
 <span>    colour <span class="op">=</span> <span class="st">"#EAF1E8"</span>,</span>
 <span>    linewidth <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>    lineend <span class="op">=</span> <span class="st">"round"</span>,</span>
 <span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_identity.html">scale_linewidth_identity</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">map_credit</span><span class="op">(</span>bounds <span class="op">=</span> <span class="va">preview_bbox</span>, colour <span class="op">=</span> <span class="st">"#D3E0D1"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html">coord_sf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggsf.html">coord_sf</a></span><span class="op">(</span></span>
 <span>    crs <span class="op">=</span> <span class="fl">25832</span>,</span>
 <span>    xlim <span class="op">=</span> <span class="va">preview_bbox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"xmin"</span>, <span class="st">"xmax"</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>    ylim <span class="op">=</span> <span class="va">preview_bbox</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ymin"</span>, <span class="st">"ymax"</span><span class="op">)</span><span class="op">]</span>,</span>
@@ -1589,10 +1675,10 @@ Nürburgring Nordschleife
 <span>    datum <span class="op">=</span> <span class="cn">NA</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="va">map_theme</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span></span>
-<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">forest_green</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">forest_green</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>    plot.margin <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">margin</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/theme.html">theme</a></span><span class="op">(</span></span>
+<span>    panel.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">forest_green</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.background <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">element_rect</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">forest_green</span>, colour <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span>,</span>
+<span>    plot.margin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/element.html">margin</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">preview_map</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1602,16 +1688,22 @@ Nürburgring Nordschleife
 </figure>
 </div>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Use the same base name for the blog card PNG and its scalable SVG counterpart.</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb32"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Use the same base name for the blog card PNG and its scalable SVG counterpart.</span></span>
 <span><span class="fu">save_map</span><span class="op">(</span><span class="va">preview_map</span>, <span class="st">"preview"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>SVG downloads: <a href="images/roads-uniform.svg" download="">Uniform roads</a> · <a href="images/roads-hierarchy.svg" download="">Road hierarchy</a> · <a href="images/roads-surroundings.svg" download="">Surroundings</a> · <a href="images/roads-light.svg" download="">Light version</a> · <a href="images/roads-dark.svg" download="">Dark version</a> · <a href="images/circuit-sections.svg" download="">Circuit sections</a> · <a href="images/sprintstrecke.svg" download="">Sprintstrecke</a> · <a href="images/preview.svg" download="">Preview</a></p>
-<p>Data: <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>, licensed under the ODbL.</p>
-<p>Circuit and section reference: <a href="https://nuerburgring.de/info/nuerburgring/race-tracks/nordschleife">official Nürburgring Nordschleife guide</a>.</p>
-<p>Reference: <a href="https://bastianolea.rbind.io/blog/tutorial_mapas_osm/">Bastián Olea’s tutorial</a> and its <a href="https://github.com/bastianolea/tutorial_r_mapa_openstreetmap/blob/main/tutorial_mapas_osm.qmd">source code</a>.</p>
+</section></section><section id="references" class="level2"><h2 class="anchored" data-anchor-id="references">References</h2>
+<ul>
+<li>Nürburgring, <a href="https://nuerburgring.de/info/nuerburgring/race-tracks/nordschleife">Nordschleife guide</a> — circuit nickname and featured sections.</li>
+<li>
+<a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> — road, waterway and circuit geometries, licensed under the ODbL.</li>
+<li>
+<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen, <em>Terrain Tiles</em></a> and US Environmental Protection Agency, <a href="https://github.com/USEPA/elevatr"><code>elevatr</code></a> — elevation acquisition for the companion maps.</li>
+<li>Bastián Olea, <a href="https://bastianolea.rbind.io/blog/tutorial_mapas_osm/">OpenStreetMap tutorial</a> and <a href="https://github.com/bastianolea/tutorial_r_mapa_openstreetmap/blob/main/tutorial_mapas_osm.qmd">source code</a> — reference for the original workflow.</li>
+</ul>
 
 
-</section></section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
     const anchorJS = new window.AnchorJS();
@@ -1689,7 +1781,8 @@ Nürburgring Nordschleife
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1698,8 +1791,69 @@ Nürburgring Nordschleife
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1713,6 +1867,7 @@ Nürburgring Nordschleife
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1875,44 +2030,54 @@ Nürburgring Nordschleife
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -2010,6 +2175,8 @@ Nürburgring Nordschleife
       }
     }
   });
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer"><div class="nav-footer">

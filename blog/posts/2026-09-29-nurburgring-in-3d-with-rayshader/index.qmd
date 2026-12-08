@@ -10,7 +10,7 @@ toc: true
 draft: false
 ---
 
-<script>document.body.style.setProperty("--blog-background", "#25382E")</script>
+<script>document.body.style.setProperty("--blog-background", "#47714D")</script>
 
 ```{r}
 #| label: setup
@@ -19,17 +19,17 @@ draft: false
 source("blog/_R/post_setup.R")
 
 # Match the shared plot accent to the forest tone used for the post identity.
-set_plot_accent_color("#25382E")
+set_plot_accent_color("#47714D")
 
 install_missing_packages(c(
   "dplyr",
-  "elevatr",
-  "knitr",
   "osmdata",
+  "elevatr",
+  "terra",
+  "knitr",
   "rayshader",
   "rgl",
-  "sf",
-  "terra"
+  "sf"
 ))
 
 # Render the WebGL widget without requiring a visible OpenGL window.
@@ -40,332 +40,152 @@ rgl::setupKnitr(autoprint = FALSE)
 The [2D Nürburgring post](../2026-09-10-nurburgring-one-geom-at-a-time/)
 draws the circuit as a sequence of `ggplot2` layers. This companion starts with
 the same OpenStreetMap geometry, but gives it a terrain surface. The result has
-two uses: a small WebGL model to rotate in the browser, and a white-background
+two uses: a small WebGL model to rotate in the browser, and an editorial
 image suitable for the post or a card.
 
-We will keep the first version deliberately short: choose the area, cache the
-data, shade the elevation and draw the circuit on top. The data download happens
-only when the local cache is absent, so camera and style experiments remain fast.
+We will keep the first version deliberately short: inspect the inputs, shade
+the elevation and draw the circuit on top. The geometry and elevation are
+already stored locally, so camera and style
+experiments do not need another download.
 
 ## Data
 
-The racetrack, not an arbitrary bounding box, defines the final frame. A small
-margin leaves enough surrounding relief to read the circuit in context.
-
-We use the coordinates listed for the
-[Nürburgring](https://de.wikipedia.org/wiki/N%C3%BCrburgring) only as a search
-seed. A line's length does not determine its geographic footprint, so we do not
-try to infer the circuit's width from its lap distance. Instead, a deliberately
-generous 14 km square retrieves the nearby raceway ways. Once OpenStreetMap
-returns those geometries, their measured bounds define the frame we actually
-plot. The 16:9 ratio and 12% margin are visual choices for this post.
+The [first post](../2026-09-10-nurburgring-one-geom-at-a-time/#data) explains
+the OpenStreetMap and elevation downloads. We run those same steps here, using
+the same parameters and the same cache files, then continue with rayshader.
 
 ```{r}
-#| label: terrain-parameters
+#| label: download-nurburgring-data
+#| include: false
 
-library(sf)
-
-# Published longitude/latitude used only to locate the raceway ways.
-search_lon <- 6.9476
-search_lat <- 50.3356
-
-# This generous window is used only to find the circuit around the search point.
-search_width_km <- 14
-
-# The final frame follows the circuit bounds and keeps a landscape proportion.
+# Longitude/latitude locate the search; distances below use kilometres.
+centre_lon <- 6.95
+centre_lat <- 50.35
+width_km <- 14
 screen_ratio <- 16 / 9
+# Expand the search area by 15%; the terrain uses a 12% margin around the track.
+extra_area_pct <- 15
 terrain_margin_pct <- 12
+# AWS terrain tile zoom controls the resolution of the downloaded elevation.
+elevation_zoom <- 13
 
-# ETRS89 / UTM zone 32N gives this region coordinates in metres.
-search_centre_utm <- sf::st_sfc(
-  sf::st_point(c(search_lon, search_lat)),
-  crs = 4326
+# Project the search centre to a CRS measured in metres.
+search_centre <- sf::st_sfc(
+  sf::st_point(c(centre_lon, centre_lat)), crs = 4326
 ) |>
-  sf::st_transform(25832)
+  sf::st_transform(25832) |>
+  sf::st_coordinates() |>
+  as.numeric()
 
-search_centre_xy <- sf::st_coordinates(search_centre_utm)[1, ]
-search_half_m <- search_width_km * 1000 / 2
-
-# This broad square finds the circuit; it is not the terrain shown in the map.
-search_frame_utm <- sf::st_bbox(
-  c(
-    xmin = search_centre_xy[[1]] - search_half_m,
-    ymin = search_centre_xy[[2]] - search_half_m,
-    xmax = search_centre_xy[[1]] + search_half_m,
-    ymax = search_centre_xy[[2]] + search_half_m
-  ),
-  crs = sf::st_crs(25832)
-) |>
+height_km <- width_km / screen_ratio
+# Scale each side by the square root to expand the area by the chosen percentage.
+half_width <- width_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
+half_height <- height_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
+search_frame <- sf::st_bbox(c(
+  xmin = search_centre[[1]] - half_width,
+  ymin = search_centre[[2]] - half_height,
+  xmax = search_centre[[1]] + half_width,
+  ymax = search_centre[[2]] + half_height
+), crs = sf::st_crs(25832)) |>
   sf::st_as_sfc()
 
-search_bbox_wgs84 <- search_frame_utm |>
-  sf::st_transform(4326) |>
-  sf::st_bbox()
-```
+# Every search parameter participates in the cache filename.
+area_id <- paste(centre_lon, centre_lat, width_km, height_km, extra_area_pct,
+  sep = "_")
+osm_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("osm-", area_id, ".rds"))
 
-### Download once, then reuse locally
-
-On its first run this chunk gets the raceway from OpenStreetMap and the elevation
-from AWS terrain tiles through `elevatr`. It stores the processed geometry,
-elevation matrix and extent in the post's `data/` directory. Commit that RDS with
-the post: subsequent renders will read it instead of making either network request.
-
-```{r}
-#| label: cache-terrain-data
-#| message: false
-#| code-fold: true
-#| code-summary: "Download and cache the terrain data"
-
-library(dplyr)
-library(osmdata)
-library(terra)
-
-cache_file <- "blog/posts/2026-09-29-nurburgring-in-3d-with-rayshader/data/nurburgring-3d.rds"
-cache_version <- 2L
-
-terrain_data <- if (file.exists(cache_file)) readRDS(cache_file) else NULL
-cache_is_current <- !is.null(terrain_data$cache_version) &&
-  terrain_data$cache_version == cache_version
-
-if (!cache_is_current) {
-  # Query ways only: nodes and relations are not used for the circuit line.
-  raceway_query <- osmdata::opq(
-    bbox = search_bbox_wgs84,
-    osm_types = "way",
-    timeout = 180
-  ) |>
-    osmdata::add_osm_feature(key = "highway", value = "raceway")
-
-  # Overpass is public infrastructure, so retry a small set of global mirrors.
-  download_raceways <- function(query) {
-    overpass_urls <- c(
-      "https://overpass.kumi.systems/api/interpreter",
-      "https://overpass-api.de/api/interpreter",
-      "https://api.openstreetmap.fr/oapi/interpreter"
-    )
-    original_url <- osmdata::get_overpass_url()
-    on.exit(osmdata::set_overpass_url(original_url), add = TRUE)
-    errors <- character()
-
-    for (overpass_url in overpass_urls) {
-      osmdata::set_overpass_url(overpass_url)
-      message("Requesting raceway data from ", overpass_url, "...")
-      response <- tryCatch(
-        osmdata::osmdata_sf(query, quiet = TRUE),
-        error = function(error) error
-      )
-
-      if (!inherits(response, "error")) {
-        return(response)
-      }
-
-      errors <- c(errors, conditionMessage(response))
-    }
-
-    stop(
-      "All selected Overpass mirrors failed. Try rendering again later. Last error: ",
-      tail(errors, 1)
-    )
+if (!file.exists(osm_file)) {
+  bbox <- search_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  query <- osmdata::opq(bbox = bbox, osm_types = "way", timeout = 180) |>
+    # One OR query retrieves roads, raceways, rivers and streams together.
+    osmdata::add_osm_features(features = c(
+      '"highway"', '"waterway"~"^(river|stream)$"'
+    ))
+  downloaded_osm <- osmdata::osmdata_sf(query, quiet = FALSE)
+  if (is.null(downloaded_osm$osm_lines) || nrow(downloaded_osm$osm_lines) == 0L) {
+    stop("OpenStreetMap returned no lines for the requested area.")
   }
+  dir.create(dirname(osm_file), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(list(osm_lines = downloaded_osm$osm_lines), osm_file)
+}
 
-  track <- download_raceways(raceway_query)$osm_lines |>
-    filter(highway == "raceway") |>
-    select(osm_id, name, geometry) |>
-    sf::st_transform(25832) |>
-    sf::st_intersection(search_frame_utm)
+osm <- readRDS(osm_file)
+track <- osm$osm_lines |>
+  dplyr::filter(highway == "raceway") |>
+  dplyr::select(osm_id, name) |>
+  sf::st_transform(25832)
+stopifnot(nrow(track) > 0)
 
-  if (nrow(track) == 0) {
-    stop("No raceway geometry found around the Nürburgring search area.")
-  }
+bounds <- sf::st_bbox(track)
+# Fit the terrain to the raceways, rather than to the broader download window.
+terrain_width_m <- (bounds[["xmax"]] - bounds[["xmin"]]) *
+  (1 + terrain_margin_pct / 100)
+terrain_height_m <- (bounds[["ymax"]] - bounds[["ymin"]]) *
+  (1 + terrain_margin_pct / 100)
+terrain_width_m <- max(terrain_width_m, terrain_height_m * screen_ratio)
+terrain_height_m <- terrain_width_m / screen_ratio
+terrain_centre_x <- mean(bounds[c("xmin", "xmax")])
+terrain_centre_y <- mean(bounds[c("ymin", "ymax")])
+terrain_frame <- sf::st_bbox(c(
+  xmin = terrain_centre_x - terrain_width_m / 2,
+  ymin = terrain_centre_y - terrain_height_m / 2,
+  xmax = terrain_centre_x + terrain_width_m / 2,
+  ymax = terrain_centre_y + terrain_height_m / 2
+), crs = sf::st_crs(25832)) |>
+  sf::st_as_sfc()
 
-  # Expand the circuit bounds, adjusting the shorter side to the output ratio.
-  track_bbox <- sf::st_bbox(track)
-  frame_width_m <- (track_bbox[["xmax"]] - track_bbox[["xmin"]]) *
-    (1 + terrain_margin_pct / 100)
-  frame_height_m <- (track_bbox[["ymax"]] - track_bbox[["ymin"]]) *
-    (1 + terrain_margin_pct / 100)
+terrain_id <- paste(area_id, terrain_margin_pct, elevation_zoom, sep = "_")
+terrain_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("terrain-", terrain_id, ".rds"))
 
-  if (frame_width_m / frame_height_m < screen_ratio) {
-    frame_width_m <- frame_height_m * screen_ratio
-  } else {
-    frame_height_m <- frame_width_m / screen_ratio
-  }
-
-  track_centre <- c(
-    mean(track_bbox[c("xmin", "xmax")]),
-    mean(track_bbox[c("ymin", "ymax")])
+if (!file.exists(terrain_file)) {
+  geographic_bounds <- terrain_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  # Two corners identify the tiles covering the full terrain frame.
+  locations <- data.frame(
+    x = geographic_bounds[c("xmin", "xmax")],
+    y = geographic_bounds[c("ymin", "ymax")]
   )
-
-  terrain_frame_utm <- sf::st_bbox(
-    c(
-      xmin = track_centre[[1]] - frame_width_m / 2,
-      ymin = track_centre[[2]] - frame_height_m / 2,
-      xmax = track_centre[[1]] + frame_width_m / 2,
-      ymax = track_centre[[2]] + frame_height_m / 2
-    ),
-    crs = sf::st_crs(25832)
-  ) |>
-    sf::st_as_sfc()
-
-  terrain_bbox_wgs84 <- terrain_frame_utm |>
-    sf::st_transform(4326) |>
-    sf::st_bbox()
-
-  # elevatr needs two corners to identify the terrain tiles covering the frame.
-  elev_locations <- data.frame(
-    x = c(terrain_bbox_wgs84[["xmin"]], terrain_bbox_wgs84[["xmax"]]),
-    y = c(terrain_bbox_wgs84[["ymin"]], terrain_bbox_wgs84[["ymax"]])
-  )
-
   dem <- elevatr::get_elev_raster(
-    locations = elev_locations,
-    z = 13,
-    prj = "EPSG:4326",
-    src = "aws",
-    verbose = TRUE
+    locations = locations, z = elevation_zoom, prj = "EPSG:4326",
+    src = "aws", verbose = TRUE
   ) |>
     terra::rast() |>
     terra::project("EPSG:25832", method = "bilinear")
-
-  # Cropping after projection makes the saved terrain match the circuit frame.
-  dem <- terra::crop(dem, terra::ext(terra::vect(terrain_frame_utm)))
-  elevation <- rayshader::raster_to_matrix(dem)
+  dem <- terra::crop(dem, terra::ext(terra::vect(terrain_frame)))
   terrain_extent <- as.vector(terra::ext(dem))
   names(terrain_extent) <- c("xmin", "xmax", "ymin", "ymax")
-
-  dir.create(dirname(cache_file), recursive = TRUE, showWarnings = FALSE)
-  saveRDS(
-    list(
-      cache_version = cache_version,
-      track = track,
-      elevation = elevation,
-      extent = terrain_extent,
-      resolution_m = mean(terra::res(dem))
-    ),
-    cache_file
+  # Match raster_to_matrix(): west-east in rows, north-south in columns.
+  elevation <- matrix(
+    as.numeric(terra::values(dem)), nrow = ncol(dem), ncol = nrow(dem)
   )
-
-  terrain_data <- readRDS(cache_file)
+  terrain <- list(
+    elevation = elevation, extent = terrain_extent,
+    resolution_m = mean(terra::res(dem))
+  )
+  dir.create(dirname(terrain_file), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(terrain, terrain_file)
 }
 
-track <- terrain_data$track
-elevation <- terrain_data$elevation
-terrain_extent <- terrain_data$extent
-resolution_m <- terrain_data$resolution_m
+terrain <- readRDS(terrain_file)
+```
+
+```{r}
+#| label: prepare-terrain-inputs
+#| message: false
+
+library(sf)
+library(dplyr)
+
+elevation <- terrain$elevation
+terrain_extent <- terrain$extent
+resolution_m <- terrain$resolution_m
 
 # The overlay generator expects individual LINESTRING geometries.
-track_paths <- track |>
-  sf::st_cast("LINESTRING", warn = FALSE)
+track_paths <- sf::st_cast(track, "LINESTRING", warn = FALSE)
 ```
-
-### The track
-
-Let's start with `track`. It is an `sf` data frame: two ordinary columns,
-`osm_id` and `name`, plus a `geometry` column with the lines. Printing it tells
-us how many features we have, their geometry type, bounding box and coordinate
-reference system.
-
-```{r}
-#| label: inspect-track-object
-
-dplyr::glimpse(track)
-utils::head(track, 6)
-
-# Measure the footprint rather than adding the lengths of winding track segments.
-track_bbox <- sf::st_bbox(track)
-c(
-  west_to_east_km = round(
-    (track_bbox[["xmax"]] - track_bbox[["xmin"]]) / 1000,
-    2
-  ),
-  south_to_north_km = round(
-    (track_bbox[["ymax"]] - track_bbox[["ymin"]]) / 1000,
-    2
-  )
-)
-```
-
-So this is not one continuous circuit line. OpenStreetMap stores the circuit,
-its named sections and connecting roads as separate ways. They are already
-projected to EPSG:25832, which means their coordinates are measured in metres.
-Together the returned raceway features occupy a little more than 6 km in each
-direction. The 14 km discovery square was deliberately generous; from this
-point onward, these measured bounds replace it and define the terrain frame.
-
-Before doing anything in 3D, let's plot those lines. Nothing fancy yet: this is
-only a quick check that we downloaded the geometry we expected.
-
-```{r}
-#| label: plot-track-input
-#| fig-alt: "A diagnostic line plot of the OpenStreetMap raceway features around the Nürburgring."
-
-plot(sf::st_geometry(track), axes = TRUE, asp = 1)
-```
-
-### The elevation matrix
-
-The other main object is `elevation`. This time we do not have a data frame or
-an `sf` object, but a numeric matrix created by
-`rayshader::raster_to_matrix()`. Every cell contains one terrain height in
-metres. Let's look at its structure and range.
-
-```{r}
-#| label: inspect-elevation-object
-
-str(elevation)
-
-c(
-  minimum_m = round(min(elevation, na.rm = TRUE)),
-  maximum_m = round(max(elevation, na.rm = TRUE)),
-  resolution_m = round(resolution_m, 1)
-)
-```
-
-A matrix is already enough to get a first look at the terrain. We use `image()`
-instead of `plot()`: the latter would interpret the first two matrix columns as
-paired coordinates. Reversing the columns restores the north-up orientation of
-the original raster.
-
-```{r}
-#| label: plot-elevation-input
-#| fig-alt: "A diagnostic colour image of the elevation matrix around the Nürburgring, before terrain shading."
-
-image(
-  elevation[, ncol(elevation):1],
-  col = grDevices::terrain.colors(64),
-  axes = FALSE,
-  asp = 1,
-  useRaster = TRUE
-)
-```
-
-### Where is the matrix?
-
-There is one piece missing. A matrix has rows, columns and values, but it does
-not know where it is on a map. `terrain_extent` is a named numeric vector with
-its projected limits: `xmin`, `xmax`, `ymin` and `ymax`. `resolution_m` is simply
-the average ground size of one cell. Together they tell `rayshader` where the
-`sf` lines belong on the elevation matrix.
-
-```{r}
-#| label: inspect-terrain-metadata
-
-terrain_extent
-resolution_m
-```
-
-The initial request downloads only the [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)
-that cover this small frame, through [`elevatr`](https://github.com/USEPA/elevatr),
-not a global elevation dataset. The RDS is then a processed cache rather than a
-copy of every raw response: it keeps `track`, `elevation`, `terrain_extent` and
-`resolution_m`. A cache fixed at the final 400-cell limit would be smaller, but
-keeping the full matrix lets us change that resolution without downloading the
-terrain again. The next step creates a lighter working surface for both the
-WebGL model and the rendered images.
 
 ## Build and explore the terrain
 
-The full matrix stays in the cache, but the 3D scene does not need every cell.
+The full matrix stays in the local data, but the 3D scene does not need every cell.
 Rather than preparing the complete texture in one long pipeline, let's build it
 one layer at a time and look at each result.
 
@@ -425,9 +245,9 @@ imagery or pretending that the colours describe actual land cover.
 # These colours suggest forest, earth and exposed terrain without claiming to be
 # a satellite or vegetation map.
 organic_palette <- grDevices::colorRampPalette(c(
-  "#25382E",
-  "#40513A",
-  "#687052",
+  "#47714D",
+  "#627456",
+  "#87906A",
   "#8A795B",
   "#C7BA96"
 ))(256)
@@ -629,7 +449,6 @@ separate land-cover source rather than more 3D rendering.
 
 ## References
 
-- [Wikipedia contributors, *Nürburgring*](https://de.wikipedia.org/wiki/N%C3%BCrburgring) — approximate coordinates used to seed the OpenStreetMap search.
 - [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — circuit geometry, licensed under the ODbL.
 - [Mapzen, *Terrain Tiles*](https://registry.opendata.aws/terrain-tiles/) — elevation data hosted by the Registry of Open Data on AWS.
 - [US Environmental Protection Agency, `elevatr`](https://github.com/USEPA/elevatr) — R interface used to download the terrain tiles.

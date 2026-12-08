@@ -20,7 +20,7 @@ source("blog/_R/post_setup.R")
 # Internal site theming; keep this value in sync with forest_green in Map area.
 invisible(set_plot_accent_color("#47714D"))
 
-install_missing_packages(c("here", "dplyr", "ggforce", "ggplot2", "sf", "osmdata", "tibble", "svglite", "knitr"))
+install_missing_packages(c("here", "dplyr", "ggforce", "ggplot2", "sf", "osmdata", "elevatr", "terra", "tibble", "svglite", "knitr"))
 ```
 
 OpenStreetMap gives us enough detail to draw the Nürburgring without a basemap.
@@ -37,11 +37,147 @@ nickname, while cool asphalt greys keep the surrounding roads quiet.
 ![](images/preview.png){width=100% fig-alt="A stylised map of Nürburgring with the racetrack highlighted against the surrounding road network."}
 :::
 
+## Data
+
+All three posts run the exact same download block below: the same parameters,
+OpenStreetMap query, elevation source, projected frame and cache files.
+The other two posts hide this block and refer here for its explanation.
+
+We first retrieve roads, raceways, rivers and streams together. The raceway
+bounds then define the terrain frame, with a 12% margin and a 16:9 ratio.
+AWS Terrain Tiles provide the heights through `elevatr` at zoom level 13;
+we project them to EPSG:25832 before cropping and making the numeric matrix.
+Existing files are reused, so every view starts from the same saved inputs.
+
+```{r}
+#| label: download-nurburgring-data
+#| message: false
+
+# Longitude/latitude locate the search; distances below use kilometres.
+centre_lon <- 6.95
+centre_lat <- 50.35
+width_km <- 14
+screen_ratio <- 16 / 9
+# Expand the search area by 15%; the terrain uses a 12% margin around the track.
+extra_area_pct <- 15
+terrain_margin_pct <- 12
+# AWS terrain tile zoom controls the resolution of the downloaded elevation.
+elevation_zoom <- 13
+
+# Project the search centre to a CRS measured in metres.
+search_centre <- sf::st_sfc(
+  sf::st_point(c(centre_lon, centre_lat)), crs = 4326
+) |>
+  sf::st_transform(25832) |>
+  sf::st_coordinates() |>
+  as.numeric()
+
+height_km <- width_km / screen_ratio
+# Scale each side by the square root to expand the area by the chosen percentage.
+half_width <- width_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
+half_height <- height_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
+search_frame <- sf::st_bbox(c(
+  xmin = search_centre[[1]] - half_width,
+  ymin = search_centre[[2]] - half_height,
+  xmax = search_centre[[1]] + half_width,
+  ymax = search_centre[[2]] + half_height
+), crs = sf::st_crs(25832)) |>
+  sf::st_as_sfc()
+
+# Every search parameter participates in the cache filename.
+area_id <- paste(centre_lon, centre_lat, width_km, height_km, extra_area_pct,
+  sep = "_")
+osm_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("osm-", area_id, ".rds"))
+
+if (!file.exists(osm_file)) {
+  bbox <- search_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  query <- osmdata::opq(bbox = bbox, osm_types = "way", timeout = 180) |>
+    # One OR query retrieves roads, raceways, rivers and streams together.
+    osmdata::add_osm_features(features = c(
+      '"highway"', '"waterway"~"^(river|stream)$"'
+    ))
+  downloaded_osm <- osmdata::osmdata_sf(query, quiet = FALSE)
+  if (is.null(downloaded_osm$osm_lines) || nrow(downloaded_osm$osm_lines) == 0L) {
+    stop("OpenStreetMap returned no lines for the requested area.")
+  }
+  dir.create(dirname(osm_file), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(list(osm_lines = downloaded_osm$osm_lines), osm_file)
+}
+
+osm <- readRDS(osm_file)
+track <- osm$osm_lines |>
+  dplyr::filter(highway == "raceway") |>
+  dplyr::select(osm_id, name) |>
+  sf::st_transform(25832)
+stopifnot(nrow(track) > 0)
+
+bounds <- sf::st_bbox(track)
+# Fit the terrain to the raceways, rather than to the broader download window.
+terrain_width_m <- (bounds[["xmax"]] - bounds[["xmin"]]) *
+  (1 + terrain_margin_pct / 100)
+terrain_height_m <- (bounds[["ymax"]] - bounds[["ymin"]]) *
+  (1 + terrain_margin_pct / 100)
+terrain_width_m <- max(terrain_width_m, terrain_height_m * screen_ratio)
+terrain_height_m <- terrain_width_m / screen_ratio
+terrain_centre_x <- mean(bounds[c("xmin", "xmax")])
+terrain_centre_y <- mean(bounds[c("ymin", "ymax")])
+terrain_frame <- sf::st_bbox(c(
+  xmin = terrain_centre_x - terrain_width_m / 2,
+  ymin = terrain_centre_y - terrain_height_m / 2,
+  xmax = terrain_centre_x + terrain_width_m / 2,
+  ymax = terrain_centre_y + terrain_height_m / 2
+), crs = sf::st_crs(25832)) |>
+  sf::st_as_sfc()
+
+terrain_id <- paste(area_id, terrain_margin_pct, elevation_zoom, sep = "_")
+terrain_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("terrain-", terrain_id, ".rds"))
+
+if (!file.exists(terrain_file)) {
+  geographic_bounds <- terrain_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  # Two corners identify the tiles covering the full terrain frame.
+  locations <- data.frame(
+    x = geographic_bounds[c("xmin", "xmax")],
+    y = geographic_bounds[c("ymin", "ymax")]
+  )
+  dem <- elevatr::get_elev_raster(
+    locations = locations, z = elevation_zoom, prj = "EPSG:4326",
+    src = "aws", verbose = TRUE
+  ) |>
+    terra::rast() |>
+    terra::project("EPSG:25832", method = "bilinear")
+  dem <- terra::crop(dem, terra::ext(terra::vect(terrain_frame)))
+  terrain_extent <- as.vector(terra::ext(dem))
+  names(terrain_extent) <- c("xmin", "xmax", "ymin", "ymax")
+  # Match raster_to_matrix(): west-east in rows, north-south in columns.
+  elevation <- matrix(
+    as.numeric(terra::values(dem)), nrow = ncol(dem), ncol = nrow(dem)
+  )
+  terrain <- list(
+    elevation = elevation, extent = terrain_extent,
+    resolution_m = mean(terra::res(dem))
+  )
+  dir.create(dirname(terrain_file), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(terrain, terrain_file)
+}
+
+terrain <- readRDS(terrain_file)
+```
+
+The terrain object contains the elevation matrix, its extent and ground
+resolution. Each plotting package will use those same values in its own way.
+
+```{r}
+#| label: inspect-companion-terrain-data
+
+str(terrain, max.level = 1)
+range(terrain$elevation, na.rm = TRUE)
+terrain$extent
+```
+
 ## Map area
 
-Set the screen resolution, map width and palette here. Height follows the screen ratio.
-Reduce `width_km` to zoom in; `extra_area_pct` adds space around the shared map view.
-The download uses the coordinates below; the visible maps are centred on the
+Set the export resolution, palette and visible crop here. The download area and
+aspect ratio are defined in Data above. The visible maps are centred on the
 racetrack bounds, with optional east/north shifts for fine-tuning.
 
 ```{r}
@@ -54,18 +190,10 @@ asphalt_dark <- "#30373D"
 
 # 1440p in landscape orientation.
 screen_width_px <- 2560
-screen_height_px <- 1440
+screen_height_px <- screen_width_px / screen_ratio
 # Sets text and stroke scale at the requested pixel dimensions.
 export_dpi <- 160
 
-# Download centre: longitude in decimal degrees, east of Greenwich.
-centre_lon <- 6.95
-# Download centre: latitude in decimal degrees, north of the equator.
-centre_lat <- 50.35
-# Lower this to show less space around the circuit.
-width_km <- 14
-# Extra area around the shared map view.
-extra_area_pct <- 15
 # Trim the visible frame without changing the cached download area.
 visible_crop_pct <- 14
 # Optional offset from the racetrack centre: positive east moves the track left.
@@ -77,19 +205,15 @@ stopifnot(screen_width_px > 0, screen_height_px > 0, export_dpi > 0,
           width_km > 0, extra_area_pct >= 0,
           visible_crop_pct >= 0, visible_crop_pct < 100)
 
-# Match the geographic frame to the screen without stretching the roads.
-screen_ratio <- screen_width_px / screen_height_px
-height_km <- width_km / screen_ratio
-
 # Keep the same proportions for the maps in the post and the wallpaper exports.
 knitr::opts_chunk$set(fig.asp = 1 / screen_ratio)
 
-# Show the projected frame areas before making any download request.
+# Show the nominal frame areas before applying the visible crop.
 c(detail_km2 = width_km * height_km,
   surroundings_km2 = width_km * height_km * (1 + extra_area_pct / 100))
 ```
 
-Build the download frame in metres using the local UTM projection.
+Build the plotting frame in metres using the local UTM projection.
 
 ```{r}
 #| label: define-map-frames
@@ -123,59 +247,18 @@ height_m <- height_km * 1000
 # Area = width × height: scale both sides by the square root of the area multiplier.
 margin_scale <- sqrt(1 + extra_area_pct / 100)
 
-download_frame <- make_frame(
-  width_m * margin_scale,
-  height_m * margin_scale
-)
-
 ```
 
-## Data
-
-Download once per area and save an RDS. The same settings reuse the file;
-changing them creates a separate cache.
-
 ```{r}
-#| label: load-openstreetmap-data
+#| label: define-visible-map-size
 
-# Include every area setting so a different frame cannot reuse the wrong data.
-area_id <- paste(centre_lon, centre_lat, width_km, height_km, extra_area_pct, sep = "_")
-
-osm_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("osm-", area_id, ".rds"))
-
-if (!file.exists(osm_file)) {
-  # Overpass needs longitude/latitude bounds; their envelope is slightly larger.
-  bbox_wgs84 <- download_frame |> sf::st_transform(4326) |> sf::st_bbox()
-  # Ways contain the road and river geometry; timeout is a server time limit in seconds.
-  query <- osmdata::opq(bbox = bbox_wgs84, osm_types = "way", timeout = 180) |>
-    # The plural function combines filters with OR: highways OR rivers/streams.
-    # Match these waterway values exactly.
-    osmdata::add_osm_features(features = c(
-      '"highway"', '"waterway"~"^(river|stream)$"'
-    ))
-
-  message("Downloading and converting roads and rivers...")
-  # Convert the response to sf objects and show progress messages.
-  osm <- osmdata::osmdata_sf(query, quiet = FALSE)
-
-  # Keep only the line layer used below.
-  osm <- list(osm_lines = osm$osm_lines)
-
-  message("Saving data...")
-  dir.create(dirname(osm_file), recursive = TRUE, showWarnings = FALSE)
-  saveRDS(osm, osm_file)
-}
-
-osm <- readRDS(osm_file)
-
-# Tighten the visible frame without changing the cached download area.
+# Tighten the visible frame without changing the downloaded area.
 visible_scale <- 1 - visible_crop_pct / 100
 visible_width_m <- width_m * visible_scale
 visible_height_m <- height_m * visible_scale
 ```
 
-The query uses [`osmdata`](https://docs.ropensci.org/osmdata/articles/osmdata.html).
-Separate the roads and waterways into layers.
+Now separate the roads and waterways into layers.
 
 ```{r}
 #| label: prepare-map-layers
@@ -862,10 +945,9 @@ SVG downloads:
 [Sprintstrecke](images/sprintstrecke.svg){download=""} ·
 [Preview](images/preview.svg){download=""}
 
-Data: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
-licensed under the ODbL.
+## References
 
-Circuit and section reference: [official Nürburgring Nordschleife guide](https://nuerburgring.de/info/nuerburgring/race-tracks/nordschleife).
-
-Reference: [Bastián Olea's tutorial](https://bastianolea.rbind.io/blog/tutorial_mapas_osm/)
-and its [source code](https://github.com/bastianolea/tutorial_r_mapa_openstreetmap/blob/main/tutorial_mapas_osm.qmd).
+- Nürburgring, [Nordschleife guide](https://nuerburgring.de/info/nuerburgring/race-tracks/nordschleife) — circuit nickname and featured sections.
+- [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — road, waterway and circuit geometries, licensed under the ODbL.
+- [Mapzen, *Terrain Tiles*](https://registry.opendata.aws/terrain-tiles/) and US Environmental Protection Agency, [`elevatr`](https://github.com/USEPA/elevatr) — elevation acquisition for the companion maps.
+- Bastián Olea, [OpenStreetMap tutorial](https://bastianolea.rbind.io/blog/tutorial_mapas_osm/) and [source code](https://github.com/bastianolea/tutorial_r_mapa_openstreetmap/blob/main/tutorial_mapas_osm.qmd) — reference for the original workflow.

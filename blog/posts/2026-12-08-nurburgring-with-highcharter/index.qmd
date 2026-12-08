@@ -1,0 +1,500 @@
+---
+title: Nürburgring with highcharter
+description: Put the Nürburgring over shaded terrain and explore its sections with highcharter.
+author: Joshua Kunst
+date: 2026-12-08
+categories: [R, maps, highcharter, OpenStreetMap]
+lang: en
+draft: false
+image: images/preview.png
+image-alt: Nürburgring raceway lines over shaded elevation from the shared terrain data.
+---
+
+<script>document.body.style.setProperty("--blog-background", "#47714D")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+set_plot_accent_color("#47714D")
+
+install_missing_packages(c(
+  "dplyr", "sf", "osmdata", "elevatr", "terra", "jsonlite", "highcharter", "htmlwidgets",
+  "png", "base64enc", "ggplot2"
+))
+```
+
+We have drawn the Nürburgring [one geom at a time](../2026-09-10-nurburgring-one-geom-at-a-time/)
+and wrapped it over a [3D terrain model](../2026-09-29-nurburgring-in-3d-with-rayshader/).
+Let's try another view: keep the relief, look straight down, and let the browser
+tell us which section of the track we are looking at.
+
+The idea comes from the [Swiss thematic map](../2017-01-05-thematic-interactive-map/):
+an image supplies the terrain, while vector geometries supply the interaction.
+This time both layers come from the Nürburgring data we already have.
+
+## The same circuit
+
+The [first post](../2026-09-10-nurburgring-one-geom-at-a-time/#data) explains
+the OpenStreetMap and elevation downloads. We run those same steps here, using
+the same parameters and the same cache files, then continue with highcharter.
+
+```{r}
+#| label: download-nurburgring-data
+#| include: false
+
+# Longitude/latitude locate the search; distances below use kilometres.
+centre_lon <- 6.95
+centre_lat <- 50.35
+width_km <- 14
+screen_ratio <- 16 / 9
+# Expand the search area by 15%; the terrain uses a 12% margin around the track.
+extra_area_pct <- 15
+terrain_margin_pct <- 12
+# AWS terrain tile zoom controls the resolution of the downloaded elevation.
+elevation_zoom <- 13
+
+# Project the search centre to a CRS measured in metres.
+search_centre <- sf::st_sfc(
+  sf::st_point(c(centre_lon, centre_lat)), crs = 4326
+) |>
+  sf::st_transform(25832) |>
+  sf::st_coordinates() |>
+  as.numeric()
+
+height_km <- width_km / screen_ratio
+# Scale each side by the square root to expand the area by the chosen percentage.
+half_width <- width_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
+half_height <- height_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
+search_frame <- sf::st_bbox(c(
+  xmin = search_centre[[1]] - half_width,
+  ymin = search_centre[[2]] - half_height,
+  xmax = search_centre[[1]] + half_width,
+  ymax = search_centre[[2]] + half_height
+), crs = sf::st_crs(25832)) |>
+  sf::st_as_sfc()
+
+# Every search parameter participates in the cache filename.
+area_id <- paste(centre_lon, centre_lat, width_km, height_km, extra_area_pct,
+  sep = "_")
+osm_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("osm-", area_id, ".rds"))
+
+if (!file.exists(osm_file)) {
+  bbox <- search_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  query <- osmdata::opq(bbox = bbox, osm_types = "way", timeout = 180) |>
+    # One OR query retrieves roads, raceways, rivers and streams together.
+    osmdata::add_osm_features(features = c(
+      '"highway"', '"waterway"~"^(river|stream)$"'
+    ))
+  downloaded_osm <- osmdata::osmdata_sf(query, quiet = FALSE)
+  if (is.null(downloaded_osm$osm_lines) || nrow(downloaded_osm$osm_lines) == 0L) {
+    stop("OpenStreetMap returned no lines for the requested area.")
+  }
+  dir.create(dirname(osm_file), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(list(osm_lines = downloaded_osm$osm_lines), osm_file)
+}
+
+osm <- readRDS(osm_file)
+track <- osm$osm_lines |>
+  dplyr::filter(highway == "raceway") |>
+  dplyr::select(osm_id, name) |>
+  sf::st_transform(25832)
+stopifnot(nrow(track) > 0)
+
+bounds <- sf::st_bbox(track)
+# Fit the terrain to the raceways, rather than to the broader download window.
+terrain_width_m <- (bounds[["xmax"]] - bounds[["xmin"]]) *
+  (1 + terrain_margin_pct / 100)
+terrain_height_m <- (bounds[["ymax"]] - bounds[["ymin"]]) *
+  (1 + terrain_margin_pct / 100)
+terrain_width_m <- max(terrain_width_m, terrain_height_m * screen_ratio)
+terrain_height_m <- terrain_width_m / screen_ratio
+terrain_centre_x <- mean(bounds[c("xmin", "xmax")])
+terrain_centre_y <- mean(bounds[c("ymin", "ymax")])
+terrain_frame <- sf::st_bbox(c(
+  xmin = terrain_centre_x - terrain_width_m / 2,
+  ymin = terrain_centre_y - terrain_height_m / 2,
+  xmax = terrain_centre_x + terrain_width_m / 2,
+  ymax = terrain_centre_y + terrain_height_m / 2
+), crs = sf::st_crs(25832)) |>
+  sf::st_as_sfc()
+
+terrain_id <- paste(area_id, terrain_margin_pct, elevation_zoom, sep = "_")
+terrain_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("terrain-", terrain_id, ".rds"))
+
+if (!file.exists(terrain_file)) {
+  geographic_bounds <- terrain_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  # Two corners identify the tiles covering the full terrain frame.
+  locations <- data.frame(
+    x = geographic_bounds[c("xmin", "xmax")],
+    y = geographic_bounds[c("ymin", "ymax")]
+  )
+  dem <- elevatr::get_elev_raster(
+    locations = locations, z = elevation_zoom, prj = "EPSG:4326",
+    src = "aws", verbose = TRUE
+  ) |>
+    terra::rast() |>
+    terra::project("EPSG:25832", method = "bilinear")
+  dem <- terra::crop(dem, terra::ext(terra::vect(terrain_frame)))
+  terrain_extent <- as.vector(terra::ext(dem))
+  names(terrain_extent) <- c("xmin", "xmax", "ymin", "ymax")
+  # Match raster_to_matrix(): west-east in rows, north-south in columns.
+  elevation <- matrix(
+    as.numeric(terra::values(dem)), nrow = ncol(dem), ncol = nrow(dem)
+  )
+  terrain <- list(
+    elevation = elevation, extent = terrain_extent,
+    resolution_m = mean(terra::res(dem))
+  )
+  dir.create(dirname(terrain_file), recursive = TRUE, showWarnings = FALSE)
+  saveRDS(terrain, terrain_file)
+}
+
+terrain <- readRDS(terrain_file)
+```
+
+```{r}
+#| label: prepare-map-lines
+#| message: false
+
+library(dplyr)
+library(sf)
+library(highcharter)
+
+# GeoJSON uses longitude and latitude; keep names for the tooltips.
+track <- track |>
+  mutate(name = coalesce(name, "Unnamed raceway")) |>
+  st_transform(4326)
+```
+
+## From sf to GeoJSON
+
+Highcharts can read line geometries from GeoJSON. We keep longitude and latitude
+in the file and let the map view project them for display.
+
+```{r}
+#| label: export-track-geojson
+
+dir.create(
+  "blog/posts/2026-12-08-nurburgring-with-highcharter/data",
+  recursive = TRUE, showWarnings = FALSE
+)
+
+st_write(
+  track,
+  "blog/posts/2026-12-08-nurburgring-with-highcharter/data/track.geojson",
+  driver = "GeoJSON", delete_dsn = TRUE, quiet = TRUE
+)
+
+track_geojson <- jsonlite::read_json(
+  "blog/posts/2026-12-08-nurburgring-with-highcharter/data/track.geojson"
+)
+
+# Each feature keeps the way's name and its line coordinates.
+names(track_geojson$features[[1]])
+```
+
+Let's draw just those lines first. Green is the same `#47714D` used in the
+ggplot2 post. Hover over a line to see the track or section name recorded by
+OpenStreetMap. Its ways can describe sections, whole circuits or connecting
+pieces, so we keep the original names rather than infer a circuit membership.
+
+```{r}
+#| label: draw-interactive-track
+#| column: page
+
+forest_green <- "#47714D"
+
+track_map <- highchart(type = "map") |>
+  hc_chart(animation = FALSE) |>
+  hc_mapView(projection = list(name = "WebMercator"), padding = 15) |>
+  hc_add_series(
+    type = "mapline", mapData = track_geojson,
+    # These ways have names but no numeric values: style and enable them explicitly.
+    name = "Raceway", color = forest_green, nullColor = forest_green,
+    nullInteraction = TRUE, lineWidth = 2.5,
+    states = list(hover = list(color = "#25382E", lineWidth = 5))
+  ) |>
+  hc_tooltip(
+    headerFormat = "",
+    pointFormat = "Track / section<br/><b>{point.name}</b>",
+    # Geometry-only ways need the same format for points without numeric values.
+    nullFormat = "Track / section<br/><b>{point.name}</b>",
+    followPointer = TRUE
+  ) |>
+  hc_legend(enabled = FALSE) |>
+  hc_mapNavigation(enabled = TRUE, enableMouseWheelZoom = FALSE) |>
+  hc_credits(
+    enabled = TRUE, text = "© OpenStreetMap contributors",
+    href = "https://www.openstreetmap.org/copyright"
+  )
+
+track_map
+```
+
+## Bring back the hills
+
+For this image layer, rebuild a georeferenced raster from the elevation matrix
+and bounds prepared by the download chunks. The matrix layout is described
+in the first post; here we restore terra's cell order before making the relief.
+
+```{r}
+#| label: reconstruct-elevation-raster
+#| message: false
+
+library(terra)
+
+dem <- rast(
+  nrows = ncol(terrain$elevation), ncols = nrow(terrain$elevation),
+  xmin = terrain$extent[["xmin"]], xmax = terrain$extent[["xmax"]],
+  ymin = terrain$extent[["ymin"]], ymax = terrain$extent[["ymax"]],
+  crs = "EPSG:25832"
+)
+
+# The saved matrix follows terra's north-first cell order when flattened.
+values(dem) <- as.vector(terrain$elevation)
+
+dem
+```
+
+The browser uses Web Mercator, so the image must use that projection too.
+Projecting only its corners would leave the pixels in the wrong places.
+We first average blocks of three cells to keep the image light, then reproject
+the actual heights with bilinear interpolation.
+
+```{r}
+#| label: project-and-shade-terrain
+
+dem_web <- dem |>
+  terra::aggregate(fact = 3, fun = "mean", na.rm = TRUE) |>
+  terra::project("EPSG:3857", method = "bilinear")
+
+# Radians are required by shade(); angles of the light itself are in degrees.
+slope <- terra::terrain(dem_web, v = "slope", unit = "radians")
+aspect <- terra::terrain(dem_web, v = "aspect", unit = "radians")
+hillshade <- terra::shade(slope, aspect, angle = 35, direction = 315)
+
+# Reprojection tilts the original frame slightly. Use its inscribed rectangle
+# so the image has clean edges, rather than transparent stair-stepped corners.
+# st_as_sfc(bbox) orders the corners SW, SE, NE, NW, then closes the polygon.
+corners <- st_as_sfc(st_bbox(c(
+  xmin = xmin(dem), ymin = ymin(dem),
+  xmax = xmax(dem), ymax = ymax(dem)
+), crs = st_crs(25832))) |>
+  st_transform(3857) |>
+  st_coordinates()
+inner_frame <- terra::ext(
+  max(corners[c(1, 4), "X"]), min(corners[c(2, 3), "X"]),
+  max(corners[c(1, 2), "Y"]), min(corners[c(3, 4), "Y"])
+)
+
+# Leave two cells inside that frame to exclude incomplete shading neighbours.
+cell_margin <- 2 * max(res(dem_web))
+inner_frame <- terra::ext(
+  xmin(inner_frame) + cell_margin, xmax(inner_frame) - cell_margin,
+  ymin(inner_frame) + cell_margin, ymax(inner_frame) - cell_margin
+)
+dem_web <- terra::crop(dem_web, inner_frame, snap = "in")
+hillshade <- terra::crop(hillshade, ext(dem_web), snap = "near")
+
+# Quiet mineral tones let the forest-green circuit carry the visual emphasis.
+terrain_palette <- grDevices::colorRampPalette(c(
+  "#D3DDCE", "#E2E7D8", "#F1EBDD"
+))(256)
+
+heights <- values(dem_web, mat = FALSE)
+height_range <- range(heights, na.rm = TRUE)
+colour_index <- 1L + round(
+  255 * (heights - height_range[1]) / diff(height_range)
+)
+
+# Missing edge cells remain transparent rather than becoming a black border.
+valid <- is.finite(heights) & is.finite(values(hillshade, mat = FALSE))
+colour_index[!valid] <- 1L
+rgb <- t(grDevices::col2rgb(terrain_palette[colour_index])) / 255
+
+# A restrained shadow preserves detail without making valleys nearly black.
+light <- 0.75 + 0.25 * pmax(0, values(hillshade, mat = FALSE))
+light[!valid] <- 1
+rgb <- rgb * light
+
+relief <- array(0, dim = c(nrow(dem_web), ncol(dem_web), 4))
+for (channel in 1:3) {
+  relief[, , channel] <- matrix(
+    rgb[, channel], nrow = nrow(dem_web), byrow = TRUE
+  )
+}
+relief[, , 4] <- matrix(as.numeric(valid), nrow = nrow(dem_web), byrow = TRUE)
+
+dir.create(
+  "blog/posts/2026-12-08-nurburgring-with-highcharter/images",
+  recursive = TRUE, showWarnings = FALSE
+)
+png::writePNG(
+  relief,
+  "blog/posts/2026-12-08-nurburgring-with-highcharter/images/relief.png"
+)
+```
+
+![The elevation data, cropped to a clean rectangular frame and shaded in quiet mineral tones.](images/relief.png)
+
+## Put the layers together
+
+Now we need the image to stay under the track. The Swiss map used
+`plotBackgroundImage`, which fills the plot area. Here we give the image
+geographic corners and reposition it whenever the map redraws. That lets the
+image follow the lines during zooming and resizing.
+
+First, turn the Web Mercator image bounds into longitude and latitude. These
+are the corners of the reprojected raster, not the original UTM frame.
+
+```{r}
+#| label: locate-relief-image
+
+image_bounds <- st_bbox(st_as_sfc(st_bbox(c(
+  xmin = xmin(dem_web), ymin = ymin(dem_web),
+  xmax = xmax(dem_web), ymax = ymax(dem_web)
+), crs = st_crs(3857))) |> st_transform(4326))
+
+image_bounds
+
+# Embed the local PNG so the widget does not depend on an external image URL.
+relief_uri <- base64enc::dataURI(
+  file = "blog/posts/2026-12-08-nurburgring-with-highcharter/images/relief.png",
+  mime = "image/png"
+)
+```
+
+This small JavaScript callback asks the map view where those corners fall in
+pixels. It creates the image once, clips it to the plot, then updates its
+position and size on subsequent redraws. The interactive track stays on top.
+
+```{r}
+#| label: draw-track-over-relief
+#| column: page
+
+relief_map <- track_map |>
+  hc_mapView(
+    projection = list(name = "WebMercator"), padding = 0,
+    fitToGeometry = list(
+      type = "MultiPoint",
+      coordinates = list(
+        unname(c(image_bounds[["xmin"]], image_bounds[["ymin"]])),
+        unname(c(image_bounds[["xmax"]], image_bounds[["ymax"]]))
+      )
+    )
+  ) |>
+  hc_chart(
+    height = "56.25%",
+    events = list(render = htmlwidgets::JS("function () {
+      const terrain = this.options.custom.terrain;
+      const nw = this.mapView.lonLatToPixels({lon: terrain.west, lat: terrain.north});
+      const se = this.mapView.lonLatToPixels({lon: terrain.east, lat: terrain.south});
+      if (!nw || !se) return;
+      if (!this.terrainImage) {
+        this.terrainClip = this.renderer.clipRect(0, 0, 0, 0);
+        this.terrainImage = this.renderer.image(terrain.src, 0, 0, 1, 1)
+          .attr({zIndex: 0, preserveAspectRatio: 'none'})
+          .css({pointerEvents: 'none'}).add().clip(this.terrainClip);
+      }
+      this.terrainClip.attr({x: this.plotLeft, y: this.plotTop,
+        width: this.plotWidth, height: this.plotHeight});
+      this.terrainImage.attr({x: this.plotLeft + nw.x, y: this.plotTop + nw.y,
+        width: se.x - nw.x, height: se.y - nw.y});
+    }"))
+  )
+
+# Custom options carry the image and its geographic bounds to the callback.
+relief_map$x$hc_opts$custom <- list(terrain = list(
+  src = relief_uri,
+  west = image_bounds[["xmin"]], east = image_bounds[["xmax"]],
+  south = image_bounds[["ymin"]], north = image_bounds[["ymax"]]
+))
+
+relief_map
+```
+
+Same track, same heights, another way to read the place. The terrain is a
+shaded image, so hovering does not measure elevation. The raceway remains
+vector geometry: hover for names, use the buttons to zoom, and drag to explore.
+
+```{r}
+#| label: save-relief-map-preview
+#| include: false
+
+# A static companion uses the same raster and geometries, without UI or labels.
+preview <- ggplot2::ggplot() +
+  ggplot2::annotation_raster(
+    as.raster(relief),
+    xmin = xmin(dem_web), xmax = xmax(dem_web),
+    ymin = ymin(dem_web), ymax = ymax(dem_web)
+  ) +
+  ggplot2::geom_sf(data = st_transform(track, 3857),
+    colour = forest_green, linewidth = 0.7) +
+  ggplot2::coord_sf(
+    crs = 3857, datum = NA, expand = FALSE,
+    xlim = c(xmin(dem_web), xmax(dem_web)),
+    ylim = c(ymin(dem_web), ymax(dem_web))
+  ) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    panel.background = ggplot2::element_rect(fill = forest_green, colour = NA),
+    plot.background = ggplot2::element_rect(fill = forest_green, colour = NA),
+    plot.margin = ggplot2::margin(0, 0, 0, 0)
+  )
+
+ggplot2::ggsave(
+  "blog/posts/2026-12-08-nurburgring-with-highcharter/images/preview.png",
+  preview, width = 8, height = 4.5, dpi = 160, bg = forest_green
+)
+```
+
+## A tiled basemap
+
+This final example is just a small test of the new mapping features in
+highcharter 0.12.6.1. Let's put the same GeoJSON over a tiled basemap.
+`hcmap()` draws the raceway lines; a `tiledwebmap` series supplies the
+OpenStreetMap background. The tiles add roads, place names and land-cover
+context as we zoom, without building another terrain image.
+
+```{r}
+#| label: draw-track-over-tiles
+#| column: page
+
+hcmap(
+  track_geojson, type = "mapline", name = "Raceway",
+  color = forest_green, nullColor = forest_green,
+  nullInteraction = TRUE, lineWidth = 3, zIndex = 1
+) |>
+  hc_add_series(
+    type = "tiledwebmap", name = "OpenStreetMap",
+    provider = list(type = "OpenStreetMap"),
+    # Keep the background beneath the interactive raceway lines.
+    zIndex = 0, showInLegend = FALSE
+  ) |>
+  hc_mapView(projection = list(name = "WebMercator"), padding = "8%") |>
+  hc_mapNavigation(enabled = TRUE, enableMouseWheelZoom = FALSE) |>
+  hc_tooltip(
+    headerFormat = "",
+    pointFormat = "Track / section<br/><b>{point.name}</b>",
+    nullFormat = "Track / section<br/><b>{point.name}</b>",
+    followPointer = TRUE
+  ) |>
+  hc_legend(enabled = FALSE)
+```
+
+Hover over the circuit for section names, or zoom and pan to explore its
+surroundings. This background comes from OpenStreetMap's tile service and
+needs an internet connection; the circuit geometry is still our local GeoJSON.
+
+## References
+
+- Joshua Kunst (2017), [*Thematic Interactive Map*](https://jkunst.com/blog/posts/2017-01-05-thematic-interactive-map/) — the Swiss map that inspired this combination of raster relief and interactive geometries.
+- [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) — shared circuit geometry, licensed under the ODbL.
+- [Highsoft, *Map View and Projection*](https://www.highcharts.com/docs/maps/mapview-and-projection) — GeoJSON projection and map coordinate systems.
+- Joshua Kunst, [*Maps with highmaps*](https://jkunst.com/highcharter/articles/maps.html), and [Highsoft, map tooltip formats](https://api.highcharts.com/highmaps/plotOptions.map.tooltip.pointFormat) — show the track or section name carried by each map feature.
+- [Mapzen, *Terrain Tiles*](https://registry.opendata.aws/terrain-tiles/) — the elevation source shared with the rayshader post.
+- US Environmental Protection Agency, [`elevatr`](https://github.com/USEPA/elevatr) — used to obtain the saved elevation data.
+- [Highsoft, `MapView` API](https://api.highcharts.com/class-reference/Highcharts.MapView) — geographic coordinates converted to pixels for the relief overlay.
+- [Highsoft, *TiledWebMap*](https://www.highcharts.com/docs/maps/tiledwebmap) — tiled basemap providers and layer ordering for the final example.

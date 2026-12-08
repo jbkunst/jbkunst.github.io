@@ -1,7 +1,7 @@
 *.agdai
 .Rproj.user
 
-.quarto/
+/.quarto/
 /_freeze/
 /site_libs/
 **/*.quarto_ipynb
@@ -12,3 +12,14 @@
 # Local output for the Ferrari draft. Remove these rules when publishing it.
 /docs/blog/posts/2000-01-01-ferrari-bloodlines/
 /docs/site_libs/xrange.js-9.3.1/
+
+# Local previews of drafts; remove each rule when publishing that post.
+/docs/blog/posts/2026-12-03-hipotecas-nanodpt/
+/docs/blog/posts/2026-12-04-testing-highcharter-12-6-01/
+/docs/blog/posts/2026-12-04-testing-highcharter-12-6-02/
+/docs/blog/posts/2026-12-07-monthly-credit-risk-features/
+/docs/blog/posts/2026-09-12-decomposing-credit-vintages/index2.html
+/docs/blog/posts/2026-09-12-decomposing-credit-vintages/index2_files/
+
+# Local generated index; website.search is disabled in _quarto.yml.
+/docs/search.json

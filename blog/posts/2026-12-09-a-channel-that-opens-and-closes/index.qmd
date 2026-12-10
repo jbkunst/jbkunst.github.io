@@ -1,0 +1,188 @@
+---
+title: "A channel that opens and closes"
+description: "An old WinBUGS file, a noisy current trace, and what a two-state model can tell us."
+author: Joshua Kunst
+date: 2026-12-09
+categories: [R, time-series, Bayesian-statistics]
+lang: en
+draft: true
+toc: false
+include-in-header: editorial.html
+---
+
+<script>
+document.body.classList.add("cardo-post");
+document.body.style.setProperty("--blog-font-family", "'Cardo', Georgia, serif");
+document.body.style.setProperty("--blog-background", "#263a40");
+</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages("highcharter")
+
+tufte <- if ("hc_themes" %in% getNamespaceExports("highcharter")) {
+  highcharter::hc_theme("tufte")
+} else {
+  highcharter::hc_theme_tufte()
+}
+
+options(highcharter.theme = highcharter::hc_theme_merge(
+  tufte,
+  highcharter::hc_theme(
+    chart = list(
+      backgroundColor = "transparent",
+      style = list(fontFamily = "Cardo, Georgia, serif")
+    ),
+    tooltip = list(style = list(fontFamily = "Cardo, Georgia, serif"))
+  )
+))
+```
+
+In 2007 I was helping a professor with a time series from an ion-channel experiment. Something in a membrane opened and closed. We had measurements of the current, but no column that told us when the channel was open.
+
+I remember getting stuck. I didn't understand enough of the problem to see what I was supposed to do with the output. Going through my old email, I found that I had at least run a small model in WinBUGS. There was even a text file with 1,004 observations. From what I can find, that's about as far as I got.
+
+What could we find out from a trace like that now? I'd start with the question I couldn't quite put into words then: **when does the signal give us enough evidence to say the channel switched?**
+
+## Look at the signal first
+
+I could recover one series, not the full archive. The file doesn't give the sampling interval or the units. For the example below I'll use a simulated trace, so we can check the reconstruction against known states without sharing the original measurements.
+
+```{r}
+#| label: simulate-current
+
+library(highcharter)
+
+set.seed(2007)
+n <- 400L
+p <- c(0.96, 0.94)
+state <- integer(n)
+
+# Start from the long-run open fraction; retain the previous state with
+# its own probability at each sample.
+state[1] <- rbinom(1, 1, (1 - p[1]) / sum(1 - p))
+for (t in seq.int(2L, n)) {
+  previous <- state[t - 1L]
+  state[t] <- if (runif(1) < p[previous + 1L]) previous else 1L - previous
+}
+
+current <- rnorm(n, mean = c(0, 1)[state + 1L], sd = 0.38)
+```
+
+```{r}
+#| label: plot-current
+#| echo: false
+#| classes: my-4
+
+highchart() |>
+  hc_add_series(current, name = "Current", type = "line", color = "#3b555d",
+                pointStart = 1) |>
+  hc_xAxis(title = list(text = "Sample"), allowDecimals = FALSE) |>
+  hc_yAxis(title = list(text = "Current (simulated units)")) |>
+  hc_plotOptions(series = list(marker = list(enabled = FALSE), lineWidth = 1.5)) |>
+  hc_tooltip(headerFormat = "Sample {point.x}<br>", valueDecimals = 2) |>
+  hc_legend(enabled = FALSE) |>
+  hc_size(height = 290)
+```
+
+There are stretches around two levels, but they overlap. A threshold treats a single spike like a change of state. The time order gives us another piece of evidence: if the channel tends to stay where it is, a run of high readings matters more than one high reading.
+
+## Give the signal two states
+
+Let $z_t$ be closed (0) or open (1). Conditional on the state, the measurement is Gaussian:
+
+$$
+y_t \mid z_t = k \sim \mathcal{N}(\mu_k,\sigma^2),
+\qquad \mu_0 < \mu_1.
+$$
+
+For this example, define open as the higher-current level. Each state has its own probability of persisting to the next sample. The model doesn't see where the channel opened, so we sum over the possible state sequences. The forward recursion does that without making a list of all the sequences.
+
+| Parameter | What it tells us |
+|:--|:--|
+| $\mu_0,\mu_1$ | The typical reading for each state |
+| $\sigma$ | The scatter around those levels |
+| $p_{00},p_{11}$ | How likely each state is to persist for one more sample |
+
+The first fit below uses maximum likelihood. I wanted a small baseline that didn't depend on reproducing my WinBUGS setup. The Bayesian version uses the same likelihood and puts priors on these parameters.
+
+```{r}
+#| label: fit-two-state-model
+
+forward <- function(par, y, smooth = FALSE) {
+  p <- plogis(par[1:2])
+  transition <- rbind(c(p[1], 1 - p[1]), c(1 - p[2], p[2]))
+  initial <- rev(1 - p) / sum(1 - p)
+  means <- c(par[3], par[3] + exp(par[4]))
+  emission <- outer(y, means, dnorm, sd = exp(par[5]))
+
+  # Normalize after each measurement and keep the scale for the likelihood.
+  filtered <- matrix(0, nrow = length(y), ncol = 2L)
+  scale <- numeric(length(y))
+  for (t in seq_along(y)) {
+    predicted <- if (t == 1L) initial else filtered[t - 1L, ] %*% transition
+    weight <- as.numeric(predicted) * emission[t, ]
+    scale[t] <- sum(weight)
+    if (!is.finite(scale[t]) || scale[t] == 0) return(if (smooth) rep(NA_real_, length(y)) else 1e20)
+    filtered[t, ] <- weight / scale[t]
+  }
+
+  if (!smooth) return(-sum(log(scale)))
+
+  # The backward pass lets later measurements inform earlier states.
+  backward <- matrix(1, nrow = length(y), ncol = 2L)
+  for (t in rev(seq_len(length(y) - 1L))) {
+    backward[t, ] <- transition %*% (emission[t + 1L, ] * backward[t + 1L, ]) /
+      scale[t + 1L]
+  }
+  weights <- filtered * backward
+  weights[, 2L] / rowSums(weights)
+}
+
+initial <- c(qlogis(c(0.9, 0.9)), 0, log(1), log(0.4))
+fit <- optim(initial, forward, y = current, method = "BFGS")
+stopifnot(fit$convergence == 0L)
+p_open <- forward(fit$par, current, smooth = TRUE)
+stopifnot(length(p_open) == n, all(is.finite(p_open)))
+
+# Compare against a threshold at the midpoint of the simulated levels.
+threshold_errors <- sum((current > 0.5) != state)
+hmm_errors <- sum((p_open > 0.5) != state)
+```
+
+```{r}
+#| label: plot-open-probability
+#| echo: false
+#| classes: my-4
+
+highchart() |>
+  hc_add_series(p_open, type = "area", name = "Open probability", color = "#316d69",
+                pointStart = 1, fillOpacity = 0.12) |>
+  hc_add_series(state, type = "line", name = "Simulated state", color = "#554f46",
+                pointStart = 1, dashStyle = "ShortDash", step = "left") |>
+  hc_xAxis(title = list(text = "Sample"), allowDecimals = FALSE) |>
+  hc_yAxis(title = list(text = "Probability of being open"), min = 0, max = 1) |>
+  hc_plotOptions(series = list(marker = list(enabled = FALSE), lineWidth = 1.5)) |>
+  hc_tooltip(headerFormat = "Sample {point.x}<br>", valueDecimals = 2, shared = TRUE) |>
+  hc_size(height = 325)
+```
+
+The dashed line is the simulated state, held back from the fit. The shaded series uses only the measured current. In this simulation, a threshold at the true midpoint gets `r threshold_errors` of `r n` states wrong; calling the channel open when its smoothed probability exceeds 0.5 gets `r hmm_errors` wrong. That's a check on one simulated trace, not a performance claim about the original data.
+
+The interesting points are the ones near a switch: the model can put substantial probability on either state rather than pretending it knows the exact switching sample. These are smoothed probabilities at fitted parameters, not estimates of what we knew in real time or intervals that include parameter uncertainty.
+
+## What I'd ask of the old trace
+
+I'd fit one trace and put the current beside the estimated open probabilities. I'd also check whether simulations from the fitted model reproduce the lengths of the apparent open and closed runs. With two states and fixed transition probabilities, those runs have geometric lengths. That assumption is worth checking before interpreting any of the fitted transition probabilities.
+
+Then I'd look for residual dependence within the clearer stretches. If nearby readings still tend to move together, the independent-noise version may report more certainty about switches than the trace supports. And without the sampling interval, I'd report durations in **samples**, not milliseconds.
+
+The question in 2007 was bigger: could several traces from the same membrane share information? I'd still start by fitting them separately, if the full data turn up. Seeing how much the traces differ would help decide what to pool. The old file is enough to ask a narrower question first. How much of one noisy signal can we explain with a channel that opens and closes?
+
+## References
+
+- Stan Development Team. [Hidden Markov models](https://mc-stan.org/docs/functions-reference/hidden-markov-models.html). Marginal likelihood and smoothed state probabilities.
+- Rosales, R., Stark, J. A., Fitzgerald, W. J., and Hladky, S. B. (2001). [Bayesian restoration of ion channel records using hidden Markov models](https://pubmed.ncbi.nlm.nih.gov/11222275/).

@@ -203,6 +203,7 @@ date_points <- timeline |>
 #| code-fold: true
 #| label: show-ferrari-timeline
 #| column: screen-inset
+#| classes: my-4
 
 tooltip_html <- JS(
   "function () {",
@@ -224,7 +225,6 @@ tooltip_html <- JS(
 
 highchart() |>
   highcharter::hc_size(height = 900) |>
-  hc_add_dependency("modules/xrange.js") |>
   hc_chart(
     backgroundColor = "#f5f1e8",
     zoomType = "x",

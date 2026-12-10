@@ -219,7 +219,6 @@ the length changes, so a long pause doesn't become a pile of stations.
 
 ```{r}
 #| label: draw-metro-growth-chart
-#| column: screen-inset
 
 city_colors <- c(
   # Navy from the UK flag, and teal inspired by Paris public transport.
@@ -258,8 +257,8 @@ metro_series <- map2(names(city_colors), unname(city_colors), function(city_name
   )
 })
 
-# Double the previous 480 px height to give the "stations" more space.
-metro_plot <- highchart(height = 960) |>
+# Keep enough vertical space to distinguish the "stations".
+metro_plot <- highchart(height = 800) |>
   # Use a white canvas, like a printed transit map.
   hc_chart(
     type = "line", backgroundColor = "#FFFFFF", plotBackgroundColor = "#FFFFFF",
@@ -357,6 +356,7 @@ metro_plot <- htmlwidgets::onRender(
 ```{r}
 #| label: show-metro-growth-chart
 #| column: screen-inset
+#| classes: my-4
 
 metro_plot
 ```

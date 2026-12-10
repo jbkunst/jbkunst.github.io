@@ -530,7 +530,6 @@ waterfall_data <- unname(c(
 ))
 
 highchart() |>
-  hc_add_dependency("modules/waterfall.js") |>
   hc_chart(type = "waterfall") |>
   hc_xAxis(type = "category") |>
   hc_yAxis(title = list(text = "Probability of default (%)")) |>

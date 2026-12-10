@@ -88,7 +88,6 @@ hc <- hchart(
     group = continent
   )
 ) |>
-  hc_add_dependency("highcharts-more.js") |>
   hc_chart(zooming = list(type = "xy")) |>
   hc_title(text = "One model for each country") |>
   hc_subtitle(text = "Bubble size represents R-squared") |>
@@ -105,7 +104,7 @@ hc <- hchart(
   hc_tooltip(
     useHTML = TRUE,
     pointFormatter = tooltip_chart(
-      accesor = "observed",
+      data_field = "observed",
       width = 300,
       height = 190,
       hc_opts = list(

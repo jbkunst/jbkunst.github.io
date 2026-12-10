@@ -59,7 +59,7 @@ hchart(
   hc_tooltip(
     useHTML = TRUE,
     headerFormat = "<b>{point.key}</b>",
-    pointFormatter = tooltip_chart(accesor = "ttdata")
+    pointFormatter = tooltip_chart(data_field = "ttdata")
     )
 ```
 
@@ -108,7 +108,7 @@ hc |>
     useHTML = TRUE,
     headerFormat = "<b>{point.key}</b>",
     pointFormatter = tooltip_chart(
-      accesor = "ttdata",
+      data_field = "ttdata",
       hc_opts = list(
         chart = list(type = "scatter"),
         credits = list(enabled = FALSE),

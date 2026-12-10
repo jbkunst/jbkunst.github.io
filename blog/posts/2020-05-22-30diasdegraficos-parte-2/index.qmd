@@ -862,7 +862,7 @@ hc18 <- highchart(type = "map") %>%
     useHTML = TRUE,
     headerFormat = "{point.key}",
     pointFormatter = tooltip_chart(
-      accesor = "ttdata",
+      data_field = "ttdata",
       hc_opts = list(
         subtitle = list(text = "point.nom_comuna"),
         chart = list(backgroundColor = "white"),

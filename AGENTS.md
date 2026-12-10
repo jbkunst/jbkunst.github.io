@@ -167,6 +167,8 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 - Para series temporales o perfiles ordenados, usar `geom_line()` sin `geom_point()` por defecto. Combinar líneas y puntos solo cuando los puntos individuales tengan un propósito analítico claro, por ejemplo destacar observaciones discretas, mediciones escasas o valores seleccionados.
 - Mostrar una figura por fila como regla general. Usar `layout-ncol` solo cuando la comparación simultánea entre paneles sea parte del argumento del post y las etiquetas sigan siendo legibles.
 - Para una figura más ancha que el texto, preferir la opción nativa `column: page` o `column: screen-inset` antes que CSS específico.
+- Cuando una figura o widget necesite más separación del código anterior o del texto siguiente, añadir `#| classes: my-4` al chunk que muestra el resultado. Esta utilidad de Bootstrap agrega margen vertical; usarla según el contexto, sin imponer márgenes globales a todos los elementos ni añadir CSS específico.
+- Mantener el código de preparación al ancho del texto. Cuando se necesite una salida más ancha, separar su presentación en otro chunk y aplicar `column: page` o `column: screen-inset` solo a ese resultado.
 - Mantener `column: body` como default para gráficos sencillos. Usar `column: page` explícitamente en visualizaciones complejas, árboles, redes, mapas, composiciones o gráficos con muchas etiquetas.
 - No agregar dimensiones grandes solo para ensanchar una figura: eso también cambia su escala tipográfica y puede producir scroll horizontal.
 - No fijar `fig-width`, `fig-height` ni `out-width` por post salvo que exista una necesidad concreta que el default no resuelva.

@@ -179,6 +179,7 @@ And you have a super styled chart using only **R** :D!
 
 ```{r show-middle-earth-map}
 #| column: screen-inset
+#| classes: my-4
 hcme
 ```
 

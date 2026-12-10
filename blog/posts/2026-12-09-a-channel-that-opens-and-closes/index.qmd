@@ -1,0 +1,199 @@
+---
+title: "A channel that opens and closes"
+description: "An old WinBUGS file, a noisy current trace, and what a two-state model can tell us."
+author: Joshua Kunst
+date: 2026-12-09
+categories: [R, time-series, Bayesian-statistics]
+lang: en
+draft: true
+toc: false
+include-in-header: editorial.html
+---
+
+<script>
+document.body.classList.add("cardo-post");
+document.body.style.setProperty("--blog-font-family", "'Cardo', Georgia, serif");
+document.body.style.setProperty("--blog-background", "#263a40");
+</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages("highcharter")
+
+tufte <- if ("hc_themes" %in% getNamespaceExports("highcharter")) {
+  highcharter::hc_theme("tufte")
+} else {
+  highcharter::hc_theme_tufte()
+}
+
+options(highcharter.theme = highcharter::hc_theme_merge(
+  tufte,
+  highcharter::hc_theme(
+    chart = list(
+      backgroundColor = "transparent",
+      style = list(fontFamily = "Cardo, Georgia, serif")
+    ),
+    tooltip = list(style = list(fontFamily = "Cardo, Georgia, serif"))
+  )
+))
+```
+
+<!-- Keep the language switch available when previewing these two drafts. -->
+[Leer en español](index-es.html){lang=es data-noresolveinput=""}
+
+In 2007 I was helping a professor with a time series from an ion-channel experiment. Something in a membrane opened and closed. We had measurements of the current, but no column that told us when the channel was open.
+
+I remember getting stuck. I didn't understand enough of the problem to see what I was supposed to do with the output. Going through my old email, I found that I had at least run a small model in WinBUGS. There was even a text file with 1,004 observations. From what I can find, that's about as far as I got.
+
+What could we find out from a trace like that now? I'd start with the question I couldn't quite put into words then: **when does the signal give us enough evidence to say the channel switched?**
+
+## Look at the signal first
+
+Let's use the series saved in my WinBUGS file from August 7, 2007. It contains 1,004 values, but no sampling interval, units or known states. I haven't recovered the full archive, or enough documentation to establish whether this particular series came directly from the experiment or was prepared for a model check. For now, it is the series from the old example.
+
+```{r}
+#| label: read-original-current
+#| message: false
+
+library(highcharter)
+
+# The file contains WinBUGS code followed by a list of data.
+model_lines <- readLines(
+  "blog/posts/2026-12-09-a-channel-that-opens-and-closes/data/Modelo - no autocor. - sin predic..txt"
+)
+data_start <- grep("^\\s*list\\(y", model_lines)
+stopifnot(length(data_start) == 1L)
+
+# Read only the data list; the historical WinBUGS model is not executed.
+original_data <- dget(textConnection(
+  model_lines[seq.int(data_start, length(model_lines))]
+))
+current <- original_data$y
+n <- original_data$N
+stopifnot(n == 1004L, length(current) == n, all(is.finite(current)))
+
+head(current)
+```
+
+```{r}
+#| label: plot-current
+#| echo: false
+#| classes: my-4
+
+highchart() |>
+  hc_add_series(current, name = "Current", type = "line", color = "#3b555d",
+                pointStart = 1) |>
+  hc_xAxis(title = list(text = "Sample"), allowDecimals = FALSE) |>
+  hc_yAxis(title = list(text = "Recorded value (units undocumented)")) |>
+  hc_plotOptions(series = list(marker = list(enabled = FALSE), lineWidth = 1.5)) |>
+  hc_tooltip(headerFormat = "Sample {point.x}<br>", valueDecimals = 2) |>
+  hc_legend(enabled = FALSE) |>
+  hc_size(height = 290)
+```
+
+There are two fairly distinct levels, with many short excursions to the higher one. The lower band also seems to drift down over the sequence. That's already something to keep in mind: a model with two fixed levels might explain the jumps while missing that slower movement.
+
+A threshold would give us a first classification. Let's also use the time order: a two-state model can estimate how likely each state is to persist, rather than deciding each sample in isolation.
+
+## Give the signal two states
+
+Let $z_t$ be closed (0) or open (1). Conditional on the state, the measurement is Gaussian:
+
+$$
+y_t \mid z_t = k \sim \mathcal{N}(\mu_k,\sigma^2),
+\qquad \mu_0 < \mu_1.
+$$
+
+For this example, define open as the higher-current level. Each state has its own probability of persisting to the next sample. The model doesn't see where the channel opened, so we sum over the possible state sequences. The forward recursion does that without making a list of all the sequences.
+
+| Parameter | What it tells us |
+|:--|:--|
+| $\mu_0,\mu_1$ | The typical reading for each state |
+| $\sigma$ | The scatter around those levels |
+| $p_{00},p_{11}$ | How likely each state is to persist for one more sample |
+
+The fit below uses maximum likelihood. I wanted a small baseline that didn't depend on reproducing my WinBUGS setup. A Bayesian version would put priors on these parameters and account for their uncertainty too.
+
+```{r}
+#| label: fit-two-state-model
+
+forward <- function(par, y, smooth = FALSE) {
+  # Logits keep persistence probabilities between zero and one.
+  p <- plogis(par[1:2])
+  transition <- rbind(c(p[1], 1 - p[1]), c(1 - p[2], p[2]))
+  # Start with the stationary probabilities of the two states.
+  initial <- rev(1 - p) / sum(1 - p)
+  # A positive gap orders the levels; a log scale keeps the noise SD positive.
+  means <- c(par[3], par[3] + exp(par[4]))
+  emission <- outer(y, means, dnorm, sd = exp(par[5]))
+
+  # Normalize after each measurement and keep the scale for the likelihood.
+  filtered <- matrix(0, nrow = length(y), ncol = 2L)
+  scale <- numeric(length(y))
+  for (t in seq_along(y)) {
+    predicted <- if (t == 1L) initial else filtered[t - 1L, ] %*% transition
+    weight <- as.numeric(predicted) * emission[t, ]
+    scale[t] <- sum(weight)
+    if (!is.finite(scale[t]) || scale[t] == 0) return(if (smooth) rep(NA_real_, length(y)) else 1e20)
+    filtered[t, ] <- weight / scale[t]
+  }
+
+  if (!smooth) return(-sum(log(scale)))
+
+  # The backward pass lets later measurements inform earlier states.
+  backward <- matrix(1, nrow = length(y), ncol = 2L)
+  for (t in rev(seq_len(length(y) - 1L))) {
+    backward[t, ] <- transition %*% (emission[t + 1L, ] * backward[t + 1L, ]) /
+      scale[t + 1L]
+  }
+  weights <- filtered * backward
+  weights[, 2L] / rowSums(weights)
+}
+
+# Starting guesses: persistence 0.9, levels 0 and 1, and noise SD 0.4.
+initial <- c(qlogis(c(0.9, 0.9)), 0, log(1), log(0.4))
+fit <- optim(initial, forward, y = current, method = "BFGS")
+stopifnot(fit$convergence == 0L)
+p_open <- forward(fit$par, current, smooth = TRUE)
+stopifnot(length(p_open) == n, all(is.finite(p_open)))
+
+# Translate the optimizer's unconstrained parameters back to model units.
+fitted_means <- c(fit$par[3], fit$par[3] + exp(fit$par[4]))
+fitted_persistence <- plogis(fit$par[1:2])
+```
+
+```{r}
+#| label: plot-open-probability
+#| echo: false
+#| classes: my-4
+
+highchart() |>
+  hc_add_series(p_open, type = "area", name = "Open probability", color = "#316d69",
+                pointStart = 1, fillOpacity = 0.12) |>
+  hc_xAxis(title = list(text = "Sample"), allowDecimals = FALSE) |>
+  hc_yAxis(title = list(text = "Probability of being open"), min = 0, max = 1) |>
+  hc_plotOptions(series = list(marker = list(enabled = FALSE), lineWidth = 1.5)) |>
+  hc_tooltip(headerFormat = "Sample {point.x}<br>", valueDecimals = 2, shared = TRUE) |>
+  hc_size(height = 325)
+```
+
+The shaded series shows the smoothed probability of the higher state for all `r n` values in the file. The fitted levels are about `r round(fitted_means[1], 3)` and `r round(fitted_means[2], 3)`. The estimated probabilities of staying in the lower and higher states are `r round(fitted_persistence[1], 2)` and `r round(fitted_persistence[2], 2)`, respectively. So the model finds short visits to the higher level, rather than long open stretches.
+
+We don't have a known state sequence to compare against, so we can't count classification errors here. Many probabilities are close to zero or one because the two fitted levels are well separated. These are smoothed probabilities at fitted parameters, not estimates of what we knew in real time or intervals that include parameter uncertainty. A confident classification also doesn't tell us whether the model explains the drifting lower band.
+
+## What I'd ask of the old trace
+
+Now we have the old series and its estimated open probabilities. Next I'd check whether simulations from the fitted model reproduce the lengths of the apparent open and closed runs. With two states and fixed transition probabilities, those runs have geometric lengths. That assumption is worth checking before interpreting any of the fitted transition probabilities.
+
+I'd also look at residuals within the clearer stretches, starting with that downward movement in the lower band. If nearby readings still tend to move together, the independent-noise version may report more certainty about switches than the trace supports. And without the sampling interval, I'd report durations in **samples**, not milliseconds.
+
+The question in 2007 was bigger: could several traces from the same membrane share information? I'd still start by fitting them separately, if the full data turn up. Seeing how much the traces differ would help decide what to pool. The old file is enough to ask a narrower question first. How much of one noisy signal can we explain with a channel that opens and closes?
+
+## References
+
+- Kunst, J. (2007). [Original WinBUGS example and its 1,004 values](data/Modelo%20-%20no%20autocor.%20-%20sin%20predic..txt) — recovered from the attachment to my August 7 email, “Modelo txt | Modelo - no autocor - sin predic.” The file is preserved with its historical code; this article reads only the data list. Its experimental or simulated origin, sampling interval and units remain undocumented.
+- Stan Development Team. [Hidden Markov models](https://mc-stan.org/docs/functions-reference/hidden-markov-models.html). Marginal likelihood and smoothed state probabilities.
+- Rosales, R., Stark, J. A., Fitzgerald, W. J., and Hladky, S. B. (2001). [Bayesian restoration of ion channel records using hidden Markov models](https://pubmed.ncbi.nlm.nih.gov/11222275/).

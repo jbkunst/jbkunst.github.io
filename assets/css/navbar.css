@@ -95,13 +95,14 @@ body:is(.landing-page, .listing-page) #quarto-header .quarto-navigation-tool:hov
 /* Blog posts and other non-landing pages keep their editorial color system. */
 
 body:not(.landing-page) {
+  --blog-font-family: "IBM Plex Sans", sans-serif;
   --blog-background: #174a70;
   --blog-foreground: #f7fbff;
   --blog-hover: #ffffff;
   --blog-muted: color-mix(in srgb, var(--blog-foreground) 86%, transparent);
   --blog-soft: color-mix(in srgb, var(--blog-foreground) 72%, transparent);
   --blog-faint: color-mix(in srgb, var(--blog-foreground) 42%, transparent);
-  font-family: "IBM Plex Sans", sans-serif;
+  font-family: var(--blog-font-family);
 }
 
 body:not(.landing-page, .listing-page) #quarto-header .navbar,

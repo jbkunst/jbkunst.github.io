@@ -54,6 +54,15 @@ categories: [R, visualization]
 
 - No numerar manualmente los títulos de las secciones de los posts. Usar encabezados limpios por defecto; la numeración es una excepción editorial que debe pedirse explícitamente para un post concreto y no debe copiarse a otros artículos.
 
+## Posts en más de un idioma
+
+- Algunos posts mantienen versiones en dos idiomas por decisión editorial; aplicar esta convención cuando se solicite o el post ya tenga traducciones.
+- Conservar `index.qmd` como versión principal y guardar las traducciones en la misma carpeta con un sufijo de idioma, por ejemplo `index-es.qmd`. Quarto debe generar los HTML correspondientes (`index.html`, `index-es.html`); no editarlos a mano.
+- Definir `lang` en cada versión y traducir el texto, los comentarios explicativos y las etiquetas de los gráficos, conservando los mismos datos, método y resultados. Mantener las versiones sincronizadas cuando cambie el análisis.
+- Al comienzo del artículo, antes de la introducción, incluir enlaces recíprocos y discretos para cambiar de idioma, con el nombre del idioma de destino: `Leer en español` / `Read in English`. Para dos idiomas, preferir enlaces simples; usar un selector solo si la cantidad de versiones lo justifica. No usar banderas para representar idiomas.
+- Enlazar las salidas HTML relativas de la misma carpeta. Mientras ambas versiones sean borradores, usar el atributo nativo de Quarto `data-noresolveinput=""` para que `draft-mode: gone` no elimine el enlace de idioma durante el preview, por ejemplo `[Leer en español](index-es.html){lang=es data-noresolveinput=""}`. Verificar que ambos destinos estén renderizados y que el cambio de idioma funcione en los dos sentidos.
+- Compartir los archivos de datos y recursos propios del post. Al verificar una actualización bilingüe, renderizar únicamente sus versiones afectadas, manteniendo el estado editorial `draft` y las restricciones de alcance de esta guía.
+
 ## Voz editorial y progresión pedagógica
 
 - Antes de redactar o reescribir un post, leer algunos artículos existentes del mismo idioma y de temática o formato cercanos. Usarlos como referencia de voz, ritmo y nivel de detalle; no convertir el texto en documentación genérica ni en prosa académica impersonal.

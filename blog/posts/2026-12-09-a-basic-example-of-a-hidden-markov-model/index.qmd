@@ -1,0 +1,673 @@
+---
+title: A Basic Example of a Hidden Markov Model
+description: Fitting a Bayesian hidden Markov model with JAGS to reconstruct the states of a signal.
+author: Joshua Kunst
+date: 2026-12-09
+categories: [R, time-series, Bayesian-statistics, spanish]
+lang: en
+editorial-theme: paper
+draft: false
+toc: true
+include-in-header: book.html
+image: images/preview.png
+resources:
+  - images/preview.png
+  - fonts/*
+image-alt: The first 250 signal observations, drawn in white on a dark teal background.
+---
+
+<script>document.body.classList.add("book-post"); document.body.style.setProperty("--blog-font-family", "'Cardo', Georgia, serif"); document.body.style.setProperty("--blog-background", "#ffffff"); document.body.style.setProperty("--blog-foreground", "#263a40"); document.body.style.setProperty("--blog-hover", "#174a70");</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c(
+  "ggplot2", "sysfonts", "showtext", "rjags", "coda", "posterior",
+  "dplyr", "purrr", "tibble", "tidyr", "knitr"
+))
+
+# The local font preserves the typography in SVG figures.
+sysfonts::font_add(
+  family = "cardo",
+  regular = "blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/fonts/Cardo-Regular.ttf"
+)
+showtext::showtext_auto()
+
+# Figures use the same typeface as the article text.
+ggplot2::theme_set(
+  ggplot2::theme_minimal(
+    base_family = "cardo",
+    base_size = 11.2
+  ) +
+    ggplot2::theme(
+      # A white background is a local editorial choice for this article.
+      plot.background = ggplot2::element_rect(fill = "white", colour = NA),
+      panel.grid.minor = ggplot2::element_blank(),
+      legend.position = "bottom"
+    )
+)
+
+# Simple lines share a colour and width; colours mapped through aes() take priority.
+ggplot2::update_geom_defaults(
+  "line", list(colour = "#316d69", linewidth = 0.3)
+)
+
+```
+
+<!-- Keep language links available when previewing these drafts. -->
+::: {.language-switch role=navigation aria-label="Article language"}
+[Español](index-es.html){.link-body-emphasis .link-underline-opacity-0 .link-underline-opacity-100-hover lang=es hreflang=es data-noresolveinput=""} · [**English**]{lang=en aria-current=page}
+:::
+
+In 2007, during my fourth year as an undergraduate, I had the opportunity to work with a professor on the analysis of an ion-channel signal. The measurements recorded the current, but the open and closed states were not directly observed. I did not continue with the project for several reasons, including immaturity and a lack of knowledge. A WinBUGS file and a series of 1,004 values survive from that analysis.
+
+Now, a few years older and with some help from AI, I am returning to the analysis to see how that study could have continued. This example takes us through fitting the model, checking the chains, and reconstructing the signal from the estimated states.
+
+## The signal before the model
+
+The file contains the historical code and, at the end, a list of data. Only that list is read: the model is specified again below.
+
+```{r}
+#| label: read-original-current
+#| message: false
+
+library(ggplot2)
+library(dplyr)
+library(purrr)
+library(rjags)
+library(coda)
+library(posterior)
+
+model_lines <- readLines(
+  "blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/data/Modelo - no autocor. - sin predic..txt"
+)
+# The data list starts after the WinBUGS code block.
+data_start <- grep("^\\s*list\\(y", model_lines)
+stopifnot(length(data_start) == 1L)
+original_data <- dget(textConnection(
+  model_lines[seq.int(data_start, length(model_lines))]
+))
+observations <- tibble::tibble(
+  time = seq_along(original_data$y),
+  observed_current = original_data$y
+)
+n <- nrow(observations)
+stopifnot(
+  n == original_data$N, n == 1004L,
+  all(is.finite(observations$observed_current))
+)
+
+observations
+```
+
+```{r}
+#| label: create-post-preview
+#| include: false
+
+# Use a real 250-observation excerpt for the card, with no axes or grid.
+# Invert the article's colours locally to give the thumbnail more contrast.
+preview_plot <- observations |>
+  slice_head(n = 250) |>
+  ggplot(aes(time, observed_current)) +
+  geom_line(colour = "#ffffff", linewidth = 0.65) +
+  theme_void() +
+  theme(
+    panel.background = element_rect(fill = "#316d69", colour = NA),
+    plot.background = element_rect(fill = "#316d69", colour = NA),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+
+dir.create(
+  "blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/images",
+  showWarnings = FALSE
+)
+ggsave(
+  "blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/images/preview.png",
+  preview_plot, width = 8, height = 5, dpi = 180, bg = "#316d69"
+)
+```
+
+The `observations` table holds the measurements throughout the analysis: `time` is their position in the series, and `observed_current` is the recorded current.
+
+```{r}
+#| label: fig-current
+#| fig-cap: Signal preserved in the original file, with 1,004 observations.
+#| classes: my-4
+#| column: screen-inset
+#| fig-width: 12
+#| fig-asp: 0.28125
+#| fig-alt: A series of 1,004 values, with brief jumps to the high level and a declining lower band.
+
+ggplot(observations, aes(time, observed_current)) +
+  geom_line() +
+  labs(x = "Observation", y = "Recorded value")
+```
+
+There are two fairly distinct levels, with many brief visits to the higher one. The lower band also appears to drift downward. For now, that trend is left out of the specification: the model uses two fixed levels to explain the jumps, even though it cannot capture that slower movement.
+
+## A two-state model
+
+Let $x_i$ be the hidden state, which can be 0 or 1. The notation follows the original WinBUGS file: `a` and `b` represent signal levels, while `alpha` and `beta` represent transition probabilities. These are different parameters, despite their similar names.
+
+$$
+y_i \mid x_i,\theta \sim \mathcal{N}\bigl(a x_i + b(1-x_i),\sigma^2\bigr).
+$$
+
+If $x_i=1$, the mean level is $a$; if $x_i=0$, it is $b$. The model does not impose $a>b$. To interpret the results, the higher-level state will be identified as open, using a consistent convention when summarizing the draws.
+
+Temporal dependence is captured by the transition probabilities:
+
+$$
+P(x_i=1\mid x_{i-1})=
+(1-\alpha)(1-x_{i-1})+\beta x_{i-1}.
+$$
+
+Thus, $\alpha$ is the probability of remaining in state 0, and $\beta$ is the probability of remaining in state 1. The first state follows the stationary distribution of that chain, as in the original file:
+
+$$
+x_1 \sim \operatorname{Bernoulli}\left(\frac{1-\alpha}{2-\alpha-\beta}\right).
+$$
+
+The original prior distributions are also retained, independently of one another:
+
+$$
+\begin{aligned}
+\alpha,\beta &\sim \operatorname{Uniform}(0,1),\\
+a,b &\sim \mathcal{N}(0,1000),\\
+\tau &\sim \operatorname{Gamma}(0.01,0.01),\qquad \sigma^2=1/\tau.
+\end{aligned}
+$$
+
+In the normal distribution, 1000 is the **variance**: the standard deviation is approximately 31.6. The gamma distribution is parameterized by **shape and rate**. These priors keep the analysis close to the original; their breadth does not make them neutral or universal choices. In particular, the precision prior and the level priors depend on the scale of the signal.
+
+## Specifying the model in JAGS
+
+The example requires [JAGS](https://sourceforge.net/projects/mcmc-jags/files/) to be installed in addition to the `rjags` package. The syntax is close to BUGS: `~` declares a distribution and `<-` a deterministic relationship. In `dnorm()`, the second argument is the **precision**, rather than the standard deviation, so `0.001` corresponds to a variance of 1000.
+
+The specification declares the full probabilistic model: the prior distributions, the distribution of measurements given the states and parameters, and the dependence relationships. Observed values are supplied separately. That is the idea behind both JAGS and WinBUGS: describe the model without programming each sampler update by hand.
+
+Running the fit also requires initial values, the number of chains and iterations, and the variables to monitor. The engine constructs the sampling scheme from that information; checking the chains remains part of the analysis.
+
+The specification retains the WinBUGS priors and initial-state distribution, with two corrections: the transition uses `x[i - 1]` rather than depending on itself, and the first measurement uses the levels `a` and `b` instead of fixing them at 0 and 1.
+
+```{r}
+#| label: show-jags-model
+#| eval: false
+
+model {
+  p[1] <- (1 - alpha) / (2 - alpha - beta)
+  x[1] ~ dbern(p[1])
+  # The first measurement uses the same levels as the rest of the series.
+  mu[1] <- a * x[1] + b * (1 - x[1])
+  y[1] ~ dnorm(mu[1], tau)
+
+  for (i in 2:N) {
+    # The transition depends on the previous state, not the state being generated.
+    p[i] <- (1 - alpha) * (1 - x[i - 1]) + beta * x[i - 1]
+    x[i] ~ dbern(p[i])
+    mu[i] <- a * x[i] + b * (1 - x[i])
+    y[i] ~ dnorm(mu[i], tau)
+  }
+
+  alpha ~ dunif(0, 1)
+  beta ~ dunif(0, 1)
+  a ~ dnorm(0, 0.001)
+  b ~ dnorm(0, 0.001)
+  tau ~ dgamma(0.01, 0.01)
+  sigma2 <- 1 / tau
+
+}
+```
+
+To run the example from R, the same model is stored as text. The following block can be expanded and copied along with the rest of the code.
+
+```{r}
+#| label: specify-gibbs-model
+#| code-fold: true
+#| code-summary: "Model string for running JAGS"
+
+model_code <- "
+model {
+  p[1] <- (1 - alpha) / (2 - alpha - beta)
+  x[1] ~ dbern(p[1])
+  # The first measurement uses the same levels as the rest of the series.
+  mu[1] <- a * x[1] + b * (1 - x[1])
+  y[1] ~ dnorm(mu[1], tau)
+
+  for (i in 2:N) {
+    # The transition depends on the previous state, not the state being generated.
+    p[i] <- (1 - alpha) * (1 - x[i - 1]) + beta * x[i - 1]
+    x[i] ~ dbern(p[i])
+    mu[i] <- a * x[i] + b * (1 - x[i])
+    y[i] ~ dnorm(mu[i], tau)
+  }
+
+  alpha ~ dunif(0, 1)
+  beta ~ dunif(0, 1)
+  a ~ dnorm(0, 0.001)
+  b ~ dnorm(0, 0.001)
+  tau ~ dgamma(0.01, 0.01)
+  sigma2 <- 1 / tau
+
+}
+"
+```
+
+## Estimation with Gibbs sampling
+
+Sampling alternates between the conditional distributions of states and parameters. Given the states, the transitions and initial state provide information about $\alpha$ and $\beta$. Given the levels and noise, each state is updated using its measurement and neighboring states. Repeating these updates produces draws from the joint posterior distribution.
+
+For this specification, JAGS uses conjugate updates for the levels and precision, enumerates the two possible values of each state, and uses *slice sampling* for the transition probabilities within the Gibbs scheme.
+
+Four chains are used, with different initial values. A table makes their starting points easy to compare: each row represents a chain, and each column a parameter or its random seed.
+
+```{r}
+#| label: prepare-chain-initializations
+
+initial_parameters <- tibble::tibble(
+  a = c(0.5, 0.9, 0.15, 0.3),
+  b = c(-0.2, 0, 1.35, 1.8),
+  alpha = c(0.65, 0.8, 0.6, 0.85),
+  beta = c(0.1, 0.3, 0.9, 0.95),
+  tau = c(5, 15, 30, 60),
+  .RNG.seed = 2008:2011
+)
+
+```
+
+```{r}
+#| label: show-chain-initializations
+#| echo: false
+#| column: page
+
+knitr::kable(
+  initial_parameters,
+  col.names = c("$a$", "$b$", "$\\alpha$", "$\\beta$", "$\\tau$", "Seed"),
+  escape = FALSE
+)
+```
+
+The first two chains start with $a>b$, and the other two with the labels reversed. JAGS expects one list per chain: `pmap(list)` turns each row into a named list. Before that, the random-number generator and initial states are added, using the labels of each chain.
+
+The states are initialized using 0.6 as a rough cutoff between the two bands of the signal. This is an initialization choice, not a parameter or a model constraint: JAGS can change any of those states during sampling. `map()` iterates over the four values of `a > b`; its argument `a_is_high` receives `TRUE` when the initial level `a` is the higher one and `FALSE` when it is the lower one.
+
+```{r}
+#| label: prepare-initial-value-lists
+
+# A common initial classification, before adapting the labels for each chain.
+initial_high_state <- as.integer(observations$observed_current > 0.6)
+
+initial_values <- initial_parameters |>
+  mutate(
+    x = map(a > b, function(a_is_high) {
+      if (a_is_high) {
+        initial_high_state
+      } else {
+        # If a is the low level, reverse the initial zeros and ones.
+        1L - initial_high_state
+      }
+    }),
+    .RNG.name = "base::Mersenne-Twister"
+  ) |>
+  pmap(list)
+```
+
+The first 1,000 iterations are used for adaptation, and the next 2,000 are discarded as warmup. Then 4,000 iterations per chain are retained. These numbers are a starting point; the diagnostics determine whether they are sufficient.
+
+With `thin = 1`, every iteration after warmup is saved, rather than one in ten. Consecutive draws can be correlated, so their effective sample size is checked instead of assuming that all 16,000 rows are independent.
+
+```{r}
+#| label: sample-gibbs-posterior
+
+fit <- jags.model(
+  textConnection(model_code),
+  data = list(y = observations$observed_current, N = n),
+  inits = initial_values, n.chains = 4L, n.adapt = 1000L,
+  quiet = TRUE
+)
+update(fit, n.iter = 2000L, progress.bar = "none")
+
+parameters <- c("alpha", "beta", "a", "b", "tau", "sigma2")
+raw_samples <- coda.samples(
+  fit, variable.names = c(parameters, "x"),
+  n.iter = 4000L, thin = 1L, progress.bar = "none"
+)
+```
+
+## Checking the chains
+
+The labels 0 and 1 are interchangeable: swapping `a` with `b`, `alpha` with `beta`, and every state with its complement describes the same observed process. Chains can therefore use different labels without disagreeing about the signal. Before summarizing them, each posterior draw is expressed with `a` as the higher level and `b` as the lower level. This operation relabels the draws; it does not change the model priors.
+
+`raw_samples` preserves the original JAGS output; `samples` will contain those same draws with consistent labels. `swap` identifies rows where `a < b`. In those rows, the levels, the probabilities of remaining in each state, and the states themselves are exchanged: `1 - x` changes 0 to 1 and 1 to 0. For example, if the higher level was called `b` and had state 0, it becomes `a` with state 1. Swapping only the levels would break that correspondence.
+
+```{r}
+#| label: align-state-labels
+
+samples <- raw_samples |>
+  map(function(chain) {
+    values <- as.matrix(chain)
+    swap <- values[, "a"] < values[, "b"]
+    state_columns <- grep("^x\\[", colnames(values), value = TRUE)
+
+    # In the marked rows, a becomes the high level and b the low level.
+    values[swap, c("a", "b")] <- values[swap, c("b", "a")]
+    # alpha and beta must follow the state whose persistence they represent.
+    values[swap, c("alpha", "beta")] <- values[swap, c("beta", "alpha")]
+    # Relabel the entire sequence while preserving its meaning.
+    values[swap, state_columns] <- 1 - values[swap, state_columns]
+
+    # Precision and variance do not depend on the state labels.
+    coda::mcmc(values, start = stats::start(chain), thin = coda::thin(chain))
+  }) |>
+  coda::mcmc.list()
+```
+
+Once the labels are aligned, it helps to inspect the result. `samples` retains the four chains with consistent labels. It is converted to a **wide** tibble called `draws`: each row contains a complete posterior draw, and the columns identify its chain, iteration, parameters, and states.
+
+```{r}
+#| label: inspect-posterior-draws
+
+# Order states by time: x[1], x[2], ..., x[1004].
+state_names <- paste0("x[", seq_len(n), "]")
+draws <- tibble::as_tibble(as_draws_df(samples)) |>
+  rename(draw = .draw, chain = .chain, iteration = .iteration) |>
+  select(draw, chain, iteration, all_of(parameters), all_of(state_names))
+
+draws
+```
+
+There are `r nrow(draws)` rows, corresponding to the 4,000 retained iterations from each of the four chains. Besides the indices `draw`, `chain`, and `iteration`, the tibble contains the six parameters and 1,004 states: `x[1]`, `x[2]`, ..., `x[20]`, ..., `x[1004]`. Although the printed output abbreviates more than a thousand columns, they all remain in the object.
+
+The indices distinguish sampling from signal time: `chain` identifies one of the four chains; `iteration` gives the retained step within that chain and starts over for each one; `draw` uniquely identifies a row among the 16,000 combined draws. For example, the first iteration of chain 2 has `chain = 2`, `iteration = 1`, and `draw = 4001`.
+
+The time index of the observed data appears in the names `x[1]`, `x[2]`, and so on, and later in the `time` column after reshaping to long format. It is the position of a measurement in the series, rather than time in seconds. The first row contains one possible state sequence for **all** those positions, together with its parameters. Each row is a draw from the joint posterior, not an entire distribution.
+
+A long chain does not guarantee a good fit. First, the chains should explore the same regions, with enough effective draws in both the center and the tails of the distributions.
+
+```{r}
+#| label: diagnose-posterior-chains
+
+# Diagnostics keep chains separate and use all retained draws.
+parameter_samples <- samples[, parameters]
+diagnostics <- as.data.frame(summarise_draws(as_draws_array(parameter_samples)))
+max_rhat <- max(diagnostics$rhat)
+min_bulk_ess <- min(diagnostics$ess_bulk)
+min_tail_ess <- min(diagnostics$ess_tail)
+
+# Review thresholds, not proof that the model is correct.
+stopifnot(max_rhat < 1.01, min_bulk_ess > 400, min_tail_ess > 400)
+```
+
+```{r}
+#| label: show-posterior-diagnostics
+#| echo: false
+#| column: page
+
+parameter_symbols <- c(
+  alpha = "$\\alpha$", beta = "$\\beta$", a = "$a$", b = "$b$",
+  tau = "$\\tau$", sigma2 = "$\\sigma^2$"
+)
+# Only the presentation changes; R variable names remain unchanged.
+diagnostics_table <- diagnostics[, c("variable", "mean", "sd", "q5", "q95", "rhat", "ess_bulk", "ess_tail")]
+diagnostics_table$variable <- unname(parameter_symbols[diagnostics_table$variable])
+knitr::kable(
+  diagnostics_table,
+  digits = 3,
+  col.names = c("Parameter", "Mean", "SD", "5%", "95%", "$\\widehat R$", "Bulk ESS", "Tail ESS"),
+  escape = FALSE
+)
+
+```
+
+The largest $\widehat R$ is `r round(max_rhat, 3)`; the smallest effective sample sizes are `r round(min_bulk_ess)` for the bulk and `r round(min_tail_ess)` for the tails. These values support moving on to the summaries. Still, it is worth looking at the traces.
+
+```{r}
+#| label: prepare-parameter-traces
+
+# Precision and variance describe the same noise on different scales.
+trace_long <- draws |>
+  select(draw, chain, iteration, all_of(parameters)) |>
+  mutate(chain = factor(chain)) |>
+  tidyr::pivot_longer(
+    cols = all_of(parameters),
+    names_to = "parameter",
+    values_to = "value"
+  )
+```
+
+```{r}
+#| label: fig-parameter-traces
+#| fig-cap: Traces of the four chains for the model parameters.
+#| classes: my-4
+#| column: screen-inset
+#| fig-width: 12
+#| fig-asp: 0.5
+#| fig-alt: Four chains for each of the six parameters, compared in separate panels.
+
+# Extra height allows six traces to be compared without crowding their labels.
+# Thinner, transparent lines make it easier to overlay the four chains.
+ggplot(trace_long, aes(iteration, value, colour = chain)) +
+  geom_line(linewidth = 0.2, alpha = 0.5) +
+  facet_wrap(~parameter, scales = "free_y", ncol = 3) +
+  scale_colour_manual(values = c("#263a40", "#316d69", "#b57b41", "#7e6b8f")) +
+  labs(x = "Retained iteration", y = NULL, colour = "Chain")
+```
+
+The traces show how each parameter's values are explored. The autocorrelation function (ACF) shows something else: how similar draws are when separated by one, two, or more sampler steps. Here, lag is measured in MCMC iterations, rather than signal time.
+
+It is calculated separately for each parameter and chain, after aligning the labels. The first 40 lags are shown, excluding lag zero, whose correlation with itself is always one. The chains are kept separate to avoid creating artificial continuity between the end of one chain and the start of another.
+
+```{r}
+#| label: calculate-parameter-autocorrelation
+
+acf_data <- trace_long |>
+  arrange(chain, parameter, iteration) |>
+  group_by(parameter, chain) |>
+  group_modify(function(.x, .y) {
+    # plot = FALSE returns the values for plotting with ggplot2.
+    result <- stats::acf(.x$value, lag.max = 40L, plot = FALSE)
+    tibble::tibble(
+      lag = as.numeric(result$lag),
+      autocorrelation = as.numeric(result$acf)
+    )
+  }) |>
+  ungroup() |>
+  filter(lag > 0)
+```
+
+```{r}
+#| label: fig-parameter-acf
+#| fig-cap: Parameter autocorrelation within each chain, retaining all post-warmup iterations.
+#| classes: my-4
+#| column: screen-inset
+#| fig-width: 12
+#| fig-asp: 0.5
+#| fig-alt: ACF of the six parameters in panels, with one line per chain and lags from 1 to 40 iterations.
+
+ggplot(acf_data, aes(lag, autocorrelation, colour = chain, group = chain)) +
+  geom_hline(yintercept = 0, colour = "#a0a6aa", linewidth = 0.25) +
+  # Lines help follow each chain across the discrete lags.
+  geom_line() +
+  facet_wrap(~parameter, ncol = 3) +
+  scale_colour_manual(values = c("#263a40", "#316d69", "#b57b41", "#7e6b8f")) +
+  labs(x = "Lag (MCMC iterations)", y = "Autocorrelation", colour = "Chain")
+```
+
+A rapidly decreasing ACF indicates that linear dependence weakens within a few steps. Saving one iteration in ten would reduce correlation only to the extent that it has decreased at that lag; it does not guarantee independence. We retain `thin = 1` and interpret this figure alongside the traces, $\widehat R$, and effective sample size. An ACF close to zero does not, by itself, establish convergence either.
+
+The posterior distributions summarize uncertainty about each parameter. Transition probabilities refer to the step between consecutive measurements; without knowing the sampling interval, they should not be interpreted as rates per second.
+
+```{r}
+#| label: fig-parameter-posteriors
+#| fig-cap: Posterior distributions of transition probabilities, signal levels, and noise.
+#| classes: my-4
+#| column: screen-inset
+#| fig-width: 12
+#| fig-asp: 0.5
+#| fig-alt: Posterior densities of transition probabilities, the two levels, and noise precision and variance.
+
+ggplot(trace_long, aes(value)) +
+  geom_density(colour = "#316d69", fill = "#316d69", alpha = 0.15) +
+  facet_wrap(~parameter, scales = "free", ncol = 3) +
+  labs(x = "Parameter value", y = "Posterior density")
+```
+
+## Probability of being open
+
+The priors express assumptions about the parameters before observing the signal. After fitting, their posterior distributions describe the levels, persistence, and noise. But another question remains: **at which times was the channel open?** Knowing the persistence probabilities does not determine the state sequence that produced these measurements.
+
+JAGS saves more than parameter draws: monitoring `x` also saves a complete hidden-state sequence at each iteration. The sampler targets the **joint posterior of parameters and states**, conditional on the observed values. If the chains have converged, their draws approximate that posterior. This stationary distribution of the sampler should not be confused with the stationary open/closed distribution used to define the channel's first state.
+
+The `draws` tibble prepared when checking the chains is reused here. This time, the state columns are the ones of interest.
+
+The `x[1]` column contains the state of the **first measurement** in each posterior draw. Its values are 0 or 1; after aligning the labels, 1 corresponds to the higher level. The same applies to the other state columns.
+
+Averaging one of these columns therefore gives the proportion of ones. For time 1, **only `x[1]`** is averaged, combining the 4,000 draws from each of the four chains. Because the chains have equal length, this equals the average of the four proportions calculated separately. Different times are not averaged together.
+
+If that column contained 12,800 ones among 16,000 rows, its mean would be 0.8: the channel is open in 80% of the posterior draws for that time.
+
+First, the state columns are selected from `draws` and reshaped to long format. The number inside `x[...]` becomes `time`, and each zero or one goes into `state`.
+
+```{r}
+#| label: reshape-state-draws
+
+state_draws <- draws |>
+  select(matches("^x\\[")) |>
+  tidyr::pivot_longer(
+    cols = everything(),
+    names_to = "time",
+    # Extract the time index and convert it to an integer.
+    names_pattern = "x\\[(\\d+)\\]",
+    names_transform = list(time = as.integer),
+    values_to = "state"
+  )
+
+state_draws
+```
+
+Each time appears 16,000 times, once per posterior draw. Grouping by `time` and averaging `state` then combines the four chains and their iterations.
+
+```{r}
+#| label: estimate-open-probabilities
+
+open_probabilities <- state_draws |>
+  group_by(time) |>
+  summarise(
+    n_draws = n(),
+    probability_of_opening = mean(state),
+    .groups = "drop"
+  ) |>
+  arrange(time)
+
+stopifnot(
+  nrow(open_probabilities) == n,
+  all(open_probabilities$n_draws == nrow(draws)),
+  all(between(open_probabilities$probability_of_opening, 0, 1))
+)
+
+open_probabilities
+```
+
+The resulting `open_probabilities` table has one row per measurement. The `n_draws` column checks that each time combines all 16,000 posterior draws. The probability `probability_of_opening` estimates $P(x_i=1\mid y_1,\ldots,y_N)$: it uses the whole signal and integrates over parameter uncertainty.
+
+```{r}
+#| label: fig-open-probability
+#| fig-cap: Posterior probability of opening at each observation.
+#| classes: my-4
+#| column: screen-inset
+#| fig-width: 12
+#| fig-asp: 0.28125
+#| fig-alt: Posterior probabilities of opening across the 1,004 observations.
+
+ggplot(open_probabilities, aes(time, probability_of_opening)) +
+  geom_line() +
+  scale_y_continuous(limits = c(0, 1)) +
+  labs(x = "Observation", y = "Probability of opening")
+```
+
+With the labels aligned, the posterior mean levels are `r round(mean(draws[["b"]]), 3)` and `r round(mean(draws[["a"]]), 3)`. The mean probabilities of remaining in the lower and higher states are `r round(mean(draws[["alpha"]]), 2)` and `r round(mean(draws[["beta"]]), 2)`, respectively. The model describes brief visits to the higher level.
+
+Many probabilities are close to zero or one because the levels are well separated. Without known true states, a classification error rate cannot be calculated. These probabilities also use measurements later than the time being represented, so they are not estimates available in real time.
+
+## Reconstruction on the original scale
+
+The probabilities above retain uncertainty about each state. To compare the fit with the signal on its original scale, a simpler version can be constructed: a threshold of 0.5 assigns a state to each measurement and plots it at the posterior mean of either $b$ or $a$.
+
+This reconstruction combines a classification of the states with two representative levels. It is a visual summary of the fit: converting probabilities into decisions loses uncertainty information and is not equivalent to the posterior mean of the latent signal.
+
+The two posterior mean levels are calculated, and the estimated states and levels are assigned. Finally, the `observations` table created when reading the data is reused to join the measurements by `time`: the estimation columns remain on the left, and the observed current on the right.
+
+```{r}
+#| label: reconstruct-current
+
+posterior_levels <- draws |>
+  summarise(a = mean(a), b = mean(b))
+
+comparison <- open_probabilities |>
+  mutate(
+    estimated_state = if_else(probability_of_opening > 0.5, 1L, 0L),
+    # Map the discrete state to its estimated mean signal level.
+    assigned = if_else(
+      estimated_state == 1L, posterior_levels$a, posterior_levels$b
+    )
+  ) |>
+  left_join(observations, by = "time")
+
+```
+
+```{r}
+#| label: show-reconstruction-comparison
+#| echo: false
+#| R.options:
+#|   width: 140
+#|   pillar.width: 140
+
+comparison
+```
+
+The full series is split into four consecutive segments, stacked vertically. A common vertical scale allows the closed-state level at the beginning and end to be compared.
+
+```{r}
+#| label: fig-reconstructed-current
+#| fig-cap: Observed signal and assigned levels across four consecutive sections of the full series.
+#| classes: my-4
+#| column: screen-inset
+#| fig-width: 12
+#| fig-asp: 0.9
+#| fig-alt: The full series in four vertical panels; the observed closed-state level declines while its estimated level stays fixed.
+
+comparison |>
+  mutate(
+    # Intervals are created only to arrange the plot panels.
+    # The last interval includes 254 observations to avoid leaving four on their own.
+    interval = cut(
+      time,
+      breaks = c(0, 250, 500, 750, n),
+      labels = c("Observations 1-250", "Observations 251-500",
+                 "Observations 501-750", "Observations 751-1004")
+    )
+  ) |>
+  ggplot(aes(time)) +
+  geom_line(aes(y = observed_current, colour = "Observed signal")) +
+  geom_step(aes(y = assigned, colour = "Assigned level"), linewidth = 0.4) +
+  scale_colour_manual(
+    values = c("Observed signal" = "#a0a6aa", "Assigned level" = "#316d69")
+  ) +
+  facet_wrap(~interval, ncol = 1, scales = "free_x") +
+  labs(x = "Observation", y = "Recorded value", colour = NULL)
+```
+
+The large jumps are identified, but the model's lower level is constant while the signal's lower band does not appear to be. Good state separation does not guarantee that independent noise and fixed levels are adequate assumptions.
+
+What makes the work simpler is being able to describe the process through its dependencies: how the channel state changes, how a measurement is generated given that state, and which prior distributions are assigned to the parameters. With that specification and the data, JAGS, like WinBUGS, constructs the sampling scheme and produces draws from the joint posterior of parameters and states. The posteriors are the result of fitting; there is no need to write them down or derive each update by hand.
+
+The engine handles sampling. Checking the chains, interpreting uncertainty, and comparing assumptions with the signal remain our responsibility. Here, the reconstruction makes that possible: it shows the jumps the model explains and the decline in the closed-state level that it still leaves out.
+
+## References
+
+- Kunst, J. (2007). [Original WinBUGS file and its 1,004 values](data/Modelo%20-%20no%20autocor.%20-%20sin%20predic..txt). The historical code is preserved; the analysis reads only the data list.
+- Plummer, M. [rjags: Bayesian graphical models using MCMC](https://cran.r-project.org/web/packages/rjags/refman/rjags.html). Interface used to compile the model, run the chains, and extract draws from R.
+- Stan Development Team. [Label switching in mixture models](https://mc-stan.org/docs/stan-users-guide/problematic-posteriors.html#label-switching-in-mixture-models). State identification when summarizing the chains.
+- Stan Development Team. [MCMC diagnostics in posterior](https://mc-stan.org/posterior/reference/diagnostics.html). Rhat and effective sample sizes.

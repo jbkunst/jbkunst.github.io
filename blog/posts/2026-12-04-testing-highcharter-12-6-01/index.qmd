@@ -5,7 +5,7 @@ author: Joshua Kunst
 date: 2026-12-04
 categories: [R, highcharter, time-series, data-visualization]
 lang: en
-draft: true
+draft: false
 image: images/preview.png
 image-alt: Four time-series panels driven by the same simulated innovations.
 ---

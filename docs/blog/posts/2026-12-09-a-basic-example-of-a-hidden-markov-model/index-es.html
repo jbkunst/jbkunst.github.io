@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Joshua Kunst">
+<meta name="description" content="Ajuste bayesiano de un modelo oculto de Markov con JAGS para reconstruir los estados de una señal.">
+<title>Un ejemplo básico de un modelo oculto de Markov – Joshua Kunst</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-15034f6797788032fb30af79c1021f8b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-ECZ9XLT78C"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
+</script><style>html{ scroll-behavior: smooth; }</style>
+<style>
+@font-face {
+  font-family: "Cardo";
+  src: url("fonts/Cardo-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+body.book-post :is(.quarto-title-banner .title, .quarto-title-banner .description,
+                   #quarto-document-content :is(h2, h3, h4, p, li, table, figcaption)) {
+  font-family: var(--blog-font-family);
+}
+body.book-post #title-block-header .title {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 400;
+}
+body.book-post #title-block-header .quarto-title-banner .description {
+  font-weight: 400;
+}
+body.book-post:not(.landing-page) .quarto-title-banner {
+  border-bottom: 1px solid #e1e1e1;
+}
+body.book-post:not(.landing-page) .nav-footer {
+  border-top: 1px solid #e1e1e1;
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script><script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script><script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script><link rel="stylesheet" href="../../../assets/css/navbar.css">
+<link rel="stylesheet" href="../../../assets/css/blog.css">
+</head>
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark" aria-label="Sitio web"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">jk</span>
+    </a>
+  </div>
+          <ul class="navbar-nav navbar-nav-scroll ms-auto">
+<li class="nav-item">
+    <a class="nav-link" href="../../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+</ul>
+<div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Un ejemplo básico de un modelo oculto de Markov</h1>
+                  <div>
+        <div class="description">
+          Ajuste bayesiano de un modelo oculto de Markov con JAGS para reconstruir los estados de una señal.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">R</div>
+                <div class="quarto-category">time-series</div>
+                <div class="quarto-category">Bayesian-statistics</div>
+                <div class="quarto-category">spanish</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Autor/a</div>
+      <div class="quarto-title-meta-contents">
+               <p>Joshua Kunst </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Fecha de publicación</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">diciembre 9, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">En esta página</h2>
+   
+  <ul class="collapse">
+<li><a href="#la-se%C3%B1al-antes-del-modelo" id="toc-la-señal-antes-del-modelo" class="nav-link active" data-scroll-target="#la-se%C3%B1al-antes-del-modelo">La señal antes del modelo</a></li>
+  <li><a href="#un-modelo-de-dos-estados" id="toc-un-modelo-de-dos-estados" class="nav-link" data-scroll-target="#un-modelo-de-dos-estados">Un modelo de dos estados</a></li>
+  <li><a href="#especificaci%C3%B3n-en-jags" id="toc-especificación-en-jags" class="nav-link" data-scroll-target="#especificaci%C3%B3n-en-jags">Especificación en JAGS</a></li>
+  <li><a href="#estimaci%C3%B3n-por-gibbs" id="toc-estimación-por-gibbs" class="nav-link" data-scroll-target="#estimaci%C3%B3n-por-gibbs">Estimación por Gibbs</a></li>
+  <li><a href="#comprobar-las-cadenas" id="toc-comprobar-las-cadenas" class="nav-link" data-scroll-target="#comprobar-las-cadenas">Comprobar las cadenas</a></li>
+  <li><a href="#probabilidad-de-apertura" id="toc-probabilidad-de-apertura" class="nav-link" data-scroll-target="#probabilidad-de-apertura">Probabilidad de apertura</a></li>
+  <li><a href="#reconstrucci%C3%B3n-en-la-escala-original" id="toc-reconstrucción-en-la-escala-original" class="nav-link" data-scroll-target="#reconstrucci%C3%B3n-en-la-escala-original">Reconstrucción en la escala original</a></li>
+  <li><a href="#referencias" id="toc-referencias" class="nav-link" data-scroll-target="#referencias">Referencias</a></li>
+  </ul></nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content" tabindex="-1"><script>document.body.classList.add("book-post"); document.body.style.setProperty("--blog-font-family", "'Cardo', Georgia, serif"); document.body.style.setProperty("--blog-background", "#ffffff"); document.body.style.setProperty("--blog-foreground", "#263a40"); document.body.style.setProperty("--blog-hover", "#174a70");</script><!-- El enlace de idioma se conserva al previsualizar estos dos borradores. --><div class="language-switch" role="navigation" aria-label="Idioma del artículo">
+<p><span lang="es" aria-current="page"><strong>Español</strong></span> · <a href="../../../blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/index.html" class="link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover" lang="en" hreflang="en">English</a></p>
+</div>
+<p>En 2007, en mi cuarto año de licenciatura, tuve la oportunidad de trabajar con un profesor en el análisis de una señal de un canal iónico. Las mediciones registraban la corriente, pero los estados de apertura y cierre no se observaban directamente. No continué en el proyecto por varias razones, entre ellas la inmadurez y la falta de conocimientos. De aquel análisis se conservan un archivo de WinBUGS y una serie de 1.004 valores.</p>
+<p>Ahora, con unos cuantos años más encima y la ayuda de la IA, retomo el análisis para ver cómo podría haber continuado ese estudio. El recorrido de este ejemplo llega hasta ajustar el modelo, revisar las cadenas y reconstruir la señal a partir de los estados estimados.</p>
+<section id="la-señal-antes-del-modelo" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="la-señal-antes-del-modelo">La señal antes del modelo</h2>
+<p>El archivo contiene el código histórico y, al final, una lista con los datos. Solo se lee esa lista: el modelo se especifica de nuevo más adelante.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://purrr.tidyverse.org/">purrr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://mcmc-jags.sourceforge.io">rjags</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">coda</span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://mc-stan.org/posterior/">posterior</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">model_lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html">readLines</a></span><span class="op">(</span></span>
+<span>  <span class="st">"blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/data/Modelo - no autocor. - sin predic..txt"</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co"># La lista de datos empieza después del bloque de código de WinBUGS.</span></span>
+<span><span class="va">data_start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">grep</a></span><span class="op">(</span><span class="st">"^\\s*list\\(y"</span>, <span class="va">model_lines</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">data_start</span><span class="op">)</span> <span class="op">==</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="va">original_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/dput.html">dget</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/textconnections.html">textConnection</a></span><span class="op">(</span></span>
+<span>  <span class="va">model_lines</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq.int</a></span><span class="op">(</span><span class="va">data_start</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">model_lines</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">observations</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tibble.html">tibble</a></span><span class="op">(</span></span>
+<span>  time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">original_data</span><span class="op">$</span><span class="va">y</span><span class="op">)</span>,</span>
+<span>  observed_current <span class="op">=</span> <span class="va">original_data</span><span class="op">$</span><span class="va">y</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">observations</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="va">n</span> <span class="op">==</span> <span class="va">original_data</span><span class="op">$</span><span class="va">N</span>, <span class="va">n</span> <span class="op">==</span> <span class="fl">1004L</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/is.finite.html">is.finite</a></span><span class="op">(</span><span class="va">observations</span><span class="op">$</span><span class="va">observed_current</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">observations</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1,004 × 2
+    time observed_current
+   &lt;int&gt;            &lt;dbl&gt;
+ 1     1           0.141 
+ 2     2           0.194 
+ 3     3           0.124 
+ 4     4           0.128 
+ 5     5           0.268 
+ 6     6           0.129 
+ 7     7           0.0702
+ 8     8           0.234 
+ 9     9           0.151 
+10    10           0.203 
+# ℹ 994 more rows</code></pre>
+</div>
+</div>
+<p>La tabla <code>observations</code> conserva las mediciones para todo el análisis: <code>time</code> es su posición en la serie y <code>observed_current</code> es la corriente registrada.</p>
+<div class="cell my-4 page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">observations</span>, <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">observed_current</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_path.html">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Muestra"</span>, y <span class="op">=</span> <span class="st">"Valor registrado"</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-current" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Serie de 1.004 valores, con saltos breves al nivel alto y una banda inferior que desciende.">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index-es_files/figure-html/fig-current-1.svg" class="img-fluid figure-img column-screen-inset" style="width:100.0%" alt="Serie de 1.004 valores, con saltos breves al nivel alto y una banda inferior que desciende.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: Serie conservada en el archivo original, con 1.004 muestras.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Se distinguen dos niveles bastante separados y muchas visitas breves al más alto. La banda inferior también parece desplazarse hacia valores menores. Por ahora, esa tendencia no se incorpora a la especificación: el modelo usa dos niveles fijos para explicar los saltos, aunque no capture ese movimiento más lento.</p>
+</section><section id="un-modelo-de-dos-estados" class="level2"><h2 class="anchored" data-anchor-id="un-modelo-de-dos-estados">Un modelo de dos estados</h2>
+<p>Sea <span class="math inline">\(x_i\)</span> el estado oculto, que puede valer 0 o 1. La notación sigue el archivo original de WinBUGS: <code>a</code> y <code>b</code> representan niveles de la señal; <code>alpha</code> y <code>beta</code> representan probabilidades de transición. Son parámetros distintos, aunque sus nombres se parezcan.</p>
+<p><span class="math display">\[
+y_i \mid x_i,\theta \sim \mathcal{N}\bigl(a x_i + b(1-x_i),\sigma^2\bigr).
+\]</span></p>
+<p>Si <span class="math inline">\(x_i=1\)</span>, el nivel medio es <span class="math inline">\(a\)</span>; si <span class="math inline">\(x_i=0\)</span>, es <span class="math inline">\(b\)</span>. No se impone que <span class="math inline">\(a&gt;b\)</span>. Para interpretar los resultados se identificará como abierto el estado de nivel más alto, usando una convención común al resumir las muestras.</p>
+<p>La dependencia temporal queda en las probabilidades de transición:</p>
+<p><span class="math display">\[
+P(x_i=1\mid x_{i-1})=
+(1-\alpha)(1-x_{i-1})+\beta x_{i-1}.
+\]</span></p>
+<p>Así, <span class="math inline">\(\alpha\)</span> es la probabilidad de permanecer en 0, y <span class="math inline">\(\beta\)</span> la de permanecer en 1. El primer estado sigue la distribución estacionaria de esa cadena, como en el archivo original:</p>
+<p><span class="math display">\[
+x_1 \sim \operatorname{Bernoulli}\left(\frac{1-\alpha}{2-\alpha-\beta}\right).
+\]</span></p>
+<p>Se conservan también las distribuciones a priori originales, independientes entre sí:</p>
+<p><span class="math display">\[
+\begin{aligned}
+\alpha,\beta &amp;\sim \operatorname{Uniforme}(0,1),\\
+a,b &amp;\sim \mathcal{N}(0,1000),\\
+\tau &amp;\sim \operatorname{Gamma}(0.01,0.01),\qquad \sigma^2=1/\tau.
+\end{aligned}
+\]</span></p>
+<p>En la normal, 1000 es la <strong>varianza</strong>: la desviación estándar es aproximadamente 31,6. La gamma está parametrizada por <strong>forma y tasa</strong>. Estos priors se mantienen para acercar el análisis al original; su amplitud no los convierte en elecciones neutrales ni universales. En particular, la prior de precisión y las de los niveles dependen de la escala de la señal.</p>
+</section><section id="especificación-en-jags" class="level2"><h2 class="anchored" data-anchor-id="especificación-en-jags">Especificación en JAGS</h2>
+<p>El ejemplo requiere <a href="https://sourceforge.net/projects/mcmc-jags/files/">JAGS</a> instalado además del paquete <code>rjags</code>. La sintaxis es cercana a BUGS: <code>~</code> declara una distribución y <code>&lt;-</code> una relación determinista. En <code><a href="https://rdrr.io/r/stats/Normal.html">dnorm()</a></code>, el segundo argumento es la <strong>precisión</strong>, no la desviación estándar; por eso <code>0.001</code> corresponde a una varianza de 1000.</p>
+<p>La especificación declara el modelo probabilístico completo: las distribuciones a priori, la distribución de las mediciones dados los estados y parámetros, y las relaciones de dependencia. Los valores observados se entregan por separado. Esa es la idea tanto de JAGS como de WinBUGS: describir el modelo sin programar a mano cada actualización del muestreador.</p>
+<p>Para ejecutar el ajuste también hacen falta los valores iniciales, el número de cadenas e iteraciones y las variables que se desea guardar. El motor construye el esquema de muestreo a partir de esa información; la revisión de las cadenas sigue siendo parte del análisis.</p>
+<p>La especificación conserva los priors y la distribución inicial de WinBUGS, con dos correcciones: la transición usa <code>x[i - 1]</code> en lugar de depender de sí misma, y la primera medición usa los niveles <code>a</code> y <code>b</code>, en vez de fijarlos en 0 y 1.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model {</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  p[<span class="dv">1</span>] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> alpha) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">-</span> alpha <span class="sc">-</span> beta)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  x[<span class="dv">1</span>] <span class="sc">~</span> <span class="fu">dbern</span>(p[<span class="dv">1</span>])</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># La primera medición usa los mismos niveles que el resto de la serie.</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  mu[<span class="dv">1</span>] <span class="ot">&lt;-</span> a <span class="sc">*</span> x[<span class="dv">1</span>] <span class="sc">+</span> b <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[<span class="dv">1</span>])</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  y[<span class="dv">1</span>] <span class="sc">~</span> <span class="fu">dnorm</span>(mu[<span class="dv">1</span>], tau)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>N) {</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># La transición depende del estado anterior, no del estado que se genera.</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    p[i] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> alpha) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[i <span class="sc">-</span> <span class="dv">1</span>]) <span class="sc">+</span> beta <span class="sc">*</span> x[i <span class="sc">-</span> <span class="dv">1</span>]</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    x[i] <span class="sc">~</span> <span class="fu">dbern</span>(p[i])</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    mu[i] <span class="ot">&lt;-</span> a <span class="sc">*</span> x[i] <span class="sc">+</span> b <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[i])</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    y[i] <span class="sc">~</span> <span class="fu">dnorm</span>(mu[i], tau)</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  alpha <span class="sc">~</span> <span class="fu">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  beta <span class="sc">~</span> <span class="fu">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  a <span class="sc">~</span> <span class="fu">dnorm</span>(<span class="dv">0</span>, <span class="fl">0.001</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  b <span class="sc">~</span> <span class="fu">dnorm</span>(<span class="dv">0</span>, <span class="fl">0.001</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  tau <span class="sc">~</span> <span class="fu">dgamma</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  sigma2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> tau</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Para ejecutar el ejemplo desde R, el mismo modelo se guarda como texto. El bloque puede desplegarse y copiarse junto con el resto del código.</p>
+<div class="cell">
+<details class="code-fold"><summary>Modelo como texto para ejecutar en JAGS</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">model_code</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
+<span><span class="st">model {</span></span>
+<span><span class="st">  p[1] &lt;- (1 - alpha) / (2 - alpha - beta)</span></span>
+<span><span class="st">  x[1] ~ dbern(p[1])</span></span>
+<span><span class="st">  # La primera medición usa los mismos niveles que el resto de la serie.</span></span>
+<span><span class="st">  mu[1] &lt;- a * x[1] + b * (1 - x[1])</span></span>
+<span><span class="st">  y[1] ~ dnorm(mu[1], tau)</span></span>
+<span><span class="st"></span></span>
+<span><span class="st">  for (i in 2:N) {</span></span>
+<span><span class="st">    # La transición depende del estado anterior, no del estado que se genera.</span></span>
+<span><span class="st">    p[i] &lt;- (1 - alpha) * (1 - x[i - 1]) + beta * x[i - 1]</span></span>
+<span><span class="st">    x[i] ~ dbern(p[i])</span></span>
+<span><span class="st">    mu[i] &lt;- a * x[i] + b * (1 - x[i])</span></span>
+<span><span class="st">    y[i] ~ dnorm(mu[i], tau)</span></span>
+<span><span class="st">  }</span></span>
+<span><span class="st"></span></span>
+<span><span class="st">  alpha ~ dunif(0, 1)</span></span>
+<span><span class="st">  beta ~ dunif(0, 1)</span></span>
+<span><span class="st">  a ~ dnorm(0, 0.001)</span></span>
+<span><span class="st">  b ~ dnorm(0, 0.001)</span></span>
+<span><span class="st">  tau ~ dgamma(0.01, 0.01)</span></span>
+<span><span class="st">  sigma2 &lt;- 1 / tau</span></span>
+<span><span class="st"></span></span>
+<span><span class="st">}</span></span>
+<span><span class="st">"</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+</section><section id="estimación-por-gibbs" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="estimación-por-gibbs">Estimación por Gibbs</h2>
+<p>El muestreo alterna las distribuciones condicionales de los estados y de los parámetros. Dados los estados, las transiciones y el estado inicial aportan información sobre <span class="math inline">\(\alpha\)</span> y <span class="math inline">\(\beta\)</span>. Dados los niveles y el ruido, cada estado se actualiza teniendo en cuenta la medición y sus vecinos. Repetir estas actualizaciones produce muestras de la distribución posterior conjunta.</p>
+<p>En esta especificación, JAGS usa actualizaciones conjugadas para los niveles y la precisión, enumera los dos valores posibles de cada estado y utiliza <em>slice sampling</em> para las probabilidades de transición dentro del esquema de Gibbs.</p>
+<p>Se usan cuatro cadenas con valores iniciales distintos. Una tabla permite comparar sus puntos de partida: cada fila corresponde a una cadena y cada columna a un parámetro o a su semilla aleatoria.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">initial_parameters</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tibble.html">tibble</a></span><span class="op">(</span></span>
+<span>  a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.9</span>, <span class="fl">0.15</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0</span>, <span class="fl">1.35</span>, <span class="fl">1.8</span><span class="op">)</span>,</span>
+<span>  alpha <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.65</span>, <span class="fl">0.8</span>, <span class="fl">0.6</span>, <span class="fl">0.85</span><span class="op">)</span>,</span>
+<span>  beta <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.9</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
+<span>  tau <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">15</span>, <span class="fl">30</span>, <span class="fl">60</span><span class="op">)</span>,</span>
+<span>  .RNG.seed <span class="op">=</span> <span class="fl">2008</span><span class="op">:</span><span class="fl">2011</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell page-columns page-full">
+<div class="cell-output-display column-page">
+<table class="caption-top table table-sm table-striped small">
+<thead><tr class="header">
+<th style="text-align: right;"><span class="math inline">\(a\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(b\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\alpha\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\beta\)</span></th>
+<th style="text-align: right;"><span class="math inline">\(\tau\)</span></th>
+<th style="text-align: right;">Semilla</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">-0.20</td>
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">2008</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">2009</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">1.35</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.90</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">2010</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">1.80</td>
+<td style="text-align: right;">0.85</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">2011</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Las dos primeras cadenas empiezan con <span class="math inline">\(a&gt;b\)</span> y las otras dos con las etiquetas invertidas. JAGS espera una lista por cadena: <code>pmap(list)</code> convierte cada fila en una lista con nombres. Antes se añaden el generador aleatorio y los estados iniciales, expresados con las etiquetas de cada cadena.</p>
+<p>Para iniciar los estados se usa 0,6 como corte aproximado entre las dos bandas de la señal. Es una elección de inicialización, no un parámetro ni una restricción del modelo: JAGS puede cambiar cualquiera de esos estados durante el muestreo. <code><a href="https://rdrr.io/pkg/purrr/man/map.html">map()</a></code> recorre los cuatro valores de <code>a &gt; b</code>; el argumento <code>a_is_high</code> recibe <code>TRUE</code> si el nivel inicial <code>a</code> es el alto y <code>FALSE</code> si es el bajo.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Una clasificación inicial común, antes de adaptar las etiquetas de cada cadena.</span></span>
+<span><span class="va">initial_high_state</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">observations</span><span class="op">$</span><span class="va">observed_current</span> <span class="op">&gt;</span> <span class="fl">0.6</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">initial_values</span> <span class="op">&lt;-</span> <span class="va">initial_parameters</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/purrr/man/map.html">map</a></span><span class="op">(</span><span class="va">a</span> <span class="op">&gt;</span> <span class="va">b</span>, <span class="kw">function</span><span class="op">(</span><span class="va">a_is_high</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="kw">if</span> <span class="op">(</span><span class="va">a_is_high</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="va">initial_high_state</span></span>
+<span>      <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>        <span class="co"># Si a es el nivel bajo, se invierten los ceros y unos iniciales.</span></span>
+<span>        <span class="fl">1L</span> <span class="op">-</span> <span class="va">initial_high_state</span></span>
+<span>      <span class="op">}</span></span>
+<span>    <span class="op">}</span><span class="op">)</span>,</span>
+<span>    .RNG.name <span class="op">=</span> <span class="st">"base::Mersenne-Twister"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/purrr/man/pmap.html">pmap</a></span><span class="op">(</span><span class="va">list</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Las primeras 1.000 iteraciones se destinan a adaptación y las siguientes 2.000 se descartan como calentamiento. Después se conservan 4.000 iteraciones por cadena. Estos números son un punto de partida; los diagnósticos determinan si alcanzan.</p>
+<p>Se usa <code>thin = 1</code>: se guarda cada iteración posterior al calentamiento, no una de cada diez. Las muestras consecutivas pueden estar correlacionadas; por eso se revisa su tamaño efectivo, en lugar de suponer que las 16.000 filas son independientes.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rjags/man/jags.model.html">jags.model</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/textconnections.html">textConnection</a></span><span class="op">(</span><span class="va">model_code</span><span class="op">)</span>,</span>
+<span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">observations</span><span class="op">$</span><span class="va">observed_current</span>, N <span class="op">=</span> <span class="va">n</span><span class="op">)</span>,</span>
+<span>  inits <span class="op">=</span> <span class="va">initial_values</span>, n.chains <span class="op">=</span> <span class="fl">4L</span>, n.adapt <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  quiet <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/update.html">update</a></span><span class="op">(</span><span class="va">fit</span>, n.iter <span class="op">=</span> <span class="fl">2000L</span>, progress.bar <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">parameters</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"tau"</span>, <span class="st">"sigma2"</span><span class="op">)</span></span>
+<span><span class="va">raw_samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rjags/man/coda.samples.html">coda.samples</a></span><span class="op">(</span></span>
+<span>  <span class="va">fit</span>, variable.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">parameters</span>, <span class="st">"x"</span><span class="op">)</span>,</span>
+<span>  n.iter <span class="op">=</span> <span class="fl">4000L</span>, thin <span class="op">=</span> <span class="fl">1L</span>, progress.bar <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section><section id="comprobar-las-cadenas" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="comprobar-las-cadenas">Comprobar las cadenas</h2>
+<p>Las etiquetas 0 y 1 son intercambiables: cambiar <code>a</code> por <code>b</code>, <code>alpha</code> por <code>beta</code> y todos los estados por su complemento describe el mismo proceso observado. Por eso las cadenas pueden usar etiquetas distintas sin discrepar sobre la señal. Antes de resumirlas, cada muestra posterior se expresa con <code>a</code> como nivel alto y <code>b</code> como nivel bajo. Esta operación cambia las etiquetas de las muestras, no los priors del modelo.</p>
+<p><code>raw_samples</code> conserva la salida original de JAGS; <code>samples</code> tendrá esas mismas muestras con etiquetas consistentes. <code>swap</code> identifica las filas donde <code>a &lt; b</code>. En esas filas se intercambian los niveles, las probabilidades de permanecer en cada estado y los estados mismos: <code>1 - x</code> transforma 0 en 1 y 1 en 0. Por ejemplo, si el nivel alto se llamaba <code>b</code> y tenía estado 0, pasa a llamarse <code>a</code> y a tener estado 1. Cambiar solo los niveles rompería esa correspondencia.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="va">raw_samples</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/purrr/man/map.html">map</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">chain</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span></span>
+<span>    <span class="va">swap</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span>, <span class="st">"a"</span><span class="op">]</span> <span class="op">&lt;</span> <span class="va">values</span><span class="op">[</span>, <span class="st">"b"</span><span class="op">]</span></span>
+<span>    <span class="va">state_columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">grep</a></span><span class="op">(</span><span class="st">"^x\\["</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span>    <span class="co"># En las filas marcadas, a pasa a ser el nivel alto y b el bajo.</span></span>
+<span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="co"># alpha y beta deben seguir al estado cuya persistencia representan.</span></span>
+<span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"beta"</span>, <span class="st">"alpha"</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="co"># Se cambia la etiqueta de toda la secuencia, conservando su significado.</span></span>
+<span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="va">state_columns</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="va">state_columns</span><span class="op">]</span></span>
+<span></span>
+<span>    <span class="co"># La precisión y la varianza no dependen del nombre de los estados.</span></span>
+<span>    <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/mcmc.html">mcmc</a></span><span class="op">(</span><span class="va">values</span>, start <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html">start</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span>, thin <span class="op">=</span> <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/thin.html">thin</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/mcmc.list.html">mcmc.list</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Una vez ordenadas las etiquetas, conviene mirar qué contiene el resultado. <code>samples</code> conserva las cuatro cadenas con sus etiquetas ya ordenadas. Se convierte a un tibble <strong>ancho</strong> llamado <code>draws</code>: cada fila contiene una muestra posterior completa, y las columnas identifican su cadena, su iteración, sus parámetros y sus estados.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Los estados se ordenan por tiempo: x[1], x[2], ..., x[1004].</span></span>
+<span><span class="va">state_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"x["</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="st">"]"</span><span class="op">)</span></span>
+<span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/as_tibble.html">as_tibble</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/posterior/man/draws_df.html">as_draws_df</a></span><span class="op">(</span><span class="va">samples</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/rename.html">rename</a></span><span class="op">(</span>draw <span class="op">=</span> <span class="va">.draw</span>, chain <span class="op">=</span> <span class="va">.chain</span>, iteration <span class="op">=</span> <span class="va">.iteration</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="va">draw</span>, <span class="va">chain</span>, <span class="va">iteration</span>, <span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/all_of.html">all_of</a></span><span class="op">(</span><span class="va">parameters</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/all_of.html">all_of</a></span><span class="op">(</span><span class="va">state_names</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">draws</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 16,000 × 1,013
+    draw chain iteration alpha  beta     a       b   tau sigma2 `x[1]` `x[2]`
+   &lt;int&gt; &lt;int&gt;     &lt;int&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;
+ 1     1     1         1 0.867 0.238  1.12 0.0200   39.7 0.0252      0      0
+ 2     2     1         2 0.880 0.153  1.14 0.00983  42.1 0.0238      0      0
+ 3     3     1         3 0.878 0.185  1.14 0.00827  35.7 0.0280      0      0
+ 4     4     1         4 0.846 0.180  1.13 0.00445  36.8 0.0272      0      0
+ 5     5     1         5 0.852 0.184  1.11 0.00463  40.5 0.0247      0      0
+ 6     6     1         6 0.854 0.182  1.13 0.0135   38.8 0.0258      0      0
+ 7     7     1         7 0.858 0.185  1.15 0.00647  38.1 0.0263      0      0
+ 8     8     1         8 0.866 0.228  1.14 0.0121   40.0 0.0250      0      0
+ 9     9     1         9 0.861 0.145  1.14 0.0144   43.2 0.0232      0      0
+10    10     1        10 0.861 0.143  1.12 0.0167   40.9 0.0244      0      0
+# ℹ 15,990 more rows
+# ℹ 1,002 more variables: `x[3]` &lt;dbl&gt;, `x[4]` &lt;dbl&gt;, `x[5]` &lt;dbl&gt;,
+#   `x[6]` &lt;dbl&gt;, `x[7]` &lt;dbl&gt;, `x[8]` &lt;dbl&gt;, `x[9]` &lt;dbl&gt;, `x[10]` &lt;dbl&gt;,
+#   `x[11]` &lt;dbl&gt;, `x[12]` &lt;dbl&gt;, `x[13]` &lt;dbl&gt;, `x[14]` &lt;dbl&gt;, `x[15]` &lt;dbl&gt;,
+#   `x[16]` &lt;dbl&gt;, `x[17]` &lt;dbl&gt;, `x[18]` &lt;dbl&gt;, `x[19]` &lt;dbl&gt;, `x[20]` &lt;dbl&gt;,
+#   `x[21]` &lt;dbl&gt;, `x[22]` &lt;dbl&gt;, `x[23]` &lt;dbl&gt;, `x[24]` &lt;dbl&gt;, `x[25]` &lt;dbl&gt;,
+#   `x[26]` &lt;dbl&gt;, `x[27]` &lt;dbl&gt;, `x[28]` &lt;dbl&gt;, `x[29]` &lt;dbl&gt;, …</code></pre>
+</div>
+</div>
+<p>Hay 16000 filas, correspondientes a las 4.000 iteraciones conservadas de cada una de las cuatro cadenas. Además de los índices <code>draw</code>, <code>chain</code> e <code>iteration</code>, el tibble contiene los seis parámetros y los 1.004 estados: <code>x[1]</code>, <code>x[2]</code>, …, <code>x[20]</code>, …, <code>x[1004]</code>. Aunque la impresión abrevie más de mil columnas, todas siguen en el objeto.</p>
+<p>Los índices distinguen el muestreo del tiempo de la señal: <code>chain</code> identifica una de las cuatro cadenas; <code>iteration</code> indica el paso conservado dentro de esa cadena y vuelve a empezar en cada una; <code>draw</code> es el identificador único de la fila entre las 16.000 muestras reunidas. Por ejemplo, la primera iteración de la cadena 2 tiene <code>chain = 2</code>, <code>iteration = 1</code> y <code>draw = 4001</code>.</p>
+<p>El tiempo de los datos observados está en los nombres <code>x[1]</code>, <code>x[2]</code>, etc., y luego en la columna <code>time</code> al pasar a formato largo. Es la posición de la medición en la serie, no un tiempo en segundos. La primera fila contiene una posible secuencia de estados para <strong>todos</strong> esos instantes, junto con sus parámetros. Cada fila es una muestra de la posterior conjunta, no una distribución completa.</p>
+<p>Una cadena larga no garantiza un buen ajuste. Primero interesa comprobar que las cadenas exploran las mismas regiones y que el número efectivo de muestras es suficiente tanto en el centro como en las colas de las distribuciones.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Los diagnósticos conservan la separación entre cadenas y usan todas las muestras.</span></span>
+<span><span class="va">parameter_samples</span> <span class="op">&lt;-</span> <span class="va">samples</span><span class="op">[</span>, <span class="va">parameters</span><span class="op">]</span></span>
+<span><span class="va">diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/posterior/man/draws_summary.html">summarise_draws</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/posterior/man/draws_array.html">as_draws_array</a></span><span class="op">(</span><span class="va">parameter_samples</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">max_rhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">rhat</span><span class="op">)</span></span>
+<span><span class="va">min_bulk_ess</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">ess_bulk</span><span class="op">)</span></span>
+<span><span class="va">min_tail_ess</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">ess_tail</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Umbrales de revisión, no una prueba de que el modelo sea correcto.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="va">max_rhat</span> <span class="op">&lt;</span> <span class="fl">1.01</span>, <span class="va">min_bulk_ess</span> <span class="op">&gt;</span> <span class="fl">400</span>, <span class="va">min_tail_ess</span> <span class="op">&gt;</span> <span class="fl">400</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell page-columns page-full">
+<div class="cell-output-display column-page">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 18%">
+<col style="width: 15%">
+<col style="width: 13%">
+</colgroup>
+<thead><tr class="header">
+<th style="text-align: left;">Parámetro</th>
+<th style="text-align: right;">Media</th>
+<th style="text-align: right;">DE</th>
+<th style="text-align: right;">5%</th>
+<th style="text-align: right;">95%</th>
+<th style="text-align: right;"><span class="math inline">\(\widehat R\)</span></th>
+<th style="text-align: right;">ESS centro</th>
+<th style="text-align: right;">ESS colas</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\alpha\)</span></td>
+<td style="text-align: right;">0.859</td>
+<td style="text-align: right;">0.012</td>
+<td style="text-align: right;">0.839</td>
+<td style="text-align: right;">0.878</td>
+<td style="text-align: right;">1.001</td>
+<td style="text-align: right;">9949.579</td>
+<td style="text-align: right;">9396.381</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\beta\)</span></td>
+<td style="text-align: right;">0.202</td>
+<td style="text-align: right;">0.033</td>
+<td style="text-align: right;">0.151</td>
+<td style="text-align: right;">0.258</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">9458.145</td>
+<td style="text-align: right;">8926.856</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(a\)</span></td>
+<td style="text-align: right;">1.130</td>
+<td style="text-align: right;">0.013</td>
+<td style="text-align: right;">1.108</td>
+<td style="text-align: right;">1.152</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">14134.422</td>
+<td style="text-align: right;">15153.375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(b\)</span></td>
+<td style="text-align: right;">0.014</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.005</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">15237.638</td>
+<td style="text-align: right;">15324.223</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\tau\)</span></td>
+<td style="text-align: right;">39.698</td>
+<td style="text-align: right;">1.785</td>
+<td style="text-align: right;">36.810</td>
+<td style="text-align: right;">42.711</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">15672.965</td>
+<td style="text-align: right;">15431.012</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sigma^2\)</span></td>
+<td style="text-align: right;">0.025</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.023</td>
+<td style="text-align: right;">0.027</td>
+<td style="text-align: right;">1.000</td>
+<td style="text-align: right;">15672.965</td>
+<td style="text-align: right;">15431.012</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>El mayor <span class="math inline">\(\widehat R\)</span> es 1.001; los menores tamaños efectivos son 9458 para el centro y 8927 para las colas. Estos valores permiten continuar con los resúmenes. Aun así, conviene mirar las trazas.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Precisión y varianza describen el mismo ruido en escalas distintas.</span></span>
+<span><span class="va">trace_long</span> <span class="op">&lt;-</span> <span class="va">draws</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="va">draw</span>, <span class="va">chain</span>, <span class="va">iteration</span>, <span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/all_of.html">all_of</a></span><span class="op">(</span><span class="va">parameters</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span>chain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tidyr/man/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/all_of.html">all_of</a></span><span class="op">(</span><span class="va">parameters</span><span class="op">)</span>,</span>
+<span>    names_to <span class="op">=</span> <span class="st">"parameter"</span>,</span>
+<span>    values_to <span class="op">=</span> <span class="st">"value"</span></span>
+<span>  <span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell my-4 page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># La altura adicional permite comparar seis trazas sin comprimir sus etiquetas.</span></span>
+<span><span class="co"># Los trazos más finos y transparentes facilitan superponer las cuatro cadenas.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">trace_long</span>, <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span><span class="va">iteration</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_path.html">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.2</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">parameter</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#263a40"</span>, <span class="st">"#316d69"</span>, <span class="st">"#b57b41"</span>, <span class="st">"#7e6b8f"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Iteración conservada"</span>, y <span class="op">=</span> <span class="cn">NULL</span>, colour <span class="op">=</span> <span class="st">"Cadena"</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-parameter-traces" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Trazas de cuatro cadenas para los seis parámetros, comparadas en paneles separados.">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-parameter-traces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index-es_files/figure-html/fig-parameter-traces-1.svg" class="img-fluid figure-img column-screen-inset" style="width:100.0%" alt="Trazas de cuatro cadenas para los seis parámetros, comparadas en paneles separados.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-traces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;2: Trazas de las cuatro cadenas para los parámetros del modelo.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Las trazas muestran cómo se recorren los valores de cada parámetro. La función de autocorrelación (ACF) permite mirar otra cosa: cuánto se parecen las muestras separadas por uno, dos o más pasos del muestreador. Aquí el rezago se mide en iteraciones MCMC, no en tiempos de la señal.</p>
+<p>Se calcula por parámetro y por cadena, usando las etiquetas ya ordenadas. Se muestran los primeros 40 rezagos y se omite el rezago cero, cuya correlación consigo mismo siempre es uno. Las cadenas se mantienen separadas para no crear una continuidad artificial entre el final de una y el comienzo de otra.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">acf_data</span> <span class="op">&lt;-</span> <span class="va">trace_long</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="va">chain</span>, <span class="va">parameter</span>, <span class="va">iteration</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/group_by.html">group_by</a></span><span class="op">(</span><span class="va">parameter</span>, <span class="va">chain</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/group_map.html">group_modify</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">.x</span>, <span class="va">.y</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="co"># plot = FALSE devuelve los valores para graficarlos con ggplot2.</span></span>
+<span>    <span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/acf.html">acf</a></span><span class="op">(</span><span class="va">.x</span><span class="op">$</span><span class="va">value</span>, lag.max <span class="op">=</span> <span class="fl">40L</span>, plot <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>    <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tibble/man/tibble.html">tibble</a></span><span class="op">(</span></span>
+<span>      lag <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">lag</span><span class="op">)</span>,</span>
+<span>      autocorrelation <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">acf</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/group_by.html">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/filter.html">filter</a></span><span class="op">(</span><span class="va">lag</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell my-4 page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">acf_data</span>, <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span><span class="va">lag</span>, <span class="va">autocorrelation</span>, colour <span class="op">=</span> <span class="va">chain</span>, group <span class="op">=</span> <span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_abline.html">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"#a0a6aa"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="co"># Las líneas permiten seguir cada cadena a través de los rezagos discretos.</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_path.html">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">parameter</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#263a40"</span>, <span class="st">"#316d69"</span>, <span class="st">"#b57b41"</span>, <span class="st">"#7e6b8f"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Rezago (iteraciones MCMC)"</span>, y <span class="op">=</span> <span class="st">"Autocorrelación"</span>, colour <span class="op">=</span> <span class="st">"Cadena"</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-parameter-acf" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="ACF de los seis parámetros en paneles, con una línea por cadena y rezagos de 1 a 40 iteraciones.">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-parameter-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index-es_files/figure-html/fig-parameter-acf-1.svg" class="img-fluid figure-img column-screen-inset" style="width:100.0%" alt="ACF de los seis parámetros en paneles, con una línea por cadena y rezagos de 1 a 40 iteraciones.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3: Autocorrelación de los parámetros en cada cadena, conservando todas las iteraciones posteriores al calentamiento.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Una ACF que disminuye rápidamente indica que la dependencia lineal se atenúa en pocos pasos. Guardar una de cada diez iteraciones reduciría la correlación solo en la medida en que esta haya disminuido a ese rezago; no garantiza independencia. Se conserva <code>thin = 1</code> y se interpreta esta figura junto con las trazas, <span class="math inline">\(\widehat R\)</span> y el tamaño efectivo de muestra. Una ACF cercana a cero, por sí sola, tampoco demuestra convergencia.</p>
+<p>Las distribuciones posteriores resumen la incertidumbre de cada parámetro. Las probabilidades de transición corresponden al paso entre dos mediciones consecutivas; sin conocer el intervalo de muestreo, no deben interpretarse como tasas por segundo.</p>
+<div class="cell my-4 page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">trace_long</span>, <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_density.html">geom_density</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#316d69"</span>, fill <span class="op">=</span> <span class="st">"#316d69"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">parameter</span>, scales <span class="op">=</span> <span class="st">"free"</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Valor del parámetro"</span>, y <span class="op">=</span> <span class="st">"Densidad posterior"</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-parameter-posteriors" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Densidades posteriores de las transiciones, los dos niveles y la precisión y varianza del ruido.">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-parameter-posteriors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index-es_files/figure-html/fig-parameter-posteriors-1.svg" class="img-fluid figure-img column-screen-inset" style="width:100.0%" alt="Densidades posteriores de las transiciones, los dos niveles y la precisión y varianza del ruido.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-posteriors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;4: Distribuciones posteriores de las probabilidades de transición, los niveles y el ruido.
+</figcaption></figure>
+</div>
+</div>
+</div>
+</section><section id="probabilidad-de-apertura" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="probabilidad-de-apertura">Probabilidad de apertura</h2>
+<p>Las distribuciones a priori expresan lo que se supone sobre los parámetros antes de observar la señal. Tras el ajuste, sus distribuciones posteriores describen los niveles, las persistencias y el ruido. Pero todavía queda otra pregunta: <strong>¿en qué instantes estaba abierto el canal?</strong> Conocer las persistencias no determina la secuencia de estados que produjo estas mediciones.</p>
+<p>JAGS no guarda únicamente muestras de los parámetros: al pedir también <code>x</code>, guarda una secuencia completa de estados ocultos en cada iteración. La distribución objetivo del muestreador es la <strong>posterior conjunta de los parámetros y los estados</strong>, dados los valores observados. Si las cadenas han convergido, sus muestras permiten aproximar esa posterior. Esta distribución estacionaria del muestreador no debe confundirse con la distribución estacionaria de apertura y cierre usada para definir el primer estado del canal.</p>
+<p>Se reutiliza el tibble <code>draws</code> preparado al revisar las cadenas. Ahora interesan sus columnas de estados.</p>
+<p>La columna <code>x[1]</code> contiene el estado de la <strong>primera medición</strong> en cada muestra posterior. Sus valores son 0 o 1; después de ordenar las etiquetas, 1 corresponde al nivel alto. Lo mismo ocurre con las demás columnas de estados.</p>
+<p>Por eso, promediar una de estas columnas equivale a contar la proporción de unos. Para el tiempo 1 se promedia <strong>solo <code>x[1]</code></strong>, reuniendo las 4.000 muestras de cada una de las cuatro cadenas. Como tienen la misma longitud, ese promedio coincide con el promedio de las cuatro proporciones calculadas por separado. No se promedian tiempos distintos.</p>
+<p>Si esa columna tuviera 12.800 unos entre 16.000 filas, su promedio sería 0,8: el canal aparece abierto en el 80% de las muestras posteriores para ese instante.</p>
+<p>Primero se seleccionan las columnas de estados de <code>draws</code> y se pasan a formato largo. El número dentro de <code>x[...]</code> se convierte en <code>time</code>, y cada cero o uno queda en <code>state</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">state_draws</span> <span class="op">&lt;-</span> <span class="va">draws</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/select.html">select</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/starts_with.html">matches</a></span><span class="op">(</span><span class="st">"^x\\["</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tidyr/man/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
+<span>    cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/tidyselect/man/everything.html">everything</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    names_to <span class="op">=</span> <span class="st">"time"</span>,</span>
+<span>    <span class="co"># Se extrae el índice temporal y se convierte a entero.</span></span>
+<span>    names_pattern <span class="op">=</span> <span class="st">"x\\[(\\d+)\\]"</span>,</span>
+<span>    names_transform <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">as.integer</span><span class="op">)</span>,</span>
+<span>    values_to <span class="op">=</span> <span class="st">"state"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="va">state_draws</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 16,064,000 × 2
+    time state
+   &lt;int&gt; &lt;dbl&gt;
+ 1     1     0
+ 2     2     0
+ 3     3     0
+ 4     4     0
+ 5     5     0
+ 6     6     0
+ 7     7     0
+ 8     8     0
+ 9     9     0
+10    10     0
+# ℹ 16,063,990 more rows</code></pre>
+</div>
+</div>
+<p>Cada tiempo aparece 16.000 veces: una por muestra posterior. Ahora se agrupa por <code>time</code> y se promedia <code>state</code> para reunir las cuatro cadenas y sus iteraciones.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">open_probabilities</span> <span class="op">&lt;-</span> <span class="va">state_draws</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/group_by.html">group_by</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/summarise.html">summarise</a></span><span class="op">(</span></span>
+<span>    n_draws <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/context.html">n</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    probability_of_opening <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">state</span><span class="op">)</span>,</span>
+<span>    .groups <span class="op">=</span> <span class="st">"drop"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/arrange.html">arrange</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">open_probabilities</span><span class="op">)</span> <span class="op">==</span> <span class="va">n</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="va">open_probabilities</span><span class="op">$</span><span class="va">n_draws</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">draws</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/between.html">between</a></span><span class="op">(</span><span class="va">open_probabilities</span><span class="op">$</span><span class="va">probability_of_opening</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">open_probabilities</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1,004 × 3
+    time n_draws probability_of_opening
+   &lt;int&gt;   &lt;int&gt;                  &lt;dbl&gt;
+ 1     1   16000                      0
+ 2     2   16000                      0
+ 3     3   16000                      0
+ 4     4   16000                      0
+ 5     5   16000                      0
+ 6     6   16000                      0
+ 7     7   16000                      0
+ 8     8   16000                      0
+ 9     9   16000                      0
+10    10   16000                      0
+# ℹ 994 more rows</code></pre>
+</div>
+</div>
+<p>El resultado <code>open_probabilities</code> tiene una fila por medición. La columna <code>n_draws</code> permite verificar que cada tiempo reúne las 16.000 muestras posteriores. La probabilidad de apertura <code>probability_of_opening</code> estima <span class="math inline">\(P(x_i=1\mid y_1,\ldots,y_N)\)</span>: utiliza toda la señal e integra la incertidumbre de los parámetros.</p>
+<div class="cell my-4 page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">open_probabilities</span>, <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">probability_of_opening</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_path.html">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Muestra"</span>, y <span class="op">=</span> <span class="st">"Probabilidad de apertura"</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-open-probability" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Probabilidades posteriores de apertura a lo largo de las 1.004 muestras.">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-open-probability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index-es_files/figure-html/fig-open-probability-1.svg" class="img-fluid figure-img column-screen-inset" style="width:100.0%" alt="Probabilidades posteriores de apertura a lo largo de las 1.004 muestras.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-open-probability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;5: Probabilidad posterior de apertura en cada muestra.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Con las etiquetas ordenadas, los niveles posteriores medios son 0.014 y 1.13. Las probabilidades medias de permanecer en los estados bajo y alto son 0.86 y 0.2, respectivamente. El modelo describe visitas breves al nivel alto.</p>
+<p>Muchas probabilidades se acercan a cero o uno porque los niveles están bien separados. Sin estados verdaderos conocidos no es posible calcular una tasa de errores de clasificación. Además, estas probabilidades utilizan mediciones posteriores al instante representado: no son estimaciones disponibles en tiempo real.</p>
+</section><section id="reconstrucción-en-la-escala-original" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="reconstrucción-en-la-escala-original">Reconstrucción en la escala original</h2>
+<p>Las probabilidades anteriores conservan la incertidumbre sobre cada estado. Para comparar el ajuste con la señal en su escala original, se puede construir una versión más simple: el umbral de 0,5 asigna un estado a cada muestra y lo dibuja en la media posterior de <span class="math inline">\(b\)</span> o de <span class="math inline">\(a\)</span>, según corresponda.</p>
+<p>Esta reconstrucción combina una clasificación de los estados con dos niveles representativos. Es un resumen visual del ajuste: al convertir probabilidades en decisiones pierde información sobre la incertidumbre y no equivale a la media posterior de la señal latente.</p>
+<p>Ahora se calculan los dos niveles medios posteriores y se asignan los estados y niveles estimados. Al final se reutiliza la tabla <code>observations</code>, creada al leer los datos, para unir las mediciones por <code>time</code>: las columnas de estimación quedan a la izquierda y la corriente observada a la derecha.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">posterior_levels</span> <span class="op">&lt;-</span> <span class="va">draws</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/summarise.html">summarise</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="va">open_probabilities</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    estimated_state <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/if_else.html">if_else</a></span><span class="op">(</span><span class="va">probability_of_opening</span> <span class="op">&gt;</span> <span class="fl">0.5</span>, <span class="fl">1L</span>, <span class="fl">0L</span><span class="op">)</span>,</span>
+<span>    <span class="co"># El estado discreto se lleva al nivel medio estimado de la señal.</span></span>
+<span>    assigned <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/if_else.html">if_else</a></span><span class="op">(</span></span>
+<span>      <span class="va">estimated_state</span> <span class="op">==</span> <span class="fl">1L</span>, <span class="va">posterior_levels</span><span class="op">$</span><span class="va">a</span>, <span class="va">posterior_levels</span><span class="op">$</span><span class="va">b</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">observations</span>, by <span class="op">=</span> <span class="st">"time"</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1,004 × 6
+    time n_draws probability_of_opening estimated_state assigned observed_current
+   &lt;int&gt;   &lt;int&gt;                  &lt;dbl&gt;           &lt;int&gt;    &lt;dbl&gt;            &lt;dbl&gt;
+ 1     1   16000                      0               0   0.0138           0.141 
+ 2     2   16000                      0               0   0.0138           0.194 
+ 3     3   16000                      0               0   0.0138           0.124 
+ 4     4   16000                      0               0   0.0138           0.128 
+ 5     5   16000                      0               0   0.0138           0.268 
+ 6     6   16000                      0               0   0.0138           0.129 
+ 7     7   16000                      0               0   0.0138           0.0702
+ 8     8   16000                      0               0   0.0138           0.234 
+ 9     9   16000                      0               0   0.0138           0.151 
+10    10   16000                      0               0   0.0138           0.203 
+# ℹ 994 more rows</code></pre>
+</div>
+</div>
+<p>La serie completa se divide en cuatro tramos consecutivos, uno debajo de otro. La escala vertical es común para poder comparar el nivel cerrado al comienzo y al final.</p>
+<div class="cell my-4 page-columns page-full">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/dplyr/man/mutate.html">mutate</a></span><span class="op">(</span></span>
+<span>    <span class="co"># Los intervalos se crean solo para organizar los paneles del gráfico.</span></span>
+<span>    <span class="co"># El último incluye 254 muestras para no dejar cuatro aisladas.</span></span>
+<span>    interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html">cut</a></span><span class="op">(</span></span>
+<span>      <span class="va">time</span>,</span>
+<span>      breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">250</span>, <span class="fl">500</span>, <span class="fl">750</span>, <span class="va">n</span><span class="op">)</span>,</span>
+<span>      labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Muestras 1-250"</span>, <span class="st">"Muestras 251-500"</span>,</span>
+<span>                 <span class="st">"Muestras 501-750"</span>, <span class="st">"Muestras 751-1004"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_path.html">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">observed_current</span>, colour <span class="op">=</span> <span class="st">"Serie observada"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/geom_path.html">geom_step</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">assigned</span>, colour <span class="op">=</span> <span class="st">"Nivel asignado"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span></span>
+<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Serie observada"</span> <span class="op">=</span> <span class="st">"#a0a6aa"</span>, <span class="st">"Nivel asignado"</span> <span class="op">=</span> <span class="st">"#316d69"</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">interval</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/ggplot2/man/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Muestra"</span>, y <span class="op">=</span> <span class="st">"Valor registrado"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display page-columns page-full">
+<div id="fig-reconstructed-current" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Serie completa en cuatro paneles verticales; el nivel cerrado observado desciende mientras el nivel estimado permanece fijo.">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-reconstructed-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
+<img src="index-es_files/figure-html/fig-reconstructed-current-1.svg" class="img-fluid figure-img column-screen-inset" style="width:100.0%" alt="Serie completa en cuatro paneles verticales; el nivel cerrado observado desciende mientras el nivel estimado permanece fijo.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-reconstructed-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;6: Señal observada y niveles asignados en cuatro tramos de la serie completa.
+</figcaption></figure>
+</div>
+</div>
+</div>
+<p>Los saltos grandes quedan identificados, pero el nivel bajo del modelo es constante y la banda inferior de la señal no lo parece. Una buena separación de estados no garantiza que el supuesto de ruido independiente y niveles fijos sea adecuado.</p>
+<p>Lo que simplifica el trabajo es poder describir el proceso mediante sus dependencias: cómo cambia el estado del canal, cómo se genera una medición dado ese estado y qué distribuciones a priori se asignan a los parámetros. Con esa especificación y los datos, JAGS, como WinBUGS, construye el esquema de muestreo y obtiene muestras de la posterior conjunta de parámetros y estados. Las posteriores son el resultado del ajuste; no hace falta escribirlas ni derivar a mano cada actualización.</p>
+<p>El motor se encarga del muestreo. Queda de nuestro lado revisar las cadenas, interpretar la incertidumbre y contrastar los supuestos con la señal. Aquí la reconstrucción permite hacer justamente eso: ver los saltos que el modelo explica y el descenso del nivel cerrado que todavía deja fuera.</p>
+</section><section id="referencias" class="level2"><h2 class="anchored" data-anchor-id="referencias">Referencias</h2>
+<ul>
+<li>Kunst, J. (2007). <a href="data/Modelo - no autocor. - sin predic..txt">Archivo original de WinBUGS y sus 1.004 valores</a> — se conserva el código histórico; el análisis lee solo la lista de datos.</li>
+<li>Plummer, M. <a href="https://cran.r-project.org/web/packages/rjags/refman/rjags.html">rjags: Bayesian graphical models using MCMC</a> — interfaz utilizada para compilar el modelo, ejecutar las cadenas y extraer las muestras desde R.</li>
+<li>Stan Development Team. <a href="https://mc-stan.org/docs/stan-users-guide/problematic-posteriors.html#label-switching-in-mixture-models">Intercambio de etiquetas en modelos de mezcla</a> — identificación de los estados al resumir las cadenas.</li>
+<li>Stan Development Team. <a href="https://mc-stan.org/posterior/reference/diagnostics.html">Diagnósticos de MCMC en posterior</a> — Rhat y tamaños efectivos de muestra.</li>
+</ul>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jkunst\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Joshua Kunst · 2026 · Built with <a href="https://quarto.org/">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

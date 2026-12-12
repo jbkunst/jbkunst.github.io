@@ -1,0 +1,26 @@
+<style>
+@font-face {
+  font-family: "Cardo";
+  src: url("fonts/Cardo-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+body.book-post :is(.quarto-title-banner .title, .quarto-title-banner .description,
+                   #quarto-document-content :is(h2, h3, h4, p, li, table, figcaption)) {
+  font-family: var(--blog-font-family);
+}
+body.book-post #title-block-header .title {
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 400;
+}
+body.book-post #title-block-header .quarto-title-banner .description {
+  font-weight: 400;
+}
+body.book-post:not(.landing-page) .quarto-title-banner {
+  border-bottom: 1px solid #e1e1e1;
+}
+body.book-post:not(.landing-page) .nav-footer {
+  border-top: 1px solid #e1e1e1;
+}
+</style>

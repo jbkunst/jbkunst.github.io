@@ -6,8 +6,11 @@
   {
     "listing": "/blog/index.html",
     "items": [
+      "/blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/index-es.html",
+      "/blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/index.html",
       "/blog/posts/2026-12-08-nurburgring-with-highcharter/index.html",
       "/blog/posts/2026-12-04-highcharter-de-vuelta/index.html",
+      "/blog/posts/2026-12-04-testing-highcharter-12-6-01/index.html",
       "/blog/posts/2026-12-04-vibing-with-metro-growth/index.html",
       "/blog/posts/2026-10-29-pib-x13-prophet/index.html",
       "/blog/posts/2026-10-15-gini-income-inequality/index.html",

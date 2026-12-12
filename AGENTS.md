@@ -59,7 +59,7 @@ categories: [R, visualization]
 - Algunos posts mantienen versiones en dos idiomas por decisión editorial; aplicar esta convención cuando se solicite o el post ya tenga traducciones.
 - Conservar `index.qmd` como versión principal y guardar las traducciones en la misma carpeta con un sufijo de idioma, por ejemplo `index-es.qmd`. Quarto debe generar los HTML correspondientes (`index.html`, `index-es.html`); no editarlos a mano.
 - Definir `lang` en cada versión y traducir el texto, los comentarios explicativos y las etiquetas de los gráficos, conservando los mismos datos, método y resultados. Mantener las versiones sincronizadas cuando cambie el análisis.
-- Al comienzo del artículo, antes de la introducción, incluir enlaces recíprocos y discretos para cambiar de idioma, con el nombre del idioma de destino: `Leer en español` / `Read in English`. Para dos idiomas, preferir enlaces simples; usar un selector solo si la cantidad de versiones lo justifica. No usar banderas para representar idiomas.
+- Al comienzo del artículo, antes de la introducción, incluir una navegación discreta `Español · English`: idioma actual destacado y sin enlace, con `aria-current="page"`, y el otro idioma como enlace gris oscuro subrayado al pasar el cursor. Usar las clases nativas de Bootstrap `link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover` y atributos `lang` y `hreflang` en el enlace. Para dos idiomas, preferir enlaces simples; usar un selector solo si la cantidad de versiones lo justifica. No usar banderas para representar idiomas.
 - Enlazar las salidas HTML relativas de la misma carpeta. Mientras ambas versiones sean borradores, usar el atributo nativo de Quarto `data-noresolveinput=""` para que `draft-mode: gone` no elimine el enlace de idioma durante el preview, por ejemplo `[Leer en español](index-es.html){lang=es data-noresolveinput=""}`. Verificar que ambos destinos estén renderizados y que el cambio de idioma funcione en los dos sentidos.
 - Compartir los archivos de datos y recursos propios del post. Al verificar una actualización bilingüe, renderizar únicamente sus versiones afectadas, manteniendo el estado editorial `draft` y las restricciones de alcance de esta guía.
 
@@ -219,6 +219,17 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 - No crear CSS ni JavaScript compartido adicional solo para registrar colores por post; mantener este override pequeño y localizado junto al contenido.
 - No añadir un TOC por defecto. Solo habilitarlo en un post si aporta valor y no perjudica el layout.
 - Evitar CSS por post. Primero intentar resolver el problema mediante YAML y layouts nativos de Quarto.
+
+### Tema paper
+
+- Usar **tema paper** (o **theme paper**), con nombre interno `paper`, para la variante editorial de aspecto de artículo académico. Aplicarla cuando se solicite; es una excepción local a la tipografía y los colores generales del sitio.
+- Identificar explícitamente cada versión que use este tema con `editorial-theme: paper` en su front matter. Esta marca propia del sitio permite localizar los artículos y mantenerlos sincronizados; por sí sola no aplica estilos ni cambia la ejecución. Usarla como criterio de identificación, en lugar de inferir el tema por el chunk `setup`, el nombre del archivo de estilos o una clase CSS.
+- Referencia: `blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/index-es.qmd` y su `book.html`. El nombre `paper` es una convención editorial; por ahora no es un tema instalable ni un valor de `theme:` de Quarto.
+- Mantener fondo blanco en el artículo, navbar, hero, footer y gráficos; texto oscuro y bordes finos y discretos bajo el hero y sobre el footer. Usar Cardo para el texto editorial y las figuras, conservando la fuente monoespaciada del código.
+- Registrar la fuente local y configurar `showtext`, el tema mínimo de ggplot2 y los defaults de los geoms dentro del chunk `setup` con `include: false`. Conservar la licencia junto a la fuente; no añadir una referencia bibliográfica de Cardo solo por usarla.
+- Numerar las figuras con labels `fig-*` y `fig-cap` nativos de Quarto. Mantener el código al ancho del texto y ampliar solo las salidas que lo necesiten con las opciones de columna de Quarto. Elegir la proporción de cada figura según su contenido.
+- El TOC y la redacción siguen siendo decisiones de cada artículo. La apariencia paper no exige una voz académica ni referencias adicionales: conservar únicamente las fuentes que respaldan el contenido.
+- Mantener sincronizados todos los posts que usan el tema `paper`: cuando se cambie una característica del tema en uno, aplicar el mismo cambio a los demás. Los cambios de contenido, análisis o ajustes específicos de una figura siguen siendo locales. Cuando haya varios posts con este tema, centralizar sus estilos y configuración comunes para que exista una sola fuente de verdad, evitando copias que puedan divergir. Revisar el alcance antes de editar y renderizar únicamente los posts afectados según las reglas de esta guía.
 
 ## Renderizado y verificación
 

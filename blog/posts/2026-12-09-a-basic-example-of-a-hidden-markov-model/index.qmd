@@ -2,7 +2,7 @@
 title: A Basic Example of a Hidden Markov Model
 description: Fitting a Bayesian hidden Markov model with JAGS to reconstruct the states of a signal.
 author: Joshua Kunst
-date: 2026-12-09
+date: 2026-12-11
 categories: [R, time-series, Bayesian-statistics, spanish]
 lang: en
 editorial-theme: paper

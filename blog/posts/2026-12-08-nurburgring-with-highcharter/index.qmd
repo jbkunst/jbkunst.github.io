@@ -202,6 +202,7 @@ pieces, so we keep the original names rather than infer a circuit membership.
 
 ```{r}
 #| label: draw-interactive-track
+#| classes: my-4
 #| column: page
 
 forest_green <- "#47714D"
@@ -372,6 +373,7 @@ position and size on subsequent redraws. The interactive track stays on top.
 
 ```{r}
 #| label: draw-track-over-relief
+#| classes: my-4
 #| column: page
 
 relief_map <- track_map |>
@@ -460,6 +462,7 @@ context as we zoom, without building another terrain image.
 
 ```{r}
 #| label: draw-track-over-tiles
+#| classes: my-4
 #| column: page
 
 hcmap(

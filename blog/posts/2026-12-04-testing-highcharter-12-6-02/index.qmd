@@ -121,6 +121,7 @@ simulated_chart <- common |>
 
 ```{r}
 #| label: show-connected-level
+#| classes: my-4
 #| echo: false
 
 simulated_chart
@@ -128,6 +129,7 @@ simulated_chart
 
 ```{r}
 #| label: show-connected-innovations
+#| classes: my-4
 #| column: margin
 #| echo: false
 
@@ -146,6 +148,7 @@ recovering the innovations uses the AR coefficient, 0.75 here.
 
 ```{r}
 #| label: show-connected-change
+#| classes: my-4
 
 common |>
   hc_title(text = "First-order differencing") |>

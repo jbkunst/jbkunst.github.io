@@ -5,6 +5,8 @@ page-layout: full
 body-classes: listing-page
 listing:
   contents: posts
+  exclude:
+    filename: index-es.qmd
   type: grid
   grid-columns: 3
   sort: "date desc"

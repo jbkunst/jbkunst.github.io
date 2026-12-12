@@ -2,7 +2,7 @@
 title: Un ejemplo básico de un modelo oculto de Markov
 description: Ajuste bayesiano de un modelo oculto de Markov con JAGS para reconstruir los estados de una señal.
 author: Joshua Kunst
-date: 2026-12-09
+date: 2026-12-11
 categories: [R, time-series, Bayesian-statistics, spanish]
 lang: es
 editorial-theme: paper

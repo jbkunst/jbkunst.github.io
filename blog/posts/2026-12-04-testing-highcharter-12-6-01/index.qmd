@@ -2,7 +2,7 @@
 title: "Testing new features of highcharter v 12.6 #01"
 description: Four processes, one stream of noise, and a live chart grid.
 author: Joshua Kunst
-date: 2026-12-04
+date: 2026-12-06
 categories: [R, highcharter, time-series, data-visualization]
 lang: en
 draft: false
@@ -238,14 +238,15 @@ hc <- hc |>
   )))
 ```
 
-<button id="pause-shared-processes" type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false">Pause</button>
-
 ```{r}
 #| label: show-live-process-grid
 #| column: page
+#| classes: my-4
 
 hc
 ```
+
+<button id="pause-shared-processes" type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false">Pause</button>
 
 Now the differences are easier to follow. An AR process carries its past
 values forward; an MA(1) carries the last shock. ARMA does both. The shared

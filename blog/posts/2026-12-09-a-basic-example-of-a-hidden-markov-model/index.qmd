@@ -135,7 +135,7 @@ The `observations` table holds the measurements throughout the analysis: `time` 
 #| label: fig-current
 #| fig-cap: Signal preserved in the original file, with 1,004 observations.
 #| classes: my-4
-#| column: screen-inset
+#| column: page
 #| fig-width: 12
 #| fig-asp: 0.28125
 #| fig-alt: A series of 1,004 values, with brief jumps to the high level and a declining lower band.
@@ -441,7 +441,7 @@ trace_long <- draws |>
 #| label: fig-parameter-traces
 #| fig-cap: Traces of the four chains for the model parameters.
 #| classes: my-4
-#| column: screen-inset
+#| column: page
 #| fig-width: 12
 #| fig-asp: 0.5
 #| fig-alt: Four chains for each of the six parameters, compared in separate panels.
@@ -481,7 +481,7 @@ acf_data <- trace_long |>
 #| label: fig-parameter-acf
 #| fig-cap: Parameter autocorrelation within each chain, retaining all post-warmup iterations.
 #| classes: my-4
-#| column: screen-inset
+#| column: page
 #| fig-width: 12
 #| fig-asp: 0.5
 #| fig-alt: ACF of the six parameters in panels, with one line per chain and lags from 1 to 40 iterations.
@@ -503,7 +503,7 @@ The posterior distributions summarize uncertainty about each parameter. Transiti
 #| label: fig-parameter-posteriors
 #| fig-cap: Posterior distributions of transition probabilities, signal levels, and noise.
 #| classes: my-4
-#| column: screen-inset
+#| column: page
 #| fig-width: 12
 #| fig-asp: 0.5
 #| fig-alt: Posterior densities of transition probabilities, the two levels, and noise precision and variance.
@@ -576,7 +576,7 @@ The resulting `open_probabilities` table has one row per measurement. The `n_dra
 #| label: fig-open-probability
 #| fig-cap: Posterior probability of opening at each observation.
 #| classes: my-4
-#| column: screen-inset
+#| column: page
 #| fig-width: 12
 #| fig-asp: 0.28125
 #| fig-alt: Posterior probabilities of opening across the 1,004 observations.
@@ -633,7 +633,7 @@ The full series is split into four consecutive segments, stacked vertically. A c
 #| label: fig-reconstructed-current
 #| fig-cap: Observed signal and assigned levels across four consecutive sections of the full series.
 #| classes: my-4
-#| column: screen-inset
+#| column: page
 #| fig-width: 12
 #| fig-asp: 0.9
 #| fig-alt: The full series in four vertical panels; the observed closed-state level declines while its estimated level stays fixed.

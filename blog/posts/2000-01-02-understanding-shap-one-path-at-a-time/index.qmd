@@ -1,5 +1,5 @@
 ---
-title: Understanding SHAP one path at a time
+title: "[Understanding SHAP one path at a time]{.text-break}"
 description: Build a SHAP explanation from the predictions produced while transforming a background observation into the observation we want to explain.
 author: Joshua Kunst
 date: 2026-08-14
@@ -112,14 +112,17 @@ prediction_x <- predict_model(model, x)
 
 Before doing anything else, let's look at the actual values of the observation.
 
+::: {.column-page .table-responsive}
+
 ```{r}
 #| label: show-observation-to-explain
-#| column: page
 
 x |>
   dplyr::mutate(prediction = prediction_x) |>
   knitr::kable(digits = 4)
 ```
+
+:::
 
 The model gives this observation a probability of `r sprintf("%.1f%%", 100 * prediction_x)`.
 
@@ -189,9 +192,10 @@ are transformed toward the same observation we want to explain.
 
 Now we can put the observation we want to explain, `x`, next to the background observation, `z`.
 
+::: {.column-page .table-responsive}
+
 ```{r}
 #| label: compare-target-and-background
-#| column: page
 
 comparison <- dplyr::bind_rows(
   target = x,
@@ -204,6 +208,8 @@ comparison$prediction <- predict_model(model, comparison)
 comparison |>
   knitr::kable(digits = 4)
 ```
+
+:::
 
 We have two rows, two sets of values and two model predictions. Instead of jumping directly from `z` to `x`, let's move from one to the other one variable at a time.
 
@@ -253,14 +259,17 @@ path_1$prediction <- predict_model(model, path_1)
 
 If we display the columns in the same order in which they were introduced, the construction has a staircase-like shape. At each row, one more value has moved from `z` to `x`.
 
+::: {.column-page .table-responsive}
+
 ```{r}
 #| label: show-first-path
-#| column: page
 
 path_1 |>
   dplyr::select(step, changed, dplyr::all_of(order_1), prediction) |>
   knitr::kable(digits = 4)
 ```
+
+:::
 
 The model does not know anything about SHAP here. It simply predicts ten observations.
 
@@ -268,6 +277,7 @@ Because only one variable changes between consecutive rows, the difference betwe
 
 ```{r}
 #| label: calculate-first-path-contributions
+#| classes: table-responsive
 
 contributions_1 <- path_1 |>
   dplyr::transmute(
@@ -310,19 +320,23 @@ path_2$prediction <- predict_model(model, path_2)
 
 Again, the first row is exactly `z` and the last row is exactly `x`, but the observations in between are different.
 
+::: {.column-page .table-responsive}
+
 ```{r}
 #| label: show-second-path
-#| column: page
 
 path_2 |>
   dplyr::select(step, changed, dplyr::all_of(order_2), prediction) |>
   knitr::kable(digits = 4)
 ```
 
+:::
+
 And therefore the intermediate changes can also be different.
 
 ```{r}
 #| label: compare-path-contributions
+#| classes: table-responsive
 
 contributions_2 <- path_2 |>
   dplyr::transmute(
@@ -408,6 +422,7 @@ The SHAP approximation is simply their average.
 
 ```{r}
 #| label: summarize-shap-values
+#| classes: table-responsive
 
 shap_values <- trace |>
   dplyr::summarise(
@@ -439,9 +454,13 @@ one prediction into contributions from individual variables.[^dalex-guide]
 
 For any single path, the contributions are consecutive differences:
 
+::: {.overflow-auto}
+
 $$
 [p(s_1)-p(s_0)] + [p(s_2)-p(s_1)] + \cdots + [p(x)-p(s_{p-1})].
 $$
+
+:::
 
 Everything in the middle cancels, leaving
 
@@ -459,6 +478,7 @@ We can check that directly.
 
 ```{r}
 #| label: verify-shap-reconstruction
+#| classes: table-responsive
 
 background_mean <- mean(predict_model(model, background))
 reconstructed <- background_mean + sum(shap_values$shap)

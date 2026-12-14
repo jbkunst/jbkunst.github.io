@@ -1,11 +1,12 @@
 ---
-title: Quarto layout test
-description: A small layout playground with ggplot2 and examples from the Highcharter articles.
+title: Quarto post example
+description: The blog's visual reference for typography, spacing, figures and interactive widgets.
 author: Joshua Kunst
 date: 2000-01-01
 date-modified: 2026-12-04
 categories: [dont-forget]
 image: images/preview.jpg
+toc: true
 ---
 
 ```{r}
@@ -13,12 +14,33 @@ image: images/preview.jpg
 #| include: false
 
 source("blog/_R/post_setup.R")
-install_missing_packages(c("dplyr", "ggplot2", "highcharter", "palmerpenguins"))
+install_missing_packages(c("dplyr", "ggplot2", "highcharter", "palmerpenguins", "readr"))
 ```
 
-This is the site's little Quarto playground. Let's borrow a few interesting
+This post is the blog's visual reference for typography, line spacing,
+figure widths, and the space around charts and widgets. Shared visual
+changes are checked here before being applied to other posts.
+
+Let's borrow a few interesting
 examples from the Highcharter articles and give them different spaces:
-penguins, Pokémon, a Sankey, a sparkline, a heatmap and a map.
+penguins, Pokémon, an annotated elevation profile, a sparkline, a heatmap and a map.
+
+## Typography
+
+IBM Plex Sans carries the article text: regular, **bold**, and *italic*.
+The charts use the same family, with light titles at weight 300.
+Inline code such as `mean(values)` uses IBM Plex Mono, as do code blocks
+and their printed output.
+
+```{r}
+#| label: typography-code-sample
+
+# Strings, numbers, operators, and comments in IBM Plex Mono.
+label <- "A small typography sample"
+values <- c(0.25, 1.5, 3.75)
+
+sprintf("%s: mean = %.2f", label, mean(values))
+```
 
 ## Prepare once
 
@@ -40,7 +62,10 @@ species_colors <- c("#00838F", "#D84315", "#6A1B9A")
 p <- ggplot(birds, aes(bill_length_mm, bill_depth_mm, color = species)) +
   geom_point(alpha = .65) +
   scale_color_manual(values = species_colors) +
-  labs(x = "Bill length (mm)", y = "Bill depth (mm)", color = "Species") +
+  labs(
+    title = "Penguin bill measurements",
+    x = "Bill length (mm)", y = "Bill depth (mm)", color = "Species"
+  ) +
   theme(legend.position = "bottom")
 
 hc <- hchart(
@@ -48,10 +73,19 @@ hc <- hchart(
   hcaes(x = bill_length_mm, y = bill_depth_mm, group = species)
 ) |>
   hc_colors(species_colors) |>
+  hc_title(text = "Penguin bill measurements") |>
   hc_xAxis(title = list(text = "Bill length (mm)")) |>
   hc_yAxis(title = list(text = "Bill depth (mm)")) |>
   hc_legend(align = "center", verticalAlign = "bottom") |>
-  hc_size(height = 300)
+  hc_size(height = 500) |>
+  # Match the default ggplot2 canvas (7:5), including at narrower widths.
+  hc_chart(height = "71.43%", events = list(render = JS("function () {
+    var height = Math.round(this.chartWidth * 5 / 7);
+    this.renderTo.style.height = height + 'px';
+    if (Math.abs(this.chartHeight - height) > 1) {
+      this.setSize(null, height, false);
+    }
+  }")))
 ```
 
 ## Body
@@ -60,6 +94,7 @@ Start with the ordinary text width. Try a tooltip and toggle a species.
 
 ```{r}
 #| label: show-widget-body
+#| classes: my-4
 #| column: body
 
 hc
@@ -67,6 +102,7 @@ hc
 
 ```{r}
 #| label: fig-body
+#| classes: my-4
 #| column: body
 #| fig-cap: The same observations with ggplot2, at body width.
 #| fig-alt: Penguin bill measurements grouped by species.
@@ -80,8 +116,7 @@ Give the [Pokémon treemap](https://jkunst.com/highcharter/articles/drilldown.ht
 more room with `column: page`. Click a type, then use the breadcrumbs to return.
 
 ```{r}
-#| label: show-widget-page
-#| column: page
+#| label: prepare-pokemon-treemap
 
 counts <- pokemon |>
   count(type_1, type_2, name = "n") |>
@@ -96,7 +131,7 @@ nodes <- lapply(nodes, function(node) {
   node
 })
 
-hchart(
+pokemon_chart <- hchart(
   nodes, type = "treemap", name = "Pokémon",
   allowTraversingTree = TRUE, layoutAlgorithm = "squarified",
   levelIsConstant = FALSE,
@@ -105,28 +140,110 @@ hchart(
   hc_size(height = 360)
 ```
 
+```{r}
+#| label: show-widget-page
+#| column: page
+#| classes: my-4
+
+pokemon_chart
+```
+
 ## Screen inset
 
-The illustrative teams from [Chart types](https://jkunst.com/highcharter/articles/chart-types.html)
-make a wide Sankey. Link widths represent team headcounts.
+The [annotation example from Highcharter](https://jkunst.com/highcharter/articles/data-helpers.html#annotation-labels)
+uses the elevation profile of stage 8 of the 2017 Tour de France.
+An area chart gives the terrain a continuous silhouette, while annotations
+identify towns, summits, and climbs. This long profile benefits from
+`column: screen-inset`.
+
+The [local CSV](data/tour-2017-stage-8.csv) is copied from that example.
+Each row gives distance in kilometres and elevation in metres.
+
+```{r}
+#| label: prepare-stage-profile
+
+stage <- readr::read_csv(
+  "blog/posts/2000-01-01-quarto-post-example/data/tour-2017-stage-8.csv",
+  show_col_types = FALSE
+)
+
+towns <- tibble::tribble(
+  ~x, ~y, ~text,
+  27.98, 255, "Arbois",
+  45.5, 611, "Montrond",
+  63, 651, "Mont-sur-Monnet",
+  84, 789, "Bonlieu",
+  129.5, 382, "Chassal",
+  159, 443, "Saint-Claude"
+)
+
+summits <- tibble::tribble(
+  ~x, ~y, ~text,
+  101.44, 1026, "Col de la Joux",
+  138.5, 748, "Côte de Viry",
+  176.4, 1202, "Montée de la Combe<br>de Laisia Les Molunes"
+)
+
+climbs <- tibble::tribble(
+  ~x, ~y, ~text,
+  96.2, 783, "6.1 km · 4.6%",
+  134.5, 540, "7.6 km · 5.2%",
+  172.2, 925, "11.7 km · 6.4%"
+)
+```
+
+`data_to_annotation_labels()` converts each table's `x`, `y`, and `text`
+columns into labels anchored to the chart coordinates. Give each group a
+different placement so the route remains readable.
+
+```{r}
+#| label: prepare-annotated-area
+
+stage_chart <- hchart(
+  stage, "area", hcaes(x = distance, y = elevation),
+  name = "Elevation", fillOpacity = .22, lineWidth = 1.5
+) |>
+  hc_title(text = "Tour de France 2017 · Stage 8") |>
+  hc_subtitle(text = "Towns, summits and climbs along the route") |>
+  hc_xAxis(title = list(text = "Distance (km)"), min = 0, max = 187.8) |>
+  hc_yAxis(title = list(text = "Elevation (m)"), min = 0, max = 1400) |>
+  hc_legend(enabled = FALSE) |>
+  hc_plotOptions(series = list(marker = list(enabled = FALSE))) |>
+  hc_tooltip(
+    headerFormat = "<b>{point.x:.1f} km</b><br>",
+    pointFormat = "Elevation: {point.y:,.0f} m"
+  ) |>
+  hc_add_annotation(
+    labels = data_to_annotation_labels(towns),
+    labelOptions = list(
+      verticalAlign = "top", y = 14,
+      backgroundColor = "rgba(255,255,255,0.9)", borderWidth = 0,
+      style = list(color = "#37474F", fontSize = "11px")
+    )
+  ) |>
+  hc_add_annotation(
+    labels = data_to_annotation_labels(summits),
+    labelOptions = list(y = -35, style = list(fontSize = "11px"))
+  ) |>
+  hc_add_annotation(
+    labels = data_to_annotation_labels(climbs),
+    labelOptions = list(
+      shape = "connector", align = "right", x = -60, y = -48,
+      allowOverlap = TRUE,
+      style = list(fontSize = "11px")
+    )
+  ) |>
+  # Keep annotation spacing on small screens by scrolling inside the widget.
+  hc_chart(scrollablePlotArea = list(minWidth = 1100)) |>
+  hc_size(height = 420)
+```
 
 ```{r}
 #| label: show-widget-screen-inset
 #| column: screen-inset
+#| classes: my-4
 
-teams <- tibble::tribble(
-  ~from,    ~to,      ~weight,
-  "Studio", "Design", 12,
-  "Studio", "Build",  18,
-  "Design", "Web",     7,
-  "Design", "Print",   5,
-  "Build",  "Apps",   10,
-  "Build",  "Data",    5,
-  "Build",  "Tools",   3
-)
-
-hchart(teams, "sankey", name = "People") |>
-  hc_size(height = 300)
+stage_chart
 ```
 
 ## Margin
@@ -136,6 +253,7 @@ also works in a small margin. Here `LakeHuron` becomes a sparkline.
 
 ```{r}
 #| label: show-widget-margin
+#| classes: my-4
 #| column: margin
 
 hchart(LakeHuron, name = "Lake level") |>
@@ -156,6 +274,7 @@ For comparison, keep the static figure in the body and move only its caption.
 
 ```{r}
 #| label: fig-margin-caption
+#| classes: my-4
 #| cap-location: margin
 #| fig-cap: Only this caption goes into the margin; the figure stays in the body.
 #| fig-alt: The same penguin scatterplot with its caption in the margin.
@@ -180,6 +299,7 @@ heat_colors <- c("#000004", "#56106E", "#BB3754", "#F98C0A", "#FCFFA4")
 
 ```{r}
 #| label: compare-static-panel
+#| classes: my-4
 
 ggplot(cells, aes(x, y, fill = value)) +
   geom_tile() +
@@ -189,6 +309,7 @@ ggplot(cells, aes(x, y, fill = value)) +
 
 ```{r}
 #| label: compare-interactive-panel
+#| classes: my-4
 
 hchart(cells, "heatmap") |>
   hc_colorAxis(min = -2, max = 2, stops = color_stops(colors = heat_colors)) |>
@@ -219,8 +340,7 @@ japan$features <- lapply(japan$features, function(feature) {
 ```
 
 ```{r}
-#| label: show-map-page
-#| column: page
+#| label: prepare-japan-map
 
 roads <- tibble::tribble(
   ~prefecture, ~road,
@@ -232,7 +352,7 @@ roads <- tibble::tribble(
 ) |>
   mutate(selected = 1)
 
-hcmap(
+japan_chart <- hcmap(
   japan, data = roads, value = "selected",
   joinBy = c("name", "prefecture"),
   nullColor = "#ECEFF1", borderColor = "#879392", borderWidth = .5
@@ -244,6 +364,14 @@ hcmap(
   hc_mapNavigation(enabled = TRUE, enableMouseWheelZoom = FALSE) |>
   hc_tooltip(headerFormat = "", pointFormat = "<b>{point.name}</b><br>{point.road}") |>
   hc_size(height = 360)
+```
+
+```{r}
+#| label: show-map-page
+#| column: page
+#| classes: my-4
+
+japan_chart
 ```
 
 ## Options to try
@@ -259,6 +387,13 @@ Change a chunk's `column` and render again. The grid stays shared with the blog.
 | `screen-inset` | Window width with padding |
 | `screen` | Full window width |
 | `margin` | Beside the text |
+
+These widths control how much horizontal space an output can use. Start with
+`body`, then widen a chart when its labels or structure need more room.
+
+Placement is a separate choice: a caption can sit in the margin while its
+figure stays in the body. The options below let us adjust individual outputs
+or arrange a pair for comparison.
 
 | Option | Try it on |
 |:--|:--|
@@ -281,6 +416,7 @@ Content here.
 - Quarto. [Article layout](https://quarto.org/docs/authoring/article-layout.html) — the column and margin options tested here.
 - Horst, A., Hill, A., and Gorman, K. [palmerpenguins](https://allisonhorst.github.io/palmerpenguins/) — the penguin measurements.
 - Kunst, J. [Drilldown](https://jkunst.com/highcharter/articles/drilldown.html) — the Pokémon hierarchy.
-- Kunst, J. [Chart types](https://jkunst.com/highcharter/articles/chart-types.html) — the illustrative teams and heatmap grid.
+- Kunst, J. [Prepare chart data with data helpers](https://jkunst.com/highcharter/articles/data-helpers.html#annotation-labels) — the Tour de France elevation profile and annotation tables, copied locally from the vignette's CSV.
+- Kunst, J. [Chart types](https://jkunst.com/highcharter/articles/chart-types.html) — the illustrative heatmap grid.
 - Kunst, J. [hchart Function](https://jkunst.com/highcharter/articles/hchart.html) — the time-series method used for Lake Huron.
 - Kunst, J. [Maps](https://jkunst.com/highcharter/articles/maps.html) — the highlighted Japanese prefectures and their roads.

@@ -235,6 +235,8 @@ same resources, but their pairwise gaps reveal very different inequality.
 There is another way to read the same formula: the average absolute income
 difference divided by twice the average income.
 
+::: {.overflow-auto}
+
 $$
 G
 =\frac{\displaystyle\frac{1}{n^2}\sum_{i=1}^{n}\sum_{j=1}^{n}|y_i-y_j|}
@@ -244,6 +246,8 @@ G
 \qquad
 \bar y=\frac{1}{n}\sum_{i=1}^{n}y_i.
 $$
+
+:::
 
 Here $y_i$ is person $i$'s income, $n$ is the number of people, and $\bar y$
 is the average income, assumed positive. The average difference is taken over

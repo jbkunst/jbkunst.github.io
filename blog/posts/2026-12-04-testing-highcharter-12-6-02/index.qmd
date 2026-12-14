@@ -5,7 +5,6 @@ author: Joshua Kunst
 date: 2026-12-13
 categories: [R, highcharter, time-series, data-visualization]
 lang: en
-draft: false
 image: images/preview.svg
 image-alt: Four schematic cards with two line charts, a pie and columns, tilted clockwise over purple; simplified shapes represent linked views rather than the article data.
 ---

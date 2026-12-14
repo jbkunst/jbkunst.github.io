@@ -1,6 +1,6 @@
 ---
 title: "Testing new features of highcharter v 12.6 #02"
-description: Four separate charts sharing tooltips, zoom and legend visibility.
+description: An AR(1) walkthrough followed by a dashboard with linked hover, zoom and legends.
 author: Joshua Kunst
 date: 2026-12-13
 categories: [R, highcharter, time-series, data-visualization]
@@ -17,17 +17,191 @@ image-alt: Four schematic cards with two line charts, a pie and columns, tilted 
 #| include: false
 
 source("blog/_R/post_setup.R")
-install_missing_packages(c("highcharter"))
+install_missing_packages(c("highcharter", "dplyr", "tibble", "htmltools"))
 set_plot_accent_color("#6467CC")
 dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-02/images", showWarnings = FALSE)
 ```
 
 In [#01](../2026-12-04-testing-highcharter-12-6-01/index.qmd), the panels lived
-inside one chart. Now let's connect four separate widgets, following the
-[connected charts example](https://jkunst.com/highcharter/articles/connected-charts.html)
-from the package site. This time the legends join in too.
+inside one chart. Here we'll use `hc_connect()` to connect separate widgets
+as they appear through the article: a main series, a small companion in the
+right margin, and its first differences a little further down.
 
-## Two groups over time
+Then we'll bring four different views together in a compact dashboard and
+connect their legends too.
+
+## A short AR(1) example
+
+Let's use $X_t = 0.75 X_{t-1} + \varepsilon_t$ with $X_0 = 0$. We'll choose
+30 small innovations by hand. These are illustrative values, not
+observed data or a random sample. Uneven changes and occasional larger
+innovations give the series an irregular path without a repeating cycle.
+
+```{r}
+#| label: prepare-short-autoregressive-series
+#| message: false
+
+library(highcharter)
+library(dplyr)
+
+phi <- .75
+initial_value <- 0
+innovations <- c(
+  .4, .2, -.12, .27, .05, -.38, .14, -.08, -.32, .06,
+  .02, .19, .43, -.16, .08, -.04, -.31, -.09, .17, -.26,
+  .03, .11, .36, -.07, .18, -.22, .04, -.12, .29, .06
+)
+
+# Recursive filtering applies X(t) = phi * X(t - 1) + innovation(t).
+level <- as.numeric(stats::filter(
+  innovations,
+  filter = phi,
+  method = "recursive",
+  init = initial_value
+))
+
+series_data <- tibble::tibble(
+  time = seq_along(level),
+  level = level,
+  innovation = innovations
+)
+```
+
+Each row is one step. The innovation adds a new contribution, while the
+coefficient carries part of the previous level forward.
+
+## Connect once
+
+All three widgets will use the same `time` column. `hc_connect()` matches the
+exact numeric X value, so observation 4 stays observation 4 in every chart.
+The group name `"ar1"` connects the widgets; `"hover"` shares tooltips and
+crosshairs, and `"zoom"` shares horizontal ranges and reset buttons.
+
+```{r}
+#| label: define-ar1-chart-defaults
+
+common <- highchart() |>
+  hc_chart(zooming = list(type = "x")) |>
+  hc_xAxis(
+    title = list(text = "Observation"), crosshair = TRUE, tickInterval = 5
+  ) |>
+  hc_legend(enabled = FALSE) |>
+  # Keep external tooltips above the article's margin and chart containers.
+  hc_tooltip(
+    shared = TRUE, table = TRUE, valueDecimals = 3,
+    outside = TRUE, style = list(zIndex = 10000)
+  ) |>
+  hc_plotOptions(series = list(
+    # Disabling regular markers alone still allows a marker on hover.
+    marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
+    states = list(hover = list(halo = list(size = 0), lineWidthPlus = 0))
+  )) |>
+  hc_connect("ar1", sync = c("hover", "zoom")) |>
+  hc_size(height = 250)
+```
+
+`list_parse(keep_names = FALSE)` turns the selected columns into `[x, y]`
+pairs. Selecting `time` first gives each widget the same X coordinates.
+
+```{r}
+#| label: prepare-main-series
+
+level_chart <- common |>
+  hc_title(text = "AR(1) series") |>
+  hc_yAxis(title = list(text = "X(t)")) |>
+  hc_add_series(
+    data = series_data |>
+      select(time, level) |>
+      list_parse(keep_names = FALSE),
+    type = "line", name = "AR(1)", id = "level"
+  )
+```
+
+## Prepare the companion charts
+
+Now prepare the two companion charts. The innovation chart uses the same
+group, with a smaller height. Its tooltip can extend beyond
+the small widget so the value stays readable.
+
+```{r}
+#| label: prepare-companion-charts
+
+innovation_chart <- common |>
+  hc_title(text = "Innovations", style = list(fontSize = "13px")) |>
+  hc_yAxis(title = list(text = "Innovation")) |>
+  hc_size(height = 180) |>
+  hc_add_series(
+    data = series_data |>
+      select(time, innovation) |>
+      list_parse(keep_names = FALSE),
+    type = "line", name = "Innovation", id = "innovation"
+  )
+
+# Use the known initial value so the first difference exists at observation 1.
+series_data <- series_data |>
+  mutate(change = level - lag(level, default = initial_value))
+
+change_chart <- common |>
+  hc_title(text = "First differences") |>
+  hc_yAxis(title = list(text = "Change")) |>
+  hc_add_series(
+    data = series_data |>
+      select(time, change) |>
+      list_parse(keep_names = FALSE),
+    type = "line", name = "First difference", id = "change"
+  )
+```
+
+## The series and its innovations
+
+Start with the main series. Hover over a point to inspect its value.
+
+```{r}
+#| label: show-main-series
+#| classes: my-4
+#| echo: false
+
+level_chart
+```
+
+Now look at the small chart on the right. It contains the 30 innovations
+we supplied. The shared cursor follows the same observation even though this
+widget has a different size and its own vertical scale.
+
+```{r}
+#| label: show-margin-innovations
+#| column: margin
+#| classes: my-4
+#| echo: false
+
+innovation_chart
+```
+
+An innovation is not the same as a first difference. For this model,
+$\varepsilon_t = X_t - 0.75 X_{t-1}$, whereas the first difference subtracts
+the whole previous level: $\Delta X_t = X_t - X_{t-1}$.
+
+That gives $\Delta X_t = -0.25 X_{t-1} + \varepsilon_t$. At observation 2,
+for example, the innovation is 0.2, but the level moves from 0.4 to 0.5:
+the first difference is only 0.1.
+
+```{r}
+#| label: show-first-differences
+#| classes: my-4
+#| echo: false
+
+change_chart
+```
+
+Hover over observation 2 to compare all three values. Drag horizontally in
+any chart to zoom; resetting the zoom in one resets the others. The widgets
+remain connected across separate chunks, including the small one in the margin.
+
+## A dashboard with connected legends
+
+Now let's add the [example from the package site](https://jkunst.com/highcharter/articles/connected-charts.html).
+It uses a separate group, `"lung-deaths"`, so these four widgets connect to each
+other without affecting the AR(1) example above.
 
 We'll use `mdeaths` and `fdeaths`, two monthly series included with R: deaths
 from bronchitis, emphysema and asthma in the United Kingdom, from 1974 to 1979.
@@ -37,8 +211,6 @@ changes, then summarize the same observations with a pie and columns.
 ```{r}
 #| label: prepare-monthly-data
 #| message: false
-
-library(highcharter)
 
 men <- datasets::mdeaths
 women <- datasets::fdeaths
@@ -72,7 +244,7 @@ The leading `NA` keeps the first difference aligned with its original month.
 Both views use the same series IDs and colors. Those IDs will also connect
 their legend entries to the summary charts.
 
-## Connect hover, zoom and legends
+### Prepare the linked time series
 
 Give the line charts the same group and enable the three interactions.
 `zooming` enables the drag gesture; `"zoom"` in `sync` shares its range.
@@ -95,7 +267,7 @@ base <- highchart() |>
   ) |>
   hc_legend(enabled = TRUE) |>
   hc_connect("lung-deaths", sync = c("hover", "zoom", "legend")) |>
-  hc_size(height = 320)
+  hc_size(height = 300)
 ```
 
 ```{r}
@@ -116,31 +288,11 @@ changes <- base |>
   add_groups(first_difference(men), first_difference(women))
 ```
 
-Hover over a month to compare both groups. Drag horizontally to zoom into a
-period in both charts, then reset either chart to restore the full range.
+The two line charts retain their own vertical scales. January 1974 has no
+previous month in these data, so its difference is missing and there is no
+matching tooltip to show in that chart.
 
-```{r}
-#| label: show-monthly-levels
-#| classes: my-4
-#| echo: false
-
-levels
-```
-
-The second widget keeps its own vertical scale. It shows how much the count
-changed, rather than how many deaths occurred. January 1974 has no previous
-month in these data, so its difference is missing and there is no matching
-tooltip to show in this chart.
-
-```{r}
-#| label: show-monthly-changes
-#| classes: my-4
-#| echo: false
-
-changes
-```
-
-## Share the legends with a pie and columns
+### Prepare the summaries
 
 Now sum each group across the entire period. These two summaries have no
 monthly axis, so they share only `"legend"` with the line charts.
@@ -150,6 +302,8 @@ Using the same names or colors is not enough to establish that connection.
 
 ```{r}
 #| label: prepare-summary-charts
+#| code-fold: true
+#| code-summary: "Prepare the pie and columns"
 
 total_men <- sum(as.numeric(men))
 total_women <- sum(as.numeric(women))
@@ -179,7 +333,7 @@ pie <- highchart() |>
   hc_tooltip(valueDecimals = 0) |>
   hc_legend(enabled = TRUE) |>
   hc_connect("lung-deaths", sync = "legend") |>
-  hc_size(height = 340)
+  hc_size(height = 300)
 
 columns <- highchart() |>
   hc_chart(type = "column") |>
@@ -191,7 +345,7 @@ columns <- highchart() |>
   hc_tooltip(shared = TRUE, table = TRUE, valueDecimals = 0) |>
   hc_legend(enabled = TRUE) |>
   hc_connect("lung-deaths", sync = "legend") |>
-  hc_size(height = 340)
+  hc_size(height = 300)
 ```
 
 Click **Men** or **Women** in any legend: the matching group disappears from
@@ -199,34 +353,24 @@ all four widgets. Click again to bring it back. With one group hidden, the
 remaining visible slice fills the pie. Clicking a slice itself selects it
 only in that pie; selection is not synchronized.
 
-::: {.grid}
-::: {.g-col-12 .g-col-md-6}
-
 ```{r}
-#| label: show-share-summary
+#| label: show-connected-dashboard
+#| column: screen-inset
 #| classes: my-4
-#| echo: false
 
-pie
+# Keep the widgets together; the shared group handles their interactions.
+htmltools::div(
+  class = "grid gap-3",
+  htmltools::div(class = "g-col-12 g-col-md-6", levels),
+  htmltools::div(class = "g-col-12 g-col-md-6", changes),
+  htmltools::div(class = "g-col-12 g-col-md-6", pie),
+  htmltools::div(class = "g-col-12 g-col-md-6", columns)
+)
 ```
 
-:::
-::: {.g-col-12 .g-col-md-6}
-
-```{r}
-#| label: show-total-summary
-#| classes: my-4
-#| echo: false
-
-columns
-```
-
-:::
-:::
-
-Each widget still owns its data, axes and legend. The shared group connects
-the interactions across these separate Quarto chunks. The summaries stack on
-small screens; their connection does not depend on where we place them.
+Hover over a month or drag to zoom in either line chart. Click a legend entry
+in any of the four views to compare the same group everywhere. The grid uses
+the page width to keep these views close; on a phone, the charts stack.
 
 ```{r}
 #| label: generate-connected-charts-preview

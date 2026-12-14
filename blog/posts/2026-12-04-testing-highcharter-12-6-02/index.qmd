@@ -1,206 +1,254 @@
 ---
 title: "Testing new features of highcharter v 12.6 #02"
-description: Two charts that share hover and horizontal zoom.
+description: Four separate charts sharing tooltips, zoom and legend visibility.
 author: Joshua Kunst
-date: 2026-12-04
+date: 2026-12-13
 categories: [R, highcharter, time-series, data-visualization]
 lang: en
-draft: true
-image: images/preview.png
-image-alt: Two simulated series with a common observation highlighted in both panels.
+draft: false
+image: images/preview.svg
+image-alt: Four schematic cards with two line charts, a pie and columns, tilted clockwise over purple; simplified shapes represent linked views rather than the article data.
 ---
 
-<script>document.body.style.setProperty("--blog-background", "#00838F")</script>
+<script>document.body.style.setProperty("--blog-background", "#6467CC")</script>
 
 ```{r}
 #| label: setup
 #| include: false
 
 source("blog/_R/post_setup.R")
-install_missing_packages(c("highcharter", "dplyr", "tibble", "ggplot2"))
-set_plot_accent_color("#00838F")
+install_missing_packages(c("highcharter"))
+set_plot_accent_color("#6467CC")
 dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-02/images", showWarnings = FALSE)
 ```
 
-In [#01](../2026-12-04-testing-highcharter-12-6-01/index.qmd), four panels lived
-inside a single chart. Now I want two separate charts to move together.
+In [#01](../2026-12-04-testing-highcharter-12-6-01/index.qmd), the panels lived
+inside one chart. Now let's connect four separate widgets, following the
+[connected charts example](https://jkunst.com/highcharter/articles/connected-charts.html)
+from the package site. This time the legends join in too.
 
-One will show a simulated AR(1) series, $X_t = 0.75 X_{t-1} + \varepsilon_t$.
-The other will show its first difference, $\Delta X_t = X_t - X_{t-1}$. When something catches my eye in one chart,
-I'd like to find the same observation in the other. That's the little test
-for `hc_connect()`.
+## Two groups over time
 
-## Simulate an AR(1) process and difference it
-
-Let's simulate an AR(1) process and calculate its first difference. We'll
-start both charts at observation 2, where that first change is defined.
+We'll use `mdeaths` and `fdeaths`, two monthly series included with R: deaths
+from bronchitis, emphysema and asthma in the United Kingdom, from 1974 to 1979.
+There are 72 months for each group. We'll compare their levels and monthly
+changes, then summarize the same observations with a pie and columns.
 
 ```{r}
-#| label: prepare-level-and-change
+#| label: prepare-monthly-data
+#| message: false
 
 library(highcharter)
-library(dplyr)
-library(ggplot2)
 
-set.seed(12602)
-level_values <- as.numeric(arima.sim(model = list(ar = .75), n = 300))
-data <- tibble::tibble(
-  time = seq_along(level_values)[-1],
-  level = level_values[-1],
-  change = diff(level_values),
-  # Recover the innovations from the known simulation coefficient.
-  innovation = level_values[-1] - .75 * head(level_values, -1)
-)
-head(data)
+men <- datasets::mdeaths
+women <- datasets::fdeaths
+
+first_difference <- function(x) {
+  stats::ts(
+    c(NA_real_, diff(as.numeric(x))),
+    start = stats::start(x),
+    frequency = stats::frequency(x)
+  )
+}
+
+# Reuse explicit IDs and colors across the different views.
+add_groups <- function(hc, men, women) {
+  hc |>
+    hc_add_series(
+      data = men,
+      id = "men",
+      name = "Men",
+      color = "#6467CC"
+    ) |>
+    hc_add_series(
+      data = women,
+      id = "women",
+      name = "Women",
+      color = "#D55E00"
+    )
+}
 ```
+The leading `NA` keeps the first difference aligned with its original month.
+Both views use the same series IDs and colors. Those IDs will also connect
+their legend entries to the summary charts.
 
-The shared time index matters: `hc_connect()` matches points by their exact
-numeric X value. Matching points describe the same observation, even though
-their Y values mean different things.
+## Connect hover, zoom and legends
 
-## Connect the widgets
-
-Both charts need the same group name and the interactions we want to share.
-Here those are hover and horizontal zoom. The group name is just an arbitrary,
-non-empty string: `"ar1"` is enough, as long as it is the same in every widget.
-Each chart keeps its own vertical scale and its own data.
-
-For the series data, select the time column first and the values second.
-`list_parse(keep_names = FALSE)` converts each row to an unnamed `[x, y]`
-pair, so the original column names do not matter.
+Give the line charts the same group and enable the three interactions.
+`zooming` enables the drag gesture; `"zoom"` in `sync` shares its range.
 
 ```{r}
 #| label: define-connected-chart-defaults
 
-common <- highchart() |>
-  hc_chart(zooming = list(type = "x")) |>
-  hc_xAxis(title = list(text = "Observation"), crosshair = TRUE) |>
-  hc_legend(enabled = FALSE) |>
-  hc_tooltip(shared = TRUE, table = TRUE, valueDecimals = 2) |>
-  hc_connect("ar1", sync = c("hover", "zoom")) |>
+base <- highchart() |>
+  hc_chart(type = "line", zooming = list(type = "x")) |>
+  hc_xAxis(type = "datetime", crosshair = TRUE) |>
+  hc_tooltip(
+    shared = TRUE, table = TRUE, valueDecimals = 0,
+    outside = TRUE, style = list(zIndex = 10000)
+  ) |>
+  hc_plotOptions(
+    series = list(
+      animation = FALSE,
+      marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE)))
+    )
+  ) |>
+  hc_legend(enabled = TRUE) |>
+  hc_connect("lung-deaths", sync = c("hover", "zoom", "legend")) |>
+  hc_size(height = 320)
+```
+
+```{r}
+#| label: prepare-monthly-charts
+
+levels <- base |>
+  hc_title(text = "Monthly deaths from lung diseases") |>
+  hc_subtitle(text = "United Kingdom, 1974-1979. Drag to zoom") |>
+  hc_yAxis(title = list(text = "Deaths")) |>
+  add_groups(men, women)
+
+changes <- base |>
+  hc_title(text = "Change from the previous month") |>
+  hc_yAxis(
+    title = list(text = "Difference in deaths"),
+    plotLines = list(list(value = 0, color = "#999999", width = 1))
+  ) |>
+  add_groups(first_difference(men), first_difference(women))
+```
+
+Hover over a month to compare both groups. Drag horizontally to zoom into a
+period in both charts, then reset either chart to restore the full range.
+
+```{r}
+#| label: show-monthly-levels
+#| classes: my-4
+#| echo: false
+
+levels
+```
+
+The second widget keeps its own vertical scale. It shows how much the count
+changed, rather than how many deaths occurred. January 1974 has no previous
+month in these data, so its difference is missing and there is no matching
+tooltip to show in this chart.
+
+```{r}
+#| label: show-monthly-changes
+#| classes: my-4
+#| echo: false
+
+changes
+```
+
+## Share the legends with a pie and columns
+
+Now sum each group across the entire period. These two summaries have no
+monthly axis, so they share only `"legend"` with the line charts.
+
+The pie matches individual points by `id`; the other charts match series.
+Using the same names or colors is not enough to establish that connection.
+
+```{r}
+#| label: prepare-summary-charts
+
+total_men <- sum(as.numeric(men))
+total_women <- sum(as.numeric(women))
+
+pie <- highchart() |>
+  hc_chart(type = "pie") |>
+  hc_title(text = "Share of all deaths") |>
+  hc_subtitle(text = "Click a slice to select it") |>
+  hc_add_series(
+    name = "Deaths",
+    data = list(
+      list(id = "men", name = "Men", y = total_men, color = "#6467CC"),
+      list(id = "women", name = "Women", y = total_women, color = "#D55E00")
+    )
+  ) |>
+  hc_plotOptions(
+    pie = list(
+      showInLegend = TRUE,
+      allowPointSelect = TRUE,
+      cursor = "pointer",
+      dataLabels = list(
+        enabled = TRUE,
+        format = "{point.name}: {point.percentage:.1f}%"
+      )
+    )
+  ) |>
+  hc_tooltip(valueDecimals = 0) |>
+  hc_legend(enabled = TRUE) |>
+  hc_connect("lung-deaths", sync = "legend") |>
+  hc_size(height = 340)
+
+columns <- highchart() |>
+  hc_chart(type = "column") |>
+  hc_title(text = "Total deaths") |>
+  hc_subtitle(text = "Accumulated from 1974 to 1979") |>
+  hc_xAxis(categories = "Entire period") |>
+  hc_yAxis(title = list(text = "Deaths"), min = 0) |>
+  add_groups(total_men, total_women) |>
+  hc_tooltip(shared = TRUE, table = TRUE, valueDecimals = 0) |>
+  hc_legend(enabled = TRUE) |>
+  hc_connect("lung-deaths", sync = "legend") |>
   hc_size(height = 340)
 ```
 
-For a small companion chart, we can recover the innovations using the known coefficient:
-$\varepsilon_t = X_t - 0.75 X_{t-1}$. Let's put that third chart in the margin,
-using Quarto's native `column: margin`. It belongs to the same connected group.
+Click **Men** or **Women** in any legend: the matching group disappears from
+all four widgets. Click again to bring it back. With one group hidden, the
+remaining visible slice fills the pie. Clicking a slice itself selects it
+only in that pie; selection is not synchronized.
+
+::: {.grid}
+::: {.g-col-12 .g-col-md-6}
 
 ```{r}
-#| label: prepare-connected-innovations
-
-innovations_chart <- common |>
-  hc_title(text = "Innovations", style = list(fontSize = "13px")) |>
-  hc_chart(spacing = c(4, 4, 4, 4)) |>
-  hc_yAxis(visible = FALSE) |>
-  hc_xAxis(visible = FALSE) |>
-  hc_add_series(
-    data = data |> select(time, innovation) |> list_parse(keep_names = FALSE),
-    name = "Innovation", color = "#6A1B9A", lineWidth = .6,
-    # Keep the sparkline unchanged when any connected chart is hovered.
-    marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
-    states = list(hover = list(lineWidthPlus = 0, halo = list(size = 0)),
-                  inactive = list(opacity = 1))
-  ) |>
-  hc_size(height = 100)
-```
-
-The widgets can even be rendered in separate Quarto chunks. Let's draw the
-level first.
-
-```{r}
-#| label: prepare-connected-level
-
-simulated_chart <- common |>
-  hc_title(text = "Simulated AR(1) series") |>
-  hc_yAxis(title = list(text = "X(t)")) |>
-  hc_add_series(
-    data = data |> select(time, level) |> list_parse(keep_names = FALSE),
-    name = "Simulated AR(1)", id = "level"
-  )
-```
-
-```{r}
-#| label: show-connected-level
+#| label: show-share-summary
 #| classes: my-4
 #| echo: false
 
-simulated_chart
+pie
 ```
 
+:::
+::: {.g-col-12 .g-col-md-6}
+
 ```{r}
-#| label: show-connected-innovations
+#| label: show-total-summary
 #| classes: my-4
-#| column: margin
 #| echo: false
 
-innovations_chart
+columns
 ```
 
-Now apply first-order differencing. This is a transformation of the simulated
-series. It is different from the innovation in the margin:
+:::
+:::
 
-$$
-\Delta X_t = -0.25 X_{t-1} + \varepsilon_t.
-$$
-
-First-order differencing uses a coefficient of 1 on the lagged observation;
-recovering the innovations uses the AR coefficient, 0.75 here.
-
-```{r}
-#| label: show-connected-change
-#| classes: my-4
-
-common |>
-  hc_title(text = "First-order differencing") |>
-  hc_yAxis(title = list(text = "Delta X(t)")) |>
-  hc_add_series(
-    data = data |> select(time, change) |> list_parse(keep_names = FALSE),
-    name = "First difference", id = "change", color = "#D84315"
-  )
-```
-
-Hover over a point: all three tooltips and crosshairs should follow that same
-observation. Then drag horizontally in any chart to zoom. The other charts
-follow, and resetting the zoom in one also resets the others.
-
-It works without a custom event handler in this post. The shared group is
-enough. For #01, we needed one clock to share the random shocks; here we're
-sharing interactions between data that are already prepared.
+Each widget still owns its data, axes and legend. The shared group connects
+the interactions across these separate Quarto chunks. The summaries stack on
+small screens; their connection does not depend on where we place them.
 
 ```{r}
 #| label: generate-connected-charts-preview
 #| include: false
 
-preview_data <- tibble::tibble(
-  time = rep(data$time, 2),
-  value = c(data$level, data$change),
-  panel = factor(rep(c("Level", "Change"), each = nrow(data)),
-                 levels = c("Level", "Change"))
-)
-cursor <- median(data$time)
-preview <- ggplot(preview_data, aes(time, value, color = panel)) +
-  geom_line(linewidth = .5) +
-  # The same selected observation links the two miniature panels.
-  geom_vline(xintercept = cursor, color = "#B2EBF2", linewidth = .4,
-             linetype = "dashed") +
-  geom_point(data = subset(preview_data, time == cursor),
-             color = "white", size = 1.5) +
-  facet_wrap(~panel, ncol = 1, scales = "free_y") +
-  scale_color_manual(values = c("#CFFAFE", "#FFCCBC")) +
-  theme_void() +
-  theme(
-    legend.position = "none", strip.text = element_blank(),
-    plot.background = element_rect(fill = "#00838F", color = NA),
-    panel.background = element_rect(fill = "#00838F", color = NA),
-    panel.spacing = grid::unit(6, "mm"),
-    plot.margin = margin(12, 12, 12, 12)
-  )
-ggsave("blog/posts/2026-12-04-testing-highcharter-12-6-02/images/preview.png",
-       preview, width = 6, height = 5, dpi = 120, bg = "#00838F")
+# Conceptual thumbnail: schematic shapes, not the monthly death counts.
+# Rotate clockwise, opposite to the announcement, and keep the purple canvas fixed.
+writeLines(c(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="267" viewBox="0 0 400 267" role="img" aria-labelledby="title description">',
+  '<title id="title">Four connected charts</title>',
+  '<desc id="description">Two schematic line charts, a pie and columns on four white cards tilted clockwise over purple. Matching purple and orange marks represent the same two groups.</desc>',
+  '<rect width="400" height="267" fill="#6467CC"/>',
+  '<g transform="translate(200 133.5) rotate(6.5) scale(.84) translate(-200 -133.5)">',
+  '<path d="M 12 10 H 388 V 80 H 12 Z M 12 90 H 388 V 160 H 12 Z M 12 170 H 195 V 257 H 12 Z M 205 170 H 388 V 257 H 205 Z" fill="white"/>',
+  '<g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">',
+  '<path d="M 26 45 L 74 24 L 122 50 L 170 30 L 218 48 L 266 25 L 314 46 L 374 35 M 26 120 L 74 104 L 122 144 L 170 111 L 218 139 L 266 102 L 314 143 L 374 119" stroke="#6467CC"/>',
+  '<path d="M 26 65 L 74 52 L 122 68 L 170 55 L 218 70 L 266 53 L 314 64 L 374 58 M 26 126 L 74 119 L 122 134 L 170 120 L 218 132 L 266 118 L 314 134 L 374 124" stroke="#D55E00"/>',
+  '</g>',
+  '<circle cx="103" cy="213" r="30" fill="#6467CC"/>',
+  '<path d="M 103 213 L 103 183 A 30 30 0 0 1 131.53 222.27 Z" fill="#D55E00"/>',
+  '<path d="M 245 189 H 275 V 242 H 245 Z" fill="#6467CC"/>',
+  '<path d="M 312 215 H 342 V 242 H 312 Z" fill="#D55E00"/>',
+  '</g></svg>'
+), "blog/posts/2026-12-04-testing-highcharter-12-6-02/images/preview.svg")
 ```
-
-## References
-
-- Kunst, J. [hc_connect](https://jkunst.com/highcharter/reference/hc_connect.html) — exact-X matching, shared hover and zoom across widgets.
-- R Core Team. [arima.sim](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/arima.sim.html) — the simulated AR(1) series used here.
-- Quarto. [Article layout](https://quarto.org/docs/authoring/article-layout.html) — placing the innovation chart in the margin.

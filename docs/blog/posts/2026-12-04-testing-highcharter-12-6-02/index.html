@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Joshua Kunst">
+<meta name="dcterms.date" content="2026-12-13">
+<meta name="description" content="Four separate charts sharing tooltips, zoom and legend visibility.">
+<title>Testing new features of highcharter v 12.6 #02 – Joshua Kunst</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-ECZ9XLT78C"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
+</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="../../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="../../../site_libs/jquery-3.5.1/jquery.min.js"></script><script src="../../../site_libs/proj4js-2.3.15/proj4.js"></script><link href="../../../site_libs/highcharts-12.6.2/highcharts/custom/tooltip.css" rel="stylesheet">
+<script src="../../../site_libs/highcharts-12.6.2/highcharter-bundle.js"></script><script src="../../../site_libs/highcharts-12.6.2/highcharts/custom/reset.js"></script><script src="../../../site_libs/highcharts-12.6.2/highcharts/custom/highcharter-widget.js"></script><script src="../../../site_libs/highchart-binding-12.6.0/highchart.js"></script><link href="../../../site_libs/highcharter-font-ibm-plex-sans-5.3.0.1/font.css" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/navbar.css">
+<link rel="stylesheet" href="../../../assets/css/blog.css">
+</head>
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark" aria-label="Site"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">jk</span>
+    </a>
+  </div>
+          <ul class="navbar-nav navbar-nav-scroll ms-auto">
+<li class="nav-item">
+    <a class="nav-link" href="../../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+</ul>
+<div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Testing new features of highcharter v 12.6 #02</h1>
+                  <div>
+        <div class="description">
+          Four separate charts sharing tooltips, zoom and legend visibility.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">R</div>
+                <div class="quarto-category">highcharter</div>
+                <div class="quarto-category">time-series</div>
+                <div class="quarto-category">data-visualization</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Author</div>
+      <div class="quarto-title-meta-contents">
+               <p>Joshua Kunst </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 13, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1"><script>document.body.style.setProperty("--blog-background", "#6467CC")</script><p>In <a href="../../../blog/posts/2026-12-04-testing-highcharter-12-6-01/index.html">#01</a>, the panels lived inside one chart. Now let’s connect four separate widgets, following the <a href="https://jkunst.com/highcharter/articles/connected-charts.html">connected charts example</a> from the package site. This time the legends join in too.</p>
+<section id="two-groups-over-time" class="level2"><h2 class="anchored" data-anchor-id="two-groups-over-time">Two groups over time</h2>
+<p>We’ll use <code>mdeaths</code> and <code>fdeaths</code>, two monthly series included with R: deaths from bronchitis, emphysema and asthma in the United Kingdom, from 1974 to 1979. There are 72 months for each group. We’ll compare their levels and monthly changes, then summarize the same observations with a pie and columns.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://jkunst.com/highcharter/">highcharter</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">men</span> <span class="op">&lt;-</span> <span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/UKLungDeaths.html">mdeaths</a></span></span>
+<span><span class="va">women</span> <span class="op">&lt;-</span> <span class="fu">datasets</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/r/datasets/UKLungDeaths.html">fdeaths</a></span></span>
+<span></span>
+<span><span class="va">first_difference</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="cn">NA_real_</span>, <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    start <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html">start</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span>,</span>
+<span>    frequency <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/time.html">frequency</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span></span>
+<span><span class="co"># Reuse explicit IDs and colors across the different views.</span></span>
+<span><span class="va">add_groups</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">hc</span>, <span class="va">men</span>, <span class="va">women</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">hc</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op">(</span></span>
+<span>      data <span class="op">=</span> <span class="va">men</span>,</span>
+<span>      id <span class="op">=</span> <span class="st">"men"</span>,</span>
+<span>      name <span class="op">=</span> <span class="st">"Men"</span>,</span>
+<span>      color <span class="op">=</span> <span class="st">"#6467CC"</span></span>
+<span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op">(</span></span>
+<span>      data <span class="op">=</span> <span class="va">women</span>,</span>
+<span>      id <span class="op">=</span> <span class="st">"women"</span>,</span>
+<span>      name <span class="op">=</span> <span class="st">"Women"</span>,</span>
+<span>      color <span class="op">=</span> <span class="st">"#D55E00"</span></span>
+<span>    <span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The leading <code>NA</code> keeps the first difference aligned with its original month. Both views use the same series IDs and colors. Those IDs will also connect their legend entries to the summary charts.</p>
+</section><section id="connect-hover-zoom-and-legends" class="level2"><h2 class="anchored" data-anchor-id="connect-hover-zoom-and-legends">Connect hover, zoom and legends</h2>
+<p>Give the line charts the same group and enable the three interactions. <code>zooming</code> enables the drag gesture; <code>"zoom"</code> in <code>sync</code> shares its range.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">base</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"line"</span>, zooming <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"x"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_xAxis.html">hc_xAxis</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"datetime"</span>, crosshair <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_tooltip.html">hc_tooltip</a></span><span class="op">(</span></span>
+<span>    shared <span class="op">=</span> <span class="cn">TRUE</span>, table <span class="op">=</span> <span class="cn">TRUE</span>, valueDecimals <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>    outside <span class="op">=</span> <span class="cn">TRUE</span>, style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>zIndex <span class="op">=</span> <span class="fl">10000</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_plotOptions.html">hc_plotOptions</a></span><span class="op">(</span></span>
+<span>    series <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      animation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>      marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span>, states <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>hover <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_legend.html">hc_legend</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_connect.html">hc_connect</a></span><span class="op">(</span><span class="st">"lung-deaths"</span>, sync <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"hover"</span>, <span class="st">"zoom"</span>, <span class="st">"legend"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_size.html">hc_size</a></span><span class="op">(</span>height <span class="op">=</span> <span class="fl">320</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">levels</span> <span class="op">&lt;-</span> <span class="va">base</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_title.html">hc_title</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Monthly deaths from lung diseases"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_subtitle.html">hc_subtitle</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"United Kingdom, 1974-1979. Drag to zoom"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_yAxis.html">hc_yAxis</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Deaths"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">add_groups</span><span class="op">(</span><span class="va">men</span>, <span class="va">women</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="va">base</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_title.html">hc_title</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Change from the previous month"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_yAxis.html">hc_yAxis</a></span><span class="op">(</span></span>
+<span>    title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Difference in deaths"</span><span class="op">)</span>,</span>
+<span>    plotLines <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>value <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"#999999"</span>, width <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">add_groups</span><span class="op">(</span><span class="fu">first_difference</span><span class="op">(</span><span class="va">men</span><span class="op">)</span>, <span class="fu">first_difference</span><span class="op">(</span><span class="va">women</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Hover over a month to compare both groups. Drag horizontally to zoom into a period in both charts, then reset either chart to restore the full range.</p>
+<div class="cell my-4">
+<div class="cell-output-display">
+<div id="htmlwidget-140f32cbc6bf84862334" style="width:100%;height:320px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-140f32cbc6bf84862334">{"x":{"hc_opts":{"chart":{"reflow":true,"type":"line","zooming":{"type":"x"},"height":320.0},"title":{"text":"Monthly deaths from lung diseases"},"yAxis":{"title":{"text":"Deaths"}},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"animation":false,"marker":{"enabled":false,"states":{"hover":{"enabled":false}}}},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"xAxis":{"type":"datetime","crosshair":true},"tooltip":{"shared":true,"useHTML":true,"headerFormat":"<small>{point.key}\u003c/small><table>","pointFormat":"<tr><td style=\"color: {series.color}\">{series.name}: \u003c/td><td style=\"text-align: right\"><b>{point.y}\u003c/b>\u003c/td>\u003c/tr>","footerFormat":"\u003c/table>","valueDecimals":0.0,"outside":true,"style":{"zIndex":10000.0}},"legend":{"enabled":true},"subtitle":{"text":"United Kingdom, 1974-1979. Drag to zoom"},"series":[{"data":[[126230400000.0,2134.0],[128908800000.0,1863.0],[131328000000.0,1877.0],[134006400000.0,1877.0],[136598400000.0,1492.0],[139276800000.0,1249.0],[141868800000.0,1280.0],[144547200000.0,1131.0],[147225600000.0,1209.0],[149817600000.0,1492.0],[152496000000.0,1621.0],[155088000000.0,1846.0],[157766400000.0,2103.0],[160444800000.0,2137.0],[162864000000.0,2153.0],[165542400000.0,1833.0],[168134400000.0,1403.0],[170812800000.0,1288.0],[173404800000.0,1186.0],[176083200000.0,1133.0],[178761600000.0,1053.0],[181353600000.0,1347.0],[184032000000.0,1545.0],[186624000000.0,2066.0],[189302400000.0,2020.0],[191980800000.0,2750.0],[194486400000.0,2283.0],[197164800000.0,1479.0],[199756800000.0,1189.0],[202435200000.0,1160.0],[205027200000.0,1113.0],[207705600000.0,970.0],[210384000000.0,999.0],[212976000000.0,1208.0],[215654400000.0,1467.0],[218246400000.0,2059.0],[220924800000.0,2240.0],[223603200000.0,1634.0],[226022400000.0,1722.0],[228700800000.0,1801.0],[231292800000.0,1246.0],[233971200000.0,1162.0],[236563200000.0,1087.0],[239241600000.0,1013.0],[241920000000.0,959.0],[244512000000.0,1179.0],[247190400000.0,1229.0],[249782400000.0,1655.0],[252460800000.0,2019.0],[255139200000.0,2284.0],[257558400000.0,1942.0],[260236800000.0,1423.0],[262828800000.0,1340.0],[265507200000.0,1187.0],[268099200000.0,1098.0],[270777600000.0,1004.0],[273456000000.0,970.0],[276048000000.0,1140.0],[278726400000.0,1110.0],[281318400000.0,1812.0],[283996800000.0,2263.0],[286675200000.0,1820.0],[289094400000.0,1846.0],[291772800000.0,1531.0],[294364800000.0,1215.0],[297043200000.0,1075.0],[299635200000.0,1056.0],[302313600000.0,975.0],[304992000000.0,940.0],[307584000000.0,1081.0],[310262400000.0,1294.0],[312854400000.0,1341.0]],"id":"men","name":"Men","color":"#6467CC"},{"data":[[126230400000.0,901.0],[128908800000.0,689.0],[131328000000.0,827.0],[134006400000.0,677.0],[136598400000.0,522.0],[139276800000.0,406.0],[141868800000.0,441.0],[144547200000.0,393.0],[147225600000.0,387.0],[149817600000.0,582.0],[152496000000.0,578.0],[155088000000.0,666.0],[157766400000.0,830.0],[160444800000.0,752.0],[162864000000.0,785.0],[165542400000.0,664.0],[168134400000.0,467.0],[170812800000.0,438.0],[173404800000.0,421.0],[176083200000.0,412.0],[178761600000.0,343.0],[181353600000.0,440.0],[184032000000.0,531.0],[186624000000.0,771.0],[189302400000.0,767.0],[191980800000.0,1141.0],[194486400000.0,896.0],[197164800000.0,532.0],[199756800000.0,447.0],[202435200000.0,420.0],[205027200000.0,376.0],[207705600000.0,330.0],[210384000000.0,357.0],[212976000000.0,445.0],[215654400000.0,546.0],[218246400000.0,764.0],[220924800000.0,862.0],[223603200000.0,660.0],[226022400000.0,663.0],[228700800000.0,643.0],[231292800000.0,502.0],[233971200000.0,392.0],[236563200000.0,411.0],[239241600000.0,348.0],[241920000000.0,387.0],[244512000000.0,385.0],[247190400000.0,411.0],[249782400000.0,638.0],[252460800000.0,796.0],[255139200000.0,853.0],[257558400000.0,737.0],[260236800000.0,546.0],[262828800000.0,530.0],[265507200000.0,446.0],[268099200000.0,431.0],[270777600000.0,362.0],[273456000000.0,387.0],[276048000000.0,430.0],[278726400000.0,425.0],[281318400000.0,679.0],[283996800000.0,821.0],[286675200000.0,785.0],[289094400000.0,727.0],[291772800000.0,612.0],[294364800000.0,478.0],[297043200000.0,429.0],[299635200000.0,405.0],[302313600000.0,379.0],[304992000000.0,393.0],[307584000000.0,411.0],[310262400000.0,487.0],[312854400000.0,574.0]],"id":"women","name":"Women","color":"#D55E00"}]},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#6467CC","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"300"}},"subtitle":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart","connect":{"group":"lung-deaths","sync":["hover","zoom","legend"]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p>The second widget keeps its own vertical scale. It shows how much the count changed, rather than how many deaths occurred. January 1974 has no previous month in these data, so its difference is missing and there is no matching tooltip to show in this chart.</p>
+<div class="cell my-4">
+<div class="cell-output-display">
+<div id="htmlwidget-0cfc20023eab08deedf0" style="width:100%;height:320px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-0cfc20023eab08deedf0">{"x":{"hc_opts":{"chart":{"reflow":true,"type":"line","zooming":{"type":"x"},"height":320.0},"title":{"text":"Change from the previous month"},"yAxis":{"title":{"text":"Difference in deaths"},"plotLines":[{"value":0.0,"color":"#999999","width":1.0}]},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"animation":false,"marker":{"enabled":false,"states":{"hover":{"enabled":false}}}},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"xAxis":{"type":"datetime","crosshair":true},"tooltip":{"shared":true,"useHTML":true,"headerFormat":"<small>{point.key}\u003c/small><table>","pointFormat":"<tr><td style=\"color: {series.color}\">{series.name}: \u003c/td><td style=\"text-align: right\"><b>{point.y}\u003c/b>\u003c/td>\u003c/tr>","footerFormat":"\u003c/table>","valueDecimals":0.0,"outside":true,"style":{"zIndex":10000.0}},"legend":{"enabled":true},"series":[{"data":[[126230400000.0,null],[128908800000.0,-271.0],[131328000000.0,14.0],[134006400000.0,0.0],[136598400000.0,-385.0],[139276800000.0,-243.0],[141868800000.0,31.0],[144547200000.0,-149.0],[147225600000.0,78.0],[149817600000.0,283.0],[152496000000.0,129.0],[155088000000.0,225.0],[157766400000.0,257.0],[160444800000.0,34.0],[162864000000.0,16.0],[165542400000.0,-320.0],[168134400000.0,-430.0],[170812800000.0,-115.0],[173404800000.0,-102.0],[176083200000.0,-53.0],[178761600000.0,-80.0],[181353600000.0,294.0],[184032000000.0,198.0],[186624000000.0,521.0],[189302400000.0,-46.0],[191980800000.0,730.0],[194486400000.0,-467.0],[197164800000.0,-804.0],[199756800000.0,-290.0],[202435200000.0,-29.0],[205027200000.0,-47.0],[207705600000.0,-143.0],[210384000000.0,29.0],[212976000000.0,209.0],[215654400000.0,259.0],[218246400000.0,592.0],[220924800000.0,181.0],[223603200000.0,-606.0],[226022400000.0,88.0],[228700800000.0,79.0],[231292800000.0,-555.0],[233971200000.0,-84.0],[236563200000.0,-75.0],[239241600000.0,-74.0],[241920000000.0,-54.0],[244512000000.0,220.0],[247190400000.0,50.0],[249782400000.0,426.0],[252460800000.0,364.0],[255139200000.0,265.0],[257558400000.0,-342.0],[260236800000.0,-519.0],[262828800000.0,-83.0],[265507200000.0,-153.0],[268099200000.0,-89.0],[270777600000.0,-94.0],[273456000000.0,-34.0],[276048000000.0,170.0],[278726400000.0,-30.0],[281318400000.0,702.0],[283996800000.0,451.0],[286675200000.0,-443.0],[289094400000.0,26.0],[291772800000.0,-315.0],[294364800000.0,-316.0],[297043200000.0,-140.0],[299635200000.0,-19.0],[302313600000.0,-81.0],[304992000000.0,-35.0],[307584000000.0,141.0],[310262400000.0,213.0],[312854400000.0,47.0]],"id":"men","name":"Men","color":"#6467CC"},{"data":[[126230400000.0,null],[128908800000.0,-212.0],[131328000000.0,138.0],[134006400000.0,-150.0],[136598400000.0,-155.0],[139276800000.0,-116.0],[141868800000.0,35.0],[144547200000.0,-48.0],[147225600000.0,-6.0],[149817600000.0,195.0],[152496000000.0,-4.0],[155088000000.0,88.0],[157766400000.0,164.0],[160444800000.0,-78.0],[162864000000.0,33.0],[165542400000.0,-121.0],[168134400000.0,-197.0],[170812800000.0,-29.0],[173404800000.0,-17.0],[176083200000.0,-9.0],[178761600000.0,-69.0],[181353600000.0,97.0],[184032000000.0,91.0],[186624000000.0,240.0],[189302400000.0,-4.0],[191980800000.0,374.0],[194486400000.0,-245.0],[197164800000.0,-364.0],[199756800000.0,-85.0],[202435200000.0,-27.0],[205027200000.0,-44.0],[207705600000.0,-46.0],[210384000000.0,27.0],[212976000000.0,88.0],[215654400000.0,101.0],[218246400000.0,218.0],[220924800000.0,98.0],[223603200000.0,-202.0],[226022400000.0,3.0],[228700800000.0,-20.0],[231292800000.0,-141.0],[233971200000.0,-110.0],[236563200000.0,19.0],[239241600000.0,-63.0],[241920000000.0,39.0],[244512000000.0,-2.0],[247190400000.0,26.0],[249782400000.0,227.0],[252460800000.0,158.0],[255139200000.0,57.0],[257558400000.0,-116.0],[260236800000.0,-191.0],[262828800000.0,-16.0],[265507200000.0,-84.0],[268099200000.0,-15.0],[270777600000.0,-69.0],[273456000000.0,25.0],[276048000000.0,43.0],[278726400000.0,-5.0],[281318400000.0,254.0],[283996800000.0,142.0],[286675200000.0,-36.0],[289094400000.0,-58.0],[291772800000.0,-115.0],[294364800000.0,-134.0],[297043200000.0,-49.0],[299635200000.0,-24.0],[302313600000.0,-26.0],[304992000000.0,14.0],[307584000000.0,18.0],[310262400000.0,76.0],[312854400000.0,87.0]],"id":"women","name":"Women","color":"#D55E00"}]},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#6467CC","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"300"}},"subtitle":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart","connect":{"group":"lung-deaths","sync":["hover","zoom","legend"]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</section><section id="share-the-legends-with-a-pie-and-columns" class="level2"><h2 class="anchored" data-anchor-id="share-the-legends-with-a-pie-and-columns">Share the legends with a pie and columns</h2>
+<p>Now sum each group across the entire period. These two summaries have no monthly axis, so they share only <code>"legend"</code> with the line charts.</p>
+<p>The pie matches individual points by <code>id</code>; the other charts match series. Using the same names or colors is not enough to establish that connection.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">total_men</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">men</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">total_women</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">women</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">pie</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"pie"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_title.html">hc_title</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Share of all deaths"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_subtitle.html">hc_subtitle</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Click a slice to select it"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op">(</span></span>
+<span>    name <span class="op">=</span> <span class="st">"Deaths"</span>,</span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"men"</span>, name <span class="op">=</span> <span class="st">"Men"</span>, y <span class="op">=</span> <span class="va">total_men</span>, color <span class="op">=</span> <span class="st">"#6467CC"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>id <span class="op">=</span> <span class="st">"women"</span>, name <span class="op">=</span> <span class="st">"Women"</span>, y <span class="op">=</span> <span class="va">total_women</span>, color <span class="op">=</span> <span class="st">"#D55E00"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_plotOptions.html">hc_plotOptions</a></span><span class="op">(</span></span>
+<span>    pie <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>      showInLegend <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>      allowPointSelect <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>      cursor <span class="op">=</span> <span class="st">"pointer"</span>,</span>
+<span>      dataLabels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>        enabled <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>        format <span class="op">=</span> <span class="st">"{point.name}: {point.percentage:.1f}%"</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_tooltip.html">hc_tooltip</a></span><span class="op">(</span>valueDecimals <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_legend.html">hc_legend</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_connect.html">hc_connect</a></span><span class="op">(</span><span class="st">"lung-deaths"</span>, sync <span class="op">=</span> <span class="st">"legend"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_size.html">hc_size</a></span><span class="op">(</span>height <span class="op">=</span> <span class="fl">340</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op">(</span>type <span class="op">=</span> <span class="st">"column"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_title.html">hc_title</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Total deaths"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_subtitle.html">hc_subtitle</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Accumulated from 1974 to 1979"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_xAxis.html">hc_xAxis</a></span><span class="op">(</span>categories <span class="op">=</span> <span class="st">"Entire period"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_yAxis.html">hc_yAxis</a></span><span class="op">(</span>title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Deaths"</span><span class="op">)</span>, min <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">add_groups</span><span class="op">(</span><span class="va">total_men</span>, <span class="va">total_women</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_tooltip.html">hc_tooltip</a></span><span class="op">(</span>shared <span class="op">=</span> <span class="cn">TRUE</span>, table <span class="op">=</span> <span class="cn">TRUE</span>, valueDecimals <span class="op">=</span> <span class="fl">0</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_legend.html">hc_legend</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_connect.html">hc_connect</a></span><span class="op">(</span><span class="st">"lung-deaths"</span>, sync <span class="op">=</span> <span class="st">"legend"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_size.html">hc_size</a></span><span class="op">(</span>height <span class="op">=</span> <span class="fl">340</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Click <strong>Men</strong> or <strong>Women</strong> in any legend: the matching group disappears from all four widgets. Click again to bring it back. With one group hidden, the remaining visible slice fills the pie. Clicking a slice itself selects it only in that pie; selection is not synchronized.</p>
+<div class="grid">
+<div class="g-col-12 g-col-md-6">
+<div class="cell my-4">
+<div class="cell-output-display">
+<div id="htmlwidget-56b1844a8f2d45c38277" style="width:100%;height:340px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-56b1844a8f2d45c38277">{"x":{"hc_opts":{"chart":{"reflow":true,"type":"pie","height":340.0},"title":{"text":"Share of all deaths"},"yAxis":{"title":{"text":null}},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]},"pie":{"showInLegend":true,"allowPointSelect":true,"cursor":"pointer","dataLabels":{"enabled":true,"format":"{point.name}: {point.percentage:.1f}%"}}},"subtitle":{"text":"Click a slice to select it"},"series":[{"data":[{"id":"men","name":"Men","y":107708.0,"color":"#6467CC"},{"id":"women","name":"Women","y":40369.0,"color":"#D55E00"}],"name":"Deaths"}],"tooltip":{"valueDecimals":0.0},"legend":{"enabled":true}},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#6467CC","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"300"}},"subtitle":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart","connect":{"group":"lung-deaths","sync":["legend"]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+<div class="g-col-12 g-col-md-6">
+<div class="cell my-4">
+<div class="cell-output-display">
+<div id="htmlwidget-af9b2be6d2488be57220" style="width:100%;height:340px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-af9b2be6d2488be57220">{"x":{"hc_opts":{"chart":{"reflow":true,"type":"column","height":340.0},"title":{"text":"Total deaths"},"yAxis":{"title":{"text":"Deaths"},"min":0.0},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"subtitle":{"text":"Accumulated from 1974 to 1979"},"xAxis":{"categories":["Entire period"]},"series":[{"data":[107708.0],"id":"men","name":"Men","color":"#6467CC"},{"data":[40369.0],"id":"women","name":"Women","color":"#D55E00"}],"tooltip":{"shared":true,"useHTML":true,"headerFormat":"<small>{point.key}\u003c/small><table>","pointFormat":"<tr><td style=\"color: {series.color}\">{series.name}: \u003c/td><td style=\"text-align: right\"><b>{point.y}\u003c/b>\u003c/td>\u003c/tr>","footerFormat":"\u003c/table>","valueDecimals":0.0},"legend":{"enabled":true}},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#6467CC","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"300"}},"subtitle":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart","connect":{"group":"lung-deaths","sync":["legend"]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</div>
+</div>
+<p>Each widget still owns its data, axes and legend. The shared group connects the interactions across these separate Quarto chunks. The summaries stack on small screens; their connection does not depend on where we place them.</p>
+
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jkunst\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Joshua Kunst · 2026 · Built with <a href="https://quarto.org/">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

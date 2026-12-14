@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="267" viewBox="0 0 400 267" role="img" aria-labelledby="title description">
+<title id="title">Four connected charts</title>
+<desc id="description">Two schematic line charts, a pie and columns on four white cards tilted clockwise over purple. Matching purple and orange marks represent the same two groups.</desc>
+<rect width="400" height="267" fill="#6467CC"/>
+<g transform="translate(200 133.5) rotate(6.5) scale(.84) translate(-200 -133.5)">
+<path d="M 12 10 H 388 V 80 H 12 Z M 12 90 H 388 V 160 H 12 Z M 12 170 H 195 V 257 H 12 Z M 205 170 H 388 V 257 H 205 Z" fill="white"/>
+<g fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+<path d="M 26 45 L 74 24 L 122 50 L 170 30 L 218 48 L 266 25 L 314 46 L 374 35 M 26 120 L 74 104 L 122 144 L 170 111 L 218 139 L 266 102 L 314 143 L 374 119" stroke="#6467CC"/>
+<path d="M 26 65 L 74 52 L 122 68 L 170 55 L 218 70 L 266 53 L 314 64 L 374 58 M 26 126 L 74 119 L 122 134 L 170 120 L 218 132 L 266 118 L 314 134 L 374 124" stroke="#D55E00"/>
+</g>
+<circle cx="103" cy="213" r="30" fill="#6467CC"/>
+<path d="M 103 213 L 103 183 A 30 30 0 0 1 131.53 222.27 Z" fill="#D55E00"/>
+<path d="M 245 189 H 275 V 242 H 245 Z" fill="#6467CC"/>
+<path d="M 312 215 H 342 V 242 H 312 Z" fill="#D55E00"/>
+</g></svg>

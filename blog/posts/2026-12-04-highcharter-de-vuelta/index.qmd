@@ -19,10 +19,12 @@ started the package because I wanted to make interactive Highcharts plots from
 R. I still want that. What I want a little more often these days is to put
 several charts on a page and explore them together.
 
-**highcharter 12.6.0** bundles **Highcharts JS 12.6.2**, and we're working through
-the [CRAN](https://CRAN.R-project.org/package=highcharter) submission process.
-It isn't available there yet. Here are the changes
-I most wanted to write about:
+**highcharter 12.6.0** bundles **Highcharts JS 12.6.2** and is now on
+[CRAN](https://CRAN.R-project.org/package=highcharter)! The source package was
+published on December 13, 2026. At this update, the Windows and macOS binaries
+still list 0.9.5; to install 12.6.0 while those catch up, use
+`install.packages("highcharter", type = "source")`.
+Here are the changes I most wanted to write about:
 
 - Arrange panels within a single chart with [`hc_gridAxis()`](#chart-grids).
 - Link charts that live in separate widgets with [`hc_connect()`](#linked-charts).
@@ -30,6 +32,8 @@ I most wanted to write about:
 
 Throughout December, we'll be adding examples of each of these features here
 on the blog, so you can see them in action and try them with your own data.
+The [first example is already up](https://jkunst.com/blog/posts/2026-12-04-testing-highcharter-12-6-01/):
+eight months of toy data arranged in four panels inside one chart grid.
 
 ## Panels inside a single chart {#chart-grids}
 
@@ -93,8 +97,12 @@ and `hciconarray()` have been removed: use a sparkline theme or an item series
 instead. `hc_labels()` gives way to `hc_annotations()`, and `hcaes_()` to
 `hcaes_string()`.
 
-Themes now go through one constructor. For example, replace `hc_theme_ft()`
-with `hc_theme("ft")`, use `hc_themes()` to browse the presets, and
+Replace `list_parse2(x)` with `list_parse(x, keep_names = FALSE)` to keep converting
+each row to an unnamed list, useful for `[x, y]` pairs passed to a series.
+
+Themes now go through one constructor. Replace `hc_theme_smpl()` with
+`hc_theme("smpl")` (and `hc_theme_ft()` with `hc_theme("ft")`), use
+`hc_themes()` to browse the presets, and
 `hc_set_theme("ft")` to choose a default for subsequent charts. You can still
 build a custom theme with `hc_theme()`.
 
@@ -102,5 +110,3 @@ The package now requires R 4.1 or later. There are other changes to axis
 helpers, sample datasets, and Shiny event names, so if you're updating an
 existing project, start with the
 [release notes and migration guide](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md#migrate-highcharter-calls).
-The CRAN submission is still in progress; I'll update the links when the new
-version is available there.

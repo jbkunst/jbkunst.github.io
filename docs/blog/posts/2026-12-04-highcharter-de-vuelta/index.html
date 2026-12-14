@@ -44,7 +44,7 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-15034f6797788032fb30af79c1021f8b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -156,13 +156,13 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 
 <script>document.body.style.setProperty("--blog-background", "#6467CC")</script>
 <p>It’s been 226 days (felt like 226 years!) since the last CRAN release of <strong>highcharter</strong> (<a href="https://CRAN.R-project.org/package=highcharter">0.9.5, April 22, 2026</a>), and we’re back to working on the package. I started the package because I wanted to make interactive Highcharts plots from R. I still want that. What I want a little more often these days is to put several charts on a page and explore them together.</p>
-<p><strong>highcharter 12.6.0</strong> bundles <strong>Highcharts JS 12.6.2</strong>, and we’re working through the <a href="https://CRAN.R-project.org/package=highcharter">CRAN</a> submission process. It isn’t available there yet. Here are the changes I most wanted to write about:</p>
+<p><strong>highcharter 12.6.0</strong> bundles <strong>Highcharts JS 12.6.2</strong> and is now on <a href="https://CRAN.R-project.org/package=highcharter">CRAN</a>! The source package was published on December 13, 2026. At this update, the Windows and macOS binaries still list 0.9.5; to install 12.6.0 while those catch up, use <code>install.packages("highcharter", type = "source")</code>. Here are the changes I most wanted to write about:</p>
 <ul>
 <li>Arrange panels within a single chart with <a href="#chart-grids"><code>hc_gridAxis()</code></a>.</li>
 <li>Link charts that live in separate widgets with <a href="#linked-charts"><code>hc_connect()</code></a>.</li>
 <li>Plot more fitted models directly with <a href="#model-plots"><code>hchart()</code></a>.</li>
 </ul>
-<p>Throughout December, we’ll be adding examples of each of these features here on the blog, so you can see them in action and try them with your own data.</p>
+<p>Throughout December, we’ll be adding examples of each of these features here on the blog, so you can see them in action and try them with your own data. The <a href="https://jkunst.com/blog/posts/2026-12-04-testing-highcharter-12-6-01/">first example is already up</a>: eight months of toy data arranged in four panels inside one chart grid.</p>
 <section id="chart-grids" class="level2">
 <h2 class="anchored" data-anchor-id="chart-grids">Panels inside a single chart</h2>
 <p>I ran into this in <a href="https://jkunst.com/blog/posts/2016-12-02-replicating-nyt-weather-app/#precipitation">an old post about the New York Times weather chart</a>: I wanted temperature and precipitation one above the other, so I set up the axes and their heights by hand. That was in 2016. Ten years later, I wanted that layout to take less work.</p>
@@ -189,8 +189,9 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <section id="and-some-breaking-changes" class="level2">
 <h2 class="anchored" data-anchor-id="and-some-breaking-changes">… And some breaking changes 😅</h2>
 <p>Some old calls will need updating. Deprecated shortcuts such as <code>hcspark()</code> and <code>hciconarray()</code> have been removed: use a sparkline theme or an item series instead. <code>hc_labels()</code> gives way to <code>hc_annotations()</code>, and <code>hcaes_()</code> to <code>hcaes_string()</code>.</p>
-<p>Themes now go through one constructor. For example, replace <code>hc_theme_ft()</code> with <code>hc_theme("ft")</code>, use <code>hc_themes()</code> to browse the presets, and <code>hc_set_theme("ft")</code> to choose a default for subsequent charts. You can still build a custom theme with <code>hc_theme()</code>.</p>
-<p>The package now requires R 4.1 or later. There are other changes to axis helpers, sample datasets, and Shiny event names, so if you’re updating an existing project, start with the <a href="https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md#migrate-highcharter-calls">release notes and migration guide</a>. The CRAN submission is still in progress; I’ll update the links when the new version is available there.</p>
+<p>Replace <code>list_parse2(x)</code> with <code>list_parse(x, keep_names = FALSE)</code> to keep converting each row to an unnamed list, useful for <code>[x, y]</code> pairs passed to a series.</p>
+<p>Themes now go through one constructor. Replace <code>hc_theme_smpl()</code> with <code>hc_theme("smpl")</code> (and <code>hc_theme_ft()</code> with <code>hc_theme("ft")</code>), use <code>hc_themes()</code> to browse the presets, and <code>hc_set_theme("ft")</code> to choose a default for subsequent charts. You can still build a custom theme with <code>hc_theme()</code>.</p>
+<p>The package now requires R 4.1 or later. There are other changes to axis helpers, sample datasets, and Shiny event names, so if you’re updating an existing project, start with the <a href="https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/NEWS.md#migrate-highcharter-calls">release notes and migration guide</a>.</p>
 
 
 </section>

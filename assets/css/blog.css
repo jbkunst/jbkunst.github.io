@@ -1,3 +1,8 @@
+/* Comfortable reading rhythm for article text. */
+body:not(.listing-page) #quarto-document-content {
+  line-height: 1.65;
+}
+
 /* Material cards otherwise rely on a shadow for their visible boundary. */
 body.listing-page .quarto-grid-item.card {
   border: 1px solid #dbe4ec;

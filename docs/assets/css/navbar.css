@@ -1,6 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@100;200;300;400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,400;1,700&display=swap');
 
 :root {
+  --bs-font-monospace: "IBM Plex Mono", monospace;
   --site-hero-foreground: #f2f6ff;
   --site-hero-muted: #a9b9d2;
   --site-hero-background: linear-gradient(
@@ -9,6 +10,11 @@
     #123254 52%,
     #24527d 100%
   );
+}
+
+/* Material overrides Quarto's monofont; keep code and inline code consistent. */
+pre, code, kbd, samp {
+  font-family: var(--bs-font-monospace);
 }
 
 /* Keep the interface flat, including Material hover and focus states. */
@@ -204,14 +210,14 @@ body:not(.landing-page) h1 {
 body:not(.landing-page) h2 {
   color: #102a43;
   font-family: "IBM Plex Sans", sans-serif;
-  font-weight: 300;
+  font-weight: 200;
 }
 
 body:not(.landing-page) h3,
 body:not(.landing-page) h4 {
   color: #102a43;
   font-family: "IBM Plex Sans", sans-serif;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 body:not(.landing-page) .quarto-listing .listing-title {

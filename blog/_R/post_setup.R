@@ -117,7 +117,7 @@ local({
   set_plot_accent_color(accent_colour)
 
   highcharter_font_family <- paste(
-    '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,',
+    '"IBM Plex Sans",',
     'sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"'
   )
 
@@ -137,7 +137,10 @@ local({
           backgroundColor = background_colour,
           style = list(fontFamily = highcharter_font_family)
         ),
-        title = list(style = list(fontFamily = highcharter_font_family)),
+        title = list(style = list(
+          fontFamily = highcharter_font_family,
+          fontWeight = "300"
+        )),
         subtitle = list(style = list(fontFamily = highcharter_font_family)),
         credits = list(style = list(fontFamily = highcharter_font_family)),
         legend = list(

@@ -36,6 +36,7 @@ execute:
 format:
   html:
     theme: materia
+    monofont: IBM Plex Mono
     css: [assets/css/navbar.css]
     minimal: false
     title-block-banner: true

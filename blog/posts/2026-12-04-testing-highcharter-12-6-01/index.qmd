@@ -1,291 +1,405 @@
 ---
 title: "Testing new features of highcharter v 12.6 #01"
-description: Four processes, one stream of noise, and a live chart grid.
+description: From four small charts to a nine-panel grid with ggplot2's diamonds.
 author: Joshua Kunst
 date: 2026-12-06
-categories: [R, highcharter, time-series, data-visualization]
+categories: [R, highcharter, data-visualization]
 lang: en
 draft: false
+format:
+  html:
+    embed-resources: true
 image: images/preview.png
-image-alt: Four time-series panels driven by the same simulated innovations.
+image-alt: Four simple charts of illustrative monthly orders, arranged on white cards over a purple background.
 ---
 
-<script>document.body.style.setProperty("--blog-background", "#3949AB")</script>
+<script>document.body.style.setProperty("--blog-background", "#6467CC")</script>
 
 ```{r}
 #| label: setup
 #| include: false
 
 source("blog/_R/post_setup.R")
-install_missing_packages(c("highcharter", "purrr", "tibble", "ggplot2"))
-set_plot_accent_color("#3949AB")
+install_missing_packages(c("highcharter", "purrr", "dplyr", "tibble", "ggplot2"))
+set_plot_accent_color("#6467CC")
 dir.create("blog/posts/2026-12-04-testing-highcharter-12-6-01/images", showWarnings = FALSE)
 ```
 
-Let's start this series with `hc_gridAxis()`. I went back to
-[the animated autoregressive processes](../2021-07-17-simulating-and-watching-autoregressive-processes/index.qmd)
-and wondered: what if four models received **exactly the same noise**?
+Let's start this series with `hc_gridAxis()`: four small panels inside one
+Highcharts widget. We'll use eight months of toy data, enough to give each
+panel a distinct shape without crowding the chart.
 
-That sounds like a good excuse for a 2-by-2 grid. One panel for white noise,
-one for AR(1), one for MA(1), and one for ARMA(1,1). Different memories,
-the same shocks. Let's try.
+## Eight months, four cafés
 
-## The same shocks
-
-We'll use these four processes, with $\phi = \theta = 0.75$:
-
-| Process | Next value |
-|:--|:--|
-| White noise | $y_t = \varepsilon_t$ |
-| AR(1) | $y_t = \phi y_{t-1} + \varepsilon_t$ |
-| MA(1) | $y_t = \varepsilon_t + \theta\varepsilon_{t-1}$ |
-| ARMA(1,1) | $y_t = \phi y_{t-1} + \varepsilon_t + \theta\varepsilon_{t-1}$ |
-
-White noise is its own process here. The MA(1) panel also remembers the
-previous shock. Sharing the noise doesn't make the four outputs equal;
-that's precisely what I want to see.
+These monthly order counts are **made up for the example**. Harbor grows,
+Garden rises and falls, Station picks up later, and Hill gradually settles
+down. Each row is one month, and all four columns use the same unit.
 
 ```{r}
-#| label: prepare-common-innovations
+#| label: prepare-toy-orders
+#| message: false
 
 library(highcharter)
 library(purrr)
+library(dplyr)
 library(ggplot2)
 
-phi <- 0.75
-theta <- 0.75
-n_visible <- 100
-
-models <- tibble::tribble(
-  ~id,     ~name,          ~phi, ~theta, ~color,
-  "noise", "White noise",     0,      0, "#64748B",
-  "ar",    "AR(1)",        phi,      0, "#3949AB",
-  "ma",    "MA(1)",          0,  theta, "#00897B",
-  "arma",  "ARMA(1,1)",    phi,  theta, "#EF6C00"
+orders <- tibble::tibble(
+  month = month.abb[1:8],
+  harbor = c(120, 160, 150, 220, 260, 240, 310, 360),
+  garden = c(140, 210, 290, 340, 310, 250, 190, 150),
+  station = c(100, 90, 120, 110, 180, 260, 300, 320),
+  hill = c(350, 320, 280, 290, 240, 210, 180, 160)
 )
 
-set.seed(12601)
-# Discard 200 observations so the zero starting state has faded away.
-innovations <- rnorm(200 + n_visible)
-previous_innovations <- c(0, head(innovations, -1))
-
-paths <- map2(models$phi, models$theta, function(phi, theta) {
-  # Recursive filtering applies the AR term to the MA-filtered innovations.
-  values <- stats::filter(
-    innovations + theta * previous_innovations,
-    filter = phi, method = "recursive", init = 0
-  )
-  tail(as.numeric(values), n_visible)
-})
 ```
 
-The initial paths use the same innovations too. Each panel will show the
-last 100 observations, on a common vertical scale.
+## Arrange the axes
 
-## One chart, four panels
-
-`hc_gridAxis()` arranges the axes. Each series then gets a matching pair:
-`xAxis = 0, yAxis = 0` for the first panel, and so on. The axis indices start
-at zero, even though our R list starts at one.
+`hc_gridAxis()` creates pairs of axes in a grid. Here we want two rows and
+two columns, with the same months and the same order-count scale in every
+panel. A series selects its pair with `xAxis` and `yAxis`: the first pair is
+0, the second is 1, and so on.
 
 ```{r}
-#| label: build-process-grid
+#| label: define-panel-grid
 
-series <- map(seq_len(nrow(models)), function(i) {
-  list(
-    id = models$id[i], name = models$name[i], color = models$color[i],
-    data = map2(seq_len(n_visible), paths[[i]], function(x, y) list(x, y)),
-    xAxis = i - 1L, yAxis = i - 1L,
-    # Keep each model's coefficients with its series for the live update.
-    custom = list(phi = models$phi[i], theta = models$theta[i])
-  )
-})
-
-common_limit <- ceiling(max(abs(unlist(paths))))
-x_options <- list(minPadding = 0, maxPadding = 0, crosshair = TRUE)
+x_options <- list(categories = orders$month, crosshair = TRUE)
 y_options <- list(
-  min = -common_limit, max = common_limit,
-  startOnTick = FALSE, endOnTick = FALSE, tickAmount = 5,
-  plotLines = list(list(value = 0, color = "#CBD5E1", width = 1))
+  min = 0, max = 400, tickInterval = 200,
+  title = list(text = NULL)
 )
 
 hc <- highchart() |>
-  hc_gridAxis(nrow = 2, ncol = 2, xAxis = x_options, yAxis = y_options) |>
-  hc_add_series_list(series) |>
-  hc_plotOptions(series = list(marker = list(enabled = FALSE), lineWidth = 1.5)) |>
-  hc_legend(enabled = FALSE) |>
+  hc_gridAxis(
+    nrow = 2, ncol = 2,
+    xAxis = x_options, yAxis = y_options
+  ) |>
   hc_title(text = NULL) |>
-  hc_size(height = 700)
+  hc_legend(enabled = FALSE) |>
+  hc_size(height = 520)
 ```
 
-## One clock
-
-The animation needs **one timer**, not four independent timers. Every tick
-generates one $\varepsilon_t$, updates all four series, and redraws the chart
-once. The previous shock only changes after all four updates.
-
-The longer JavaScript block below handles that clock. A pause button gives
-us time to inspect a particular observation.
+Let's use a line, an area, columns, and points. The point panel deliberately
+shows the eight monthly observations separately. This little table assigns
+each café to a chart type and an axis pair.
 
 ```{r}
-#| label: define-shared-clock
-#| code-fold: true
+#| label: assign-series-to-panels
 
-load_fn <- JS(sprintf("function () {
-  var chart = this;
-  var previousNoise = %.17g;
-  var t = %d;
-  var limit = %.17g;
-  var paused = false;
-  var button = document.getElementById('pause-shared-processes');
+panels <- tibble::tibble(
+  column = c("harbor", "garden", "station", "hill"),
+  name = c("Harbor", "Garden", "Station", "Hill"),
+  type = c("line", "area", "column", "scatter"),
+  axis = 0:3
+)
 
-  function normalNoise() {
-    // Box-Muller: one standard normal innovation per tick.
-    var u = 1 - Math.random();
-    var v = Math.random();
-    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
-  }
+series <- map(seq_len(nrow(panels)), function(i) {
+  list(
+    name = panels$name[i],
+    type = panels$type[i],
+    data = orders[[panels$column[i]]],
+    xAxis = panels$axis[i],
+    yAxis = panels$axis[i],
+    fillOpacity = .15,
+    # Only the scatter panel needs a mark at every observation.
+    marker = list(enabled = panels$type[i] == "scatter", radius = 4)
+  )
+})
 
-  function togglePause() {
-    paused = !paused;
-    button.textContent = paused ? 'Resume' : 'Pause';
-    button.setAttribute('aria-pressed', String(paused));
-  }
-  button.addEventListener('click', togglePause);
-
-  var timer = setInterval(function () {
-    if (paused) return;
-    var noise = normalNoise();
-    t += 1;
-
-    chart.series.forEach(function (series) {
-      var model = series.options.custom;
-      var values = series.getColumn('y');
-      var last = values[values.length - 1];
-      var next = model.phi * last + noise + model.theta * previousNoise;
-      // Add and shift without four separate redraws or transition queues.
-      series.addPoint([t, next], false, true, false);
-      limit = Math.max(limit, Math.ceil(Math.abs(next)));
-    });
-    previousNoise = noise;
-
-    // Expand all four scales together if a new observation needs more room.
-    chart.yAxis.forEach(function (axis) {
-      if (axis.userMax !== limit) axis.setExtremes(-limit, limit, false, false);
-    });
-    chart.redraw(false);
-  }, 700);
-
-  // A destroyed widget must not leave an updating timer behind.
-  Highcharts.addEvent(chart, 'destroy', function () {
-    clearInterval(timer);
-    button.removeEventListener('click', togglePause);
-  });
-}", tail(innovations, 1), n_visible, common_limit))
+hc <- hc |> hc_add_series_list(series)
 ```
 
-Hover over a point to compare the four outputs at that same time. This is
-one widget, so `hc_connect()` isn't needed: that helper connects separate
-widgets, rather than their random-number generators.
+## Label the panels and compare a month
+
+The grid arranges axes; we'll add a short label above each panel. A small
+render handler keeps those labels attached to their axes when the widget
+resizes.
 
 ```{r}
-#| label: label-panels-and-compare-values
-#| code-fold: true
+#| label: label-grid-panels
 
-render_fn <- JS("function () {
+render_labels <- JS("function () {
   var chart = this;
   chart.panelLabels = chart.panelLabels || [];
   chart.series.forEach(function (series, i) {
     var axis = series.yAxis;
     if (!chart.panelLabels[i]) {
       chart.panelLabels[i] = chart.renderer.text(series.name, 0, 0)
-        .attr({ 'class': 'process-panel-label' })
-        .css({ fontSize: '14px', color: series.color }).add();
+        .css({ fontSize: '14px', color: series.color,
+               fontWeight: '300' }).add();
     }
-    chart.panelLabels[i].attr({ x: axis.left, y: axis.top - 14 });
+    chart.panelLabels[i].attr({ x: axis.left, y: axis.top - 12 });
   });
-  // The HTML widget must reserve the full height of the stacked mobile chart.
   chart.renderTo.style.height = chart.chartHeight + 'px';
 }")
+```
 
-tooltip_fn <- JS("function () {
+The tooltip will show all four cafés for the selected month. Each series has
+positions 0 through 7, so we can look up the same X position in every panel.
+
+```{r}
+#| label: define-month-comparison-tooltip
+
+tooltip_table <- JS("function () {
   var x = this.x;
-  var rows = this.series.chart.series.map(function (series) {
+  var chart = this.series.chart;
+  var rows = chart.series.map(function (series) {
     var i = series.getColumn('x').indexOf(x);
     if (i < 0) return '';
-    var value = Highcharts.numberFormat(series.getColumn('y')[i], 2);
-    return '<tr><td style=\"color:' + series.color + '\">' + series.name +
-      '</td><td style=\"text-align:right;padding-left:12px\">' + value + '</td></tr>';
+    var value = Highcharts.numberFormat(series.getColumn('y')[i], 0);
+    return '<tr><td>' + series.name + '</td>' +
+      '<td style=\"text-align:right;padding-left:12px\">' + value + '</td></tr>';
   }).join('');
-  return '<b>t = ' + x + '</b><table>' + rows + '</table>';
+  return '<b>' + this.series.xAxis.categories[x] +
+    ' · orders</b><table>' + rows + '</table>';
 }")
 
-# Stack the same four panels on narrow screens, keeping the common scales.
+# Stack the panels on small screens while preserving the same axes and data.
 mobile_axes <- highchart() |>
   hc_gridAxis(nrow = 4, ncol = 1, xAxis = x_options, yAxis = y_options)
 
 hc <- hc |>
-  hc_chart(marginTop = 45, animation = FALSE,
-           events = list(load = load_fn, render = render_fn)) |>
-  hc_tooltip(shared = FALSE, useHTML = TRUE, formatter = tooltip_fn) |>
+  hc_chart(marginTop = 35, events = list(render = render_labels)) |>
+  hc_tooltip(shared = FALSE, useHTML = TRUE, formatter = tooltip_table) |>
   hc_responsive(rules = list(list(
     condition = list(maxWidth = 600),
     chartOptions = list(
-      chart = list(height = 1100),
+      chart = list(height = 900),
       xAxis = mobile_axes$x$hc_opts$xAxis,
       yAxis = mobile_axes$x$hc_opts$yAxis
     )
   )))
 ```
 
+## Four panels in one widget
+
+Hover over April: the table shows 220 orders for Harbor, 340 for Garden,
+110 for Station, and 290 for Hill. Eight values per panel are enough to
+compare the shapes and inspect individual months.
+
 ```{r}
-#| label: show-live-process-grid
+#| label: show-toy-chart-grid
 #| column: page
 #| classes: my-4
+#| echo: false
 
 hc
 ```
 
-<button id="pause-shared-processes" type="button" class="btn btn-sm btn-outline-secondary" aria-pressed="false">Pause</button>
+## Diamond price across categories
 
-Now the differences are easier to follow. An AR process carries its past
-values forward; an MA(1) carries the last shock. ARMA does both. The shared
-scale also makes the differences in amplitude visible.
+Let's try a dataset with more categories. The
+[multiple-axes example on the Highcharter site](https://jkunst.com/highcharter/articles/multiple-axes.html)
+uses `ggplot2::diamonds` to compare price against weight across cuts and colors.
+We can use the same idea here: columns for cut, rows for color, and one pair
+of axes per combination.
 
-For a next experiment, try both coefficients at $-0.75$. Another interesting
-case is $\theta=-\phi$: the AR and MA terms cancel, and after the initial
-transient the ARMA panel follows the white-noise panel. That's a useful
-check that we're actually sharing the innovations.
+Each row in `diamonds` describes one diamond. `carat` measures its weight,
+`price` is in US dollars, and `cut`, `color`, and `clarity` are ordered factors.
+
+For this example, take three cuts and three colors. We'll sample 100 diamonds
+from each combination, keeping the chart light enough to explore individual
+points. The seed makes the selection reproducible. Equal sample sizes help
+compare the clouds, but they do not show how frequent each group is in the
+full dataset.
 
 ```{r}
-#| label: generate-shared-process-preview
-#| include: false
+#| label: sample-diamonds-by-category
 
-# Reuse the four initial paths, with no labels or axes at thumbnail size.
-preview_data <- tibble::tibble(
-  model = factor(rep(models$name, each = n_visible), levels = models$name),
-  time = rep(seq_len(n_visible), nrow(models)),
-  value = unlist(paths)
-)
-preview <- ggplot(preview_data, aes(time, value, color = model)) +
-  geom_line(linewidth = .5) +
-  facet_wrap(~model, ncol = 2) +
-  scale_color_manual(values = c("#CBD5E1", "#A5B4FC", "#5EEAD4", "#FDBA74")) +
-  theme_void() +
-  theme(
-    legend.position = "none", strip.text = element_blank(),
-    plot.background = element_rect(fill = "#3949AB", color = NA),
-    panel.background = element_rect(fill = "#3949AB", color = NA),
-    panel.spacing = grid::unit(6, "mm"),
-    plot.margin = margin(12, 12, 12, 12)
+set.seed(42)
+
+diamond_sample <- diamonds |>
+  filter(
+    cut %in% c("Very Good", "Premium", "Ideal"),
+    color %in% c("D", "E", "F")
+  ) |>
+  group_by(color, cut) |>
+  slice_sample(n = 100) |>
+  ungroup()
+
+# Ordered factor levels keep the same row and column order throughout.
+diamond_panels <- diamond_sample |>
+  count(color, cut, name = "diamonds") |>
+  mutate(
+    axis = row_number() - 1L,
+    label = paste(cut, color, sep = " / ")
   )
-ggsave("blog/posts/2026-12-04-testing-highcharter-12-6-01/images/preview.png",
-       preview, width = 6, height = 5, dpi = 120, bg = "#3949AB")
+
 ```
 
-## References
+Now the grid has nine panels. The first row uses axes 0, 1, and 2; the next
+starts at 3. All panels use the same limits, so their positions and spreads
+remain comparable. The label below each panel identifies its cut and color.
 
-- Kunst, J., 2021. [Simulating and watching autoregressive processes](https://jkunst.com/blog/posts/2021-07-17-simulating-and-watching-autoregressive-processes/) — the earlier animation revisited here.
-- Kunst, J. [hc_gridAxis source and documentation](https://github.com/jbkunst/highcharter/blob/825bc43c251f9bf10e08ff040b9ba1ea421ff5c9/man/hc_gridAxis.Rd) — arranging panels inside one chart.
-- R Core Team. [arima](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/arima.html) — the sign convention for AR and MA coefficients used here.
-- Kunst, J. [hc_connect](https://jkunst.com/highcharter/reference/hc_connect.html) — synchronized interactions across separate widgets.
+```{r}
+#| label: prepare-diamond-grid-axes
+
+max_carat <- ceiling(max(diamond_sample$carat))
+
+diamond_x_axes <- map(diamond_panels$label, function(label) {
+  list(
+    min = 0, max = max_carat, tickInterval = 1,
+    title = list(text = label, style = list(fontSize = "11px")),
+    labels = list(style = list(fontSize = "10px"))
+  )
+})
+
+diamond_y_options <- list(
+  min = 0, max = 20000, tickPositions = c(0, 10000, 20000),
+  title = list(text = NULL),
+  labels = list(style = list(fontSize = "10px"))
+)
+
+diamond_chart <- highchart() |>
+  hc_gridAxis(
+    nrow = 3, ncol = 3,
+    xAxis = diamond_x_axes, yAxis = diamond_y_options
+  ) |>
+  hc_title(text = "Diamond price by carat") |>
+  hc_subtitle(text = "Columns: cut | Rows: color | X: carats | Y: US dollars") |>
+  hc_legend(
+    enabled = TRUE,
+    title = list(text = "Clarity"),
+    itemStyle = list(fontSize = "11px", fontWeight = "normal")
+  ) |>
+  hc_tooltip(
+    outside = TRUE, style = list(zIndex = 10000),
+    headerFormat = "<b>Clarity: {series.name}</b><br>",
+    pointFormat = paste0(
+      "{point.cut} / {point.diamondColor}<br>",
+      "Weight: {point.x:.2f} ct<br>Price: US$ {point.y:,.0f}"
+    )
+  ) |>
+  hc_size(height = 840)
+```
+
+Within each panel, split the points into series by clarity. The same clarity
+grade keeps the same color across all nine panels. Each mark is one diamond;
+the legend lets us hide or show a grade everywhere at once.
+
+```{r}
+#| label: add-diamond-scatter-series
+
+diamond_groups <- diamond_sample |>
+  group_by(color, cut) |>
+  group_split()
+
+clarity_levels <- levels(diamond_sample$clarity)
+# Clarity is ordered, so use a sequential palette from lower to higher grades.
+clarity_colors <- grDevices::hcl.colors(length(clarity_levels), "viridis")
+
+for (i in seq_along(diamond_groups)) {
+  for (j in seq_along(clarity_levels)) {
+    grade_data <- diamond_groups[[i]] |>
+      filter(clarity == clarity_levels[j]) |>
+      transmute(x = carat, y = price, cut, diamondColor = color)
+
+    diamond_chart <- diamond_chart |>
+      hc_add_series(
+        data = list_parse(grade_data),
+        type = "scatter",
+        name = clarity_levels[j],
+        id = paste0("clarity-", j, "-", i),
+        # One legend entry controls the matching series in all nine panels.
+        linkedTo = if (i == 1) NULL else paste0("clarity-", j, "-1"),
+        showInLegend = i == 1,
+        legendIndex = j,
+        xAxis = diamond_panels$axis[i],
+        yAxis = diamond_panels$axis[i],
+        color = clarity_colors[j],
+        # Transparency keeps overlapping diamonds visible.
+        marker = list(
+          symbol = "circle", radius = 2,
+          fillColor = hex_to_rgba(clarity_colors[j], alpha = .65)
+        )
+      )
+  }
+}
+
+# Reflow the same nine panels into a single column on narrow screens.
+diamond_mobile_axes <- highchart() |>
+  hc_gridAxis(
+    nrow = 9, ncol = 1,
+    xAxis = diamond_x_axes, yAxis = diamond_y_options
+  )
+
+diamond_chart <- diamond_chart |>
+  # Reserve the full widget height when the mobile layout stacks all nine panels.
+  hc_chart(events = list(render = JS("function () {
+    this.renderTo.style.height = this.chartHeight + 'px';
+  }"))) |>
+  hc_responsive(rules = list(list(
+    condition = list(maxWidth = 600),
+    chartOptions = list(
+      chart = list(height = 2300),
+      xAxis = diamond_mobile_axes$x$hc_opts$xAxis,
+      yAxis = diamond_mobile_axes$x$hc_opts$yAxis
+    )
+  )))
+```
+
+```{r}
+#| label: show-diamond-category-grid
+#| column: page
+#| classes: my-4
+#| echo: false
+
+diamond_chart
+```
+
+Hover over a point to read its weight and price. The common scales let us
+compare the nine groups without mistaking a change in axis range for a change
+in the data. This is a descriptive comparison; cut and color alone do not
+explain every difference in price.
+
+Both examples arrange several pairs of axes inside one widget. In
+[#02](../2026-12-04-testing-highcharter-12-6-02/index.qmd), we'll use a short
+AR(1) example with separate widgets in the article body and margin, using
+`hc_connect()` to share the selected observation and zoom.
+
+```{r}
+#| label: generate-toy-grid-preview
+#| include: false
+
+# Reuse all eight illustrative values per panel, with no labels at card size.
+preview_data <- tibble::tibble(
+  month = rep(seq_len(nrow(orders)), nrow(panels)),
+  value = unlist(orders[panels$column], use.names = FALSE),
+  cafe = factor(rep(panels$name, each = nrow(orders)), levels = panels$name)
+)
+
+preview <- ggplot(preview_data, aes(month, value)) +
+  geom_area(
+    data = filter(preview_data, cafe == "Garden"),
+    fill = "#6467CC", alpha = .15
+  ) +
+  geom_line(
+    data = filter(preview_data, cafe %in% c("Harbor", "Garden")),
+    color = "#6467CC", linewidth = .8
+  ) +
+  geom_col(
+    data = filter(preview_data, cafe == "Station"),
+    fill = "#6467CC", width = .65
+  ) +
+  geom_point(
+    data = filter(preview_data, cafe == "Hill"),
+    color = "#6467CC", size = 1.8
+  ) +
+  facet_wrap(~cafe, ncol = 2) +
+  scale_y_continuous(limits = c(0, 400), expand = expansion(mult = c(.08, .08))) +
+  scale_x_continuous(expand = expansion(add = .8)) +
+  theme_void() +
+  theme(
+    strip.text = element_blank(),
+    plot.background = element_rect(fill = "#6467CC", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    panel.spacing = grid::unit(4, "mm"),
+    plot.margin = margin(18, 18, 18, 18)
+  )
+
+ggsave(
+  "blog/posts/2026-12-04-testing-highcharter-12-6-01/images/preview.png",
+  preview, width = 6, height = 4, dpi = 120, bg = "#6467CC"
+)
+```

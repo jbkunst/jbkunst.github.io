@@ -3,7 +3,7 @@ title: "Visualizing sort algorithms with ggplot2"
 date: 2015-09-25
 description: "Visualizing sorting algorithms step by step with ggplot2."
 date-modified: 2026-08-13
-categories: [ggplot2, data-visualization]
+categories: [data-visualization]
 image: images/preview.png    
 ---
 

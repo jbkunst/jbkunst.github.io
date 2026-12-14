@@ -3,7 +3,7 @@ title: Nürburgring with highcharter
 description: Put the Nürburgring over shaded terrain and explore its sections with highcharter.
 author: Joshua Kunst
 date: 2026-12-08
-categories: [R, maps, highcharter, OpenStreetMap]
+categories: [maps, highcharter]
 lang: en
 draft: false
 image: images/preview.png

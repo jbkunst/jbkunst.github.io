@@ -3,7 +3,7 @@ title: "Case study: animation and other visualizations"
 description: Comparing several ways to show the evolution of global temperature anomalies.
 author: Joshua Kunst
 date: 2016-06-23
-categories: [visualization, highcharter, animation, climate]
+categories: [data-visualization, animation, highcharter]
 image: images/yoda-animation.jpg
 toc: true
 ---

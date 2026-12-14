@@ -3,7 +3,7 @@ title: Favorite and retweet counts from @year_progress
 description: A historical look at how engagement changed as 2020 moved from 1% to 100% complete.
 author: Joshua Kunst
 date: 2021-01-06
-categories: [minipost, highcharter, visualization]
+categories: [data-visualization, highcharter, minipost]
 image: images/preview.png
 ---
 

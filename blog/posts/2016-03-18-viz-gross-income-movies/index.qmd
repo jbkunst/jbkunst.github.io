@@ -3,7 +3,7 @@ title: Visualizing Movies Gross Income
 description: Comparing movie earnings by release date, days in theaters and film saga.
 author: Joshua Kunst
 date: 2016-03-18
-categories: [R, ggplot2, highcharter, movies]
+categories: [data-visualization, highcharter]
 lang: en
 image: images/preview.png
 image-alt: The clapperboard photograph used in the original article.

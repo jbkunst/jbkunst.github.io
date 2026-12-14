@@ -3,7 +3,7 @@ title: "Regression, ANOVA, and the t-test are related"
 description: A reminder that regression, ANOVA and the t-test are closely related.
 date: 2021-06-08
 date-modified: 2026-08-14
-categories: [minipost, stats, dont-forget]
+categories: [statistics, minipost, dont-forget]
 image: images/preview.png  
 ---
 

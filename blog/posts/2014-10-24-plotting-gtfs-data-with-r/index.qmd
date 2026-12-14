@@ -3,7 +3,7 @@ title: Plotting GTFS data with R
 description: Drawing Transantiago routes and the Santiago Metro from GTFS data.
 author: Joshua Kunst
 date: 2014-10-24
-categories: [R, maps, ggplot2, public-transport]
+categories: [maps, public-transport]
 image: images/preview.png
 aliases: [/r/plotting-gtfs-data-with-r/]
 ---

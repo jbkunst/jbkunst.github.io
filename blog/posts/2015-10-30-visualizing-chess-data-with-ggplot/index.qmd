@@ -3,7 +3,7 @@ title: "Visualizing Chess Data With ggplot"
 description: A collection of chess visualizations created entirely with ggplot2.
 date: 2015-10-30
 date-modified: 2026-08-13
-categories: [data-visualization, ggplot2, chess]
+categories: [data-visualization, chess, networks]
 image: images/preview.png  
 toc: true
 ---

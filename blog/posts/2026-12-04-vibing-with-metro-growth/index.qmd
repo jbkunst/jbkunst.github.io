@@ -3,7 +3,7 @@ title: Vibing with metro growth
 description: Growing networks, but where's the metro plot?
 author: Joshua Kunst
 date: 2026-12-04
-categories: [R, highcharter, data-visualization, minipost]
+categories: [data-visualization, public-transport, highcharter, minipost]
 lang: en
 draft: false
 image: images/preview.png

@@ -3,7 +3,7 @@ title: Ferrari bloodlines
 description: An experimental view of Ferrari models, production periods and proposed relationships.
 date: 2026-08-30
 date-modified: 2026-08-30
-categories: [motor-sport, highcharter, data-visualization]
+categories: [data-visualization, highcharter]
 image: images/ferrari-250-gt-swb-preview.jpg
 resources:
   - images/ferrari-250-gt-swb-preview.jpg

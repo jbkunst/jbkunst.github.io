@@ -3,7 +3,7 @@ title: Nürburgring in 3D with rayshader
 description: Build a small 3D terrain model around the Nürburgring, then explore it interactively or save a clean editorial image.
 author: Joshua Kunst
 date: 2026-09-29
-categories: [R, maps, rayshader, OpenStreetMap]
+categories: [maps]
 lang: en
 image: images/preview.png
 toc: true

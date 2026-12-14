@@ -3,7 +3,7 @@ title: "highcharter 12.6.0: Back after 226 days"
 description: "What's new in highcharter: chart grids, linked widgets, and more things you can plot straight from R."
 author: Joshua Kunst
 date: 2026-12-04
-categories: [R, highcharter, data-visualization]
+categories: [highcharter, data-visualization]
 lang: en
 draft: false
 image: images/preview.svg

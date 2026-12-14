@@ -3,7 +3,7 @@ title: "BythMusteR: mobile phone evolution"
 description: A historical look at how mobile phone size changed before and after the smartphone era.
 author: Joshua Kunst
 date: 2016-03-01
-categories: [visualization, highcharter]
+categories: [data-visualization, highcharter]
 image: images/mobile-phone-evolution.png
 ---
 

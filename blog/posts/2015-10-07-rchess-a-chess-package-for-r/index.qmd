@@ -3,7 +3,7 @@ title: "rchess a Chess Package for R"
 description: Exploring chess games, positions and notation with the rchess package.
 date: 2015-10-07
 date-modified: 2026-08-13
-categories: [package, htmlwidgets, chess]
+categories: [chess]
 image: images/preview.png  
 editor_options: 
   chunk_output_type: console

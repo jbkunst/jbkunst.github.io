@@ -4,7 +4,7 @@ description: Inferencia con NanoDPT y comparación con XGBoost y regresión log�
 author: Joshua Kunst
 date: 2026-12-03
 draft: true
-categories: [R, credit-risk, machine-learning, spanish]
+categories: [machine-learning, credit-risk]
 lang: es
 toc: true
 resources:

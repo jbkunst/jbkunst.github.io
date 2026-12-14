@@ -3,7 +3,7 @@ title: Bayesian PD Curve Calibration
 description: A reproducible example of moving a PD curve toward a portfolio target while preserving its risk ordering.
 author: Joshua Kunst
 date: 2026-09-26
-categories: [R, credit-risk, probability]
+categories: [credit-risk, statistics]
 image: images/preview.png
 lang: en
 toc: true

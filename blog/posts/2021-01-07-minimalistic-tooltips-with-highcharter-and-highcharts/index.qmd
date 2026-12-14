@@ -3,7 +3,7 @@ title: Minimalist tooltips with Highcharter
 description: A small Highcharts recipe for readable tooltips when a chart needs less visual furniture.
 author: Joshua Kunst
 date: 2021-01-07
-categories: [minipost, highcharter, visualization]
+categories: [data-visualization, highcharter, minipost]
 image: images/preview.jpeg
 ---
 

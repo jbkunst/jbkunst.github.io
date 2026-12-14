@@ -3,7 +3,7 @@ title: Using emoji with Highcharter
 description: Two ways to treat emoji as data and graphical marks in an interactive chart.
 author: Joshua Kunst
 date: 2021-01-10
-categories: [minipost, highcharter, visualization]
+categories: [data-visualization, highcharter, minipost]
 image: images/preview.png
 ---
 

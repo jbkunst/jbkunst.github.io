@@ -3,7 +3,7 @@ title: "What does the Gini coefficient of income inequality measure?"
 description: "Understanding what the Gini coefficient measures and how to interpret income inequality."
 author: Joshua Kunst
 date: 2026-10-15
-categories: [R, economics, statistics, minipost]
+categories: [statistics, economics, minipost]
 lang: en
 image: images/preview.png
 ---

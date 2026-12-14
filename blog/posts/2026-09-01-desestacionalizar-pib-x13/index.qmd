@@ -3,7 +3,7 @@ title: Del PIB original al ajuste estacional con X-13
 description: Una guía paso a paso para entender regARIMA, SEATS y la serie desestacionalizada del PIB chileno.
 author: Joshua Kunst
 date: 2026-09-01
-categories: [R, time-series, economics, spanish]
+categories: [time-series, economics]
 image: images/preview.png
 lang: es
 toc: true

@@ -3,7 +3,7 @@ title: "Pokémon: visualize 'em all! Again"
 description: Revisiting Pokémon similarity with UMAP, ggplot2 and Highcharter.
 author: Joshua Kunst
 date: 2026-08-14
-categories: [visualization, machine-learning, pokemon, highcharter]
+categories: [machine-learning, data-visualization, highcharter]
 image: images/pokemon-preview.webp
 toc: true
 ---

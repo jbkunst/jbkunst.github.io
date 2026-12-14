@@ -3,7 +3,7 @@ title: "Many models, many years later"
 description: "The talk that changed how I write R."
 date: "2026-07-20"
 date-modified: 2026-08-13
-categories: [minipost, purrr, highcharter]
+categories: [statistics, highcharter, minipost]
 image: preview.png
 draft: false
 toc: false

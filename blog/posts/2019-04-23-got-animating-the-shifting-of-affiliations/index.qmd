@@ -3,7 +3,7 @@ title: "#GOT Animating the Shifting of Affiliations"
 description: Animating how Game of Thrones characters shift affiliations across seasons.
 date: 2019-04-23
 date-modified: 2026-08-13
-categories: [data-visualization, ggplot2, animation]
+categories: [animation, networks]
 image: images/preview.gif
 toc: true
 ---

@@ -3,7 +3,7 @@ title: R, D3js and SNA Course
 description: Exploring centrality with R, D3 and four toy networks.
 author: Joshua Kunst
 date: 2013-04-05
-categories: [R, networks, D3]
+categories: [networks]
 lang: en
 image: images/preview.png
 aliases: [/r/r-d3js-and-sna-course/]

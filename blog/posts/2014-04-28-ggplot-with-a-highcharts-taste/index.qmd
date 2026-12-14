@@ -3,7 +3,7 @@ title: ggplot with a highcharts taste
 description: Giving ggplot2 the look and feel of Highcharts.
 author: Joshua Kunst
 date: 2014-04-28
-categories: [R, ggplot2, data-visualization]
+categories: [data-visualization]
 image: images/preview.png
 aliases: [/r/ggplot-with-a-highcharts-taste/]
 ---

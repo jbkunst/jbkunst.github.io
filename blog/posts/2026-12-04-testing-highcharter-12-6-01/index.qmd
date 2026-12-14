@@ -3,7 +3,7 @@ title: "Testing new features of highcharter v 12.6 #01"
 description: From four small charts to a nine-panel grid with ggplot2's diamonds.
 author: Joshua Kunst
 date: 2026-12-06
-categories: [R, highcharter, data-visualization]
+categories: [highcharter, data-visualization]
 lang: en
 draft: false
 format:

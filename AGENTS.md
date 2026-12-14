@@ -48,12 +48,44 @@ title: Visualizing data with R
 description: A practical exploration of patterns, models and visualization.
 author: Joshua Kunst
 date: 2026-08-13
-categories: [R, visualization]
+categories: [data-visualization]
 ---
 ```
 
 - No numerar manualmente los títulos de las secciones de los posts. Usar encabezados limpios por defecto; la numeración es una excepción editorial que debe pedirse explícitamente para un post concreto y no debe copiarse a otros artículos.
 - No formular preguntas en títulos, subtítulos ni encabezados de sección. Usar títulos técnicos y descriptivos que identifiquen el objeto, método u operación, por ejemplo `Partición de entrenamiento y prueba`, `Inferencia con NanoDPT` o `Evaluación del AUC`. Evitar títulos narrativos o efectistas como `Dos maneras de partir con 40.000 créditos`. Aplicar esta regla al editar; no retitular otros posts sin que formen parte de la tarea.
+
+## Categorías del blog
+
+La taxonomía acordada contiene 16 categorías. Reutilizar estas formas exactas y elegirlas por el ejercicio, método o tema central del artículo:
+
+| Categoría | Uso |
+|---|---|
+| `animation` | Animación de datos, procesos o visualizaciones. |
+| `chess` | Análisis y aplicaciones sobre ajedrez. |
+| `credit-risk` | Riesgo de crédito, incumplimiento, carteras y vintages. |
+| `data-visualization` | Diseño, construcción y exploración de visualizaciones. |
+| `dont-forget` | Notas de consulta para recordar una técnica o solución concreta. |
+| `economics` | Análisis de fenómenos e indicadores económicos. |
+| `highcharter` | Presentación, uso y funcionalidades de Highcharter/Highcharts. |
+| `machine-learning` | Modelos predictivos, aprendizaje automático e interpretación de modelos. |
+| `maps` | Cartografía, datos espaciales y representaciones geográficas. |
+| `minipost` | Ejemplos breves y acotados; describe el formato editorial. |
+| `networks` | Grafos, relaciones y análisis de redes. |
+| `personal` | Contenido personal o sobre el propio sitio. |
+| `public-transport` | Transporte público, recorridos, servicios y redes de movilidad. |
+| `shiny` | Aplicaciones e interfaces reactivas con Shiny. |
+| `statistics` | Métodos estadísticos, inferencia, simulación y análisis de modelos. |
+| `time-series` | Procesos temporales, descomposición y pronósticos. |
+
+- Priorizar una clasificación compacta y útil para recorrer el blog. Asignar únicamente categorías que describan una parte sustantiva del post; no etiquetar cada paquete, dato o recurso mencionado.
+- Evitar categorías por nombre de paquete. `highcharter` y `shiny` son excepciones editoriales explícitas por su relevancia en el sitio; conservar `shiny` en lugar de reemplazarla por `webapp`.
+- Conservar `minipost` y `dont-forget` como categorías editoriales complementarias a las temáticas. No asignarlas automáticamente por usar poco código o mostrar una técnica.
+- Reducir redundancias y categorías con pocos posts cuando exista un encaje natural, sin forzar clasificaciones ni eliminar una categoría solo por su frecuencia. No imponer un número mínimo de posts ni una cantidad fija de categorías por artículo.
+- No crear una categoría nueva solo para renombrar otra de un único post. En particular, no sustituir `purrr` por `functional-programming`: “Many models” queda en `[statistics, highcharter, minipost]`.
+- Usar `data-visualization` en lugar de `visualization`, `statistics` en lugar de `stats` y `credit-risk` en lugar de `credit risk`. Integrar `highcharts` en `highcharter`. No reintroducir etiquetas genéricas como `R` o `package`, ni categorías por idioma como `spanish`; el idioma se declara con `lang`.
+- Antes de ampliar la taxonomía, comprobar si alguna categoría existente describe bien el contenido. Una nueva categoría debe aportar una distinción temática útil y con posibilidad de reutilización; las 16 actuales son la base editorial, no una cuota que obligue a encajar cualquier tema.
+- Mantener las mismas categorías en las traducciones de un artículo. Al revisar categorías, limitar las ediciones de los posts a su front matter y preservar el contenido, las fechas y el estado `draft`.
 
 ## Posts en más de un idioma
 

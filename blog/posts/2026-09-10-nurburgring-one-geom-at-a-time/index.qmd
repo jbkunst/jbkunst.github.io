@@ -3,7 +3,7 @@ title: Nürburgring, One Geom at a Time
 description: Draw racetracks, roads and trails with OpenStreetMap and ggplot2.
 author: Joshua Kunst
 date: 2026-09-10
-categories: [R, maps, ggplot2, OpenStreetMap]
+categories: [maps]
 lang: en
 image: images/preview.png
 toc: true

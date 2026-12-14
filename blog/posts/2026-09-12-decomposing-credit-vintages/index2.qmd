@@ -4,7 +4,7 @@ description: Reconstruct monthly loan hazards from public Bondora loans and spli
 image: images/preview-v1.png
 author: Joshua Kunst
 date: 2026-09-12
-categories: [R, credit risk]
+categories: [credit-risk, statistics]
 lang: en
 toc: true
 draft: true

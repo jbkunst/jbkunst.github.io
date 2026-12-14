@@ -3,7 +3,7 @@ title: Live Auto&shy;regressive Process
 description: Watching white noise and two autoregressive processes evolve in real time.
 author: Joshua Kunst
 date: 2012-08-27
-categories: [statistics, time-series, highcharts, minipost]
+categories: [time-series, minipost]
 image: images/preview.png
 image-alt: Illustrative simulated time series, shown as three colored lines.
 aliases: [/statistics/live-autoregressive-process/]

@@ -6,7 +6,7 @@ lang: es
 description: "Explorando patrones, relaciones y estructuras en datos del Metro de Santiago."
 date: 2023-07-09
 date-modified: 2026-08-13
-categories: [ggplot2, data-visualization, spanish]
+categories: [data-visualization, machine-learning, public-transport]
 image: images/preview.png
 toc: true
 ---

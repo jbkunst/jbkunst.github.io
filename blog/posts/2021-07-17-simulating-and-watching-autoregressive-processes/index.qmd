@@ -3,7 +3,7 @@ title: "[Simulating and watching autoregressive processes]{.text-break}"
 description: "Simulating autoregressive processes and watching them evolve with highcharter."
 date: 2021-06-18
 date-modified: 2026-08-13
-categories: [minipost, stats, highcharter, time-series, data-visualization]
+categories: [time-series, highcharter, minipost]
 image: images/preview.gif
 toc: true
 ---

@@ -3,7 +3,7 @@ title: "What does a loan's history add to a credit risk model?"
 description: "A monthly mortgage panel, a calendar split, and an experiment that adds one family of features at a time."
 author: "Joshua Kunst"
 draft: true
-categories: [R, credit risk, model validation]
+categories: [credit-risk, machine-learning]
 ---
 
 Start with a loan at the end of a month. You know its balance and whether it's overdue. You could also look back six months, count how often it was late, or measure how quickly its balance has changed. How much do those extra variables actually buy you?

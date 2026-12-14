@@ -4,7 +4,7 @@ description: Una comparación exploratoria de los componentes y el ajuste estaci
 author: Joshua Kunst
 date: 2026-10-29
 draft: false
-categories: [R, time-series, economics, spanish]
+categories: [time-series, economics]
 lang: es
 image: images/preview.png
 ---

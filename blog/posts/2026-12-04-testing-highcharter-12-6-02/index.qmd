@@ -3,7 +3,7 @@ title: "Testing new features of highcharter v 12.6 #02"
 description: An AR(1) walkthrough followed by a dashboard with linked hover, zoom and legends.
 author: Joshua Kunst
 date: 2026-12-13
-categories: [R, highcharter, time-series, data-visualization]
+categories: [highcharter, data-visualization, time-series]
 lang: en
 image: images/preview.svg
 image-alt: Four schematic cards with two line charts, a pie and columns, tilted clockwise over purple; simplified shapes represent linked views rather than the article data.

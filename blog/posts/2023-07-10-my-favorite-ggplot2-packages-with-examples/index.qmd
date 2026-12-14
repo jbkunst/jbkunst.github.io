@@ -3,7 +3,7 @@ title: "My favorite `ggplot2` packages with examples!"
 date: 2023-07-23
 description: "A practical collection of ggplot2 extensions I use often."
 date-modified: 2026-08-13
-categories: [minipost, ggplot2, dont-forget]
+categories: [data-visualization, minipost, dont-forget]
 image: images/preview.png  
 toc: true
 editor_options: 
@@ -393,11 +393,15 @@ autoplot(penguinct)
 ```{r}
 #| label: ggparty-tree-plot
 #| column: page
-#| out-width: 100%
-#| fig-align: center
+#| fig-width: 12
+#| fig-height: 3.375
+#| classes: my-4
 ggparty(penguinct) +
   geom_edge(color = "gray80") +
-  geom_edge_label(color = "gray50", size = 2.5) +
+  # Opaque labels hide the branches behind the split values.
+  geom_edge_label(
+    color = "gray50", fill = "white", alpha = 1, size = 2.5
+  ) +
   geom_node_label(
     aes(label = splitvar),
     color = "gray30",
@@ -469,10 +473,7 @@ ggplot(penguins, aes(x = bill_length_mm, y = bill_depth_mm)) +
 
 ```{r}
 #| code-fold: true
-#| label: ggparty-parttree-comparison
-#| column: page
-#| out-width: 100%
-#| fig-align: center
+#| label: prepare-ggparty-parttree-comparison
 dpred_node <- penguins |>
   select(species, bill_length_mm, bill_depth_mm) |>
   mutate(
@@ -503,9 +504,21 @@ ggp$data <- ggp$data |>
     by = join_by(id)
     )
 
+```
+
+```{r}
+#| label: ggparty-parttree-comparison
+#| column: page
+#| fig-width: 12
+#| fig-height: 3.375
+#| classes: my-4
+
 ggp +
   geom_edge(color = "gray80") +
-  geom_edge_label(color = "gray50", size = 2.5) +
+  # Opaque labels hide the branches behind the split values.
+  geom_edge_label(
+    color = "gray50", fill = "white", alpha = 1, size = 2.5
+  ) +
   geom_node_label(
     aes(label = str_replace_all(splitvar, "_", " ")),
     color = "gray30",

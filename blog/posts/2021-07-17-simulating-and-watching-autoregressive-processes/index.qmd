@@ -1,5 +1,5 @@
 ---
-title: "Simulating and watching autoregressive processes"
+title: "[Simulating and watching autoregressive processes]{.text-break}"
 description: "Simulating autoregressive processes and watching them evolve with highcharter."
 date: 2021-06-18
 date-modified: 2026-08-13
@@ -202,6 +202,7 @@ formula <- str_c("$$ X_t = ", formula, " + \\epsilon_t$$")
 
 ```{r, results='asis'}
 #| label: improving-it-cat
+#| classes: overflow-auto
 cat(formula)
 ```
 
@@ -227,6 +228,7 @@ formula <- str_c("X", tags$sub("t") %>% as.character(), " = ",formula %>% as.cha
 
 ```{r, results='asis'}
 #| label: improving-it-cat-02
+#| classes: overflow-auto
 cat(formula)
 ```
 

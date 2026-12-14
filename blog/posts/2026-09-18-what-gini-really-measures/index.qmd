@@ -388,10 +388,14 @@ as half a correct pair, exactly as the pair definition did.
 
 The result is not a second AUC calculation with a different meaning:
 
+::: {.overflow-auto}
+
 $$
 \text{area under the ROC curve}=0.7708
 =\frac{18+0.5}{24}.
 $$
+
+:::
 
 ```{r}
 #| label: save-roc-preview

@@ -428,11 +428,15 @@ interpretation.
 Consider a bucket with a 5% PD when the portfolio base PD is 2%. Its relative
 risk can be expressed as an odds ratio:
 
+::: {.overflow-auto}
+
 $$
 \operatorname{odds}(D)=\frac{0.02}{0.98}=0.02041,
 \qquad
 \operatorname{odds}(D\mid B)=\frac{0.05}{0.95}=0.05263,
 $$
+
+:::
 
 $$
 LR_B=
@@ -448,9 +452,13 @@ Bayes' formula with PD-curve calibration and classification evidence.
 If the base PD rises to 4%, its odds are $0.04/0.96=0.04167$. Holding
 $LR_B=2.579$ constant gives
 
+::: {.overflow-auto}
+
 $$
 \operatorname{odds}^{new}(D\mid B)=2.579\times0.04167=0.10746,
 $$
+
+:::
 
 and therefore
 

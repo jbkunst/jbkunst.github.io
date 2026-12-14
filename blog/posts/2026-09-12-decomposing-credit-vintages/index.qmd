@@ -70,11 +70,15 @@ to the observed portfolio risk.
 
 RD3M is simply a ratio:
 
+::: {.overflow-auto}
+
 $$
 RD3M=
 \frac{\text{loans that default during the next three months}}
      {\text{loans alive at the beginning of the window}}.
 $$
+
+:::
 
 The denominator includes only loans for which the complete three-month outcome
 can be observed. Otherwise a recent loan could be counted as a non-default even
@@ -376,12 +380,16 @@ loan therefore has the same weight.
 Before separating AGE, COHORT and PERIOD, pool all eligible loans observed from
 the same starting month:
 
+::: {.overflow-auto}
+
 $$
 RD3M_p=
 \frac{\text{defaults during }p,p+1,p+2}
      {\text{loans alive at the start of }p
       \text{ with an observable outcome}}.
 $$
+
+:::
 
 ```{r}
 #| label: calculate-portfolio-rd3m
@@ -569,10 +577,14 @@ owns that trend.
 
 This post uses a transparent sequential allocation:
 
+::: {.overflow-auto}
+
 $$
 \text{mean}\rightarrow AGE\rightarrow COHORT\rightarrow PERIOD
 \rightarrow\text{residual}.
 $$
+
+:::
 
 AGE receives the weighted pattern left after the mean; COHORT receives what is
 left after AGE; PERIOD receives what remains after both. Changing the order can
@@ -688,9 +700,13 @@ glimpse(apc_decomposition)
 
 The row-level identity on the transformed scale is exact:
 
+::: {.overflow-auto}
+
 $$
 y=\mu+AGE+COHORT+PERIOD+residual.
 $$
+
+:::
 
 ```{r}
 #| label: check-apc-logit-reconstruction

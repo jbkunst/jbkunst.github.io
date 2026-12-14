@@ -75,7 +75,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-15034f6797788032fb30af79c1021f8b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -231,11 +231,13 @@ p=c+a.
 <p>We will construct RD3M from individual loans, arrange it as a vintage table, decompose it sequentially into AGE, COHORT and PERIOD effects, and finally return to the observed portfolio risk.</p>
 </section><section id="what-exactly-does-rd3m-measure" class="level2"><h2 class="anchored" data-anchor-id="what-exactly-does-rd3m-measure">What exactly does RD3M measure?</h2>
 <p>RD3M is simply a ratio:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 RD3M=
 \frac{\text{loans that default during the next three months}}
      {\text{loans alive at the beginning of the window}}.
 \]</span></p>
+</div>
 <p>The denominator includes only loans for which the complete three-month outcome can be observed. Otherwise a recent loan could be counted as a non-default even though its full outcome window has not happened yet.</p>
 <p>The windows are rolling. A default at age 6 belongs to the windows starting at ages 4, 5 and 6:</p>
 <table class="caption-top table">
@@ -599,12 +601,14 @@ $ last_start_age &lt;int&gt; 10, 4, 34, 24, 34, 6, 34, 9, 30, 8, 20, 34, 34, 12,
 <p>The denominator is a loan count, not monetary exposure or EAD. Every surviving loan therefore has the same weight.</p>
 </section><section id="portfolio-rd3m" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="portfolio-rd3m">Portfolio RD3M</h2>
 <p>Before separating AGE, COHORT and PERIOD, pool all eligible loans observed from the same starting month:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 RD3M_p=
 \frac{\text{defaults during }p,p+1,p+2}
      {\text{loans alive at the start of }p
       \text{ with an observable outcome}}.
 \]</span></p>
+</div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">portfolio_rd3m</span> <span class="op">&lt;-</span> <span class="va">loan_windows</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -831,10 +835,12 @@ y_{a,c,p}=\mu+A_a+C_c+P_p+\varepsilon_{a,c,p}.
 \]</span></p>
 <p>Because <span class="math inline">\(p=c+a\)</span>, a linear trend can be transferred among AGE, COHORT and PERIOD without changing the fitted values. The data alone cannot decide which component owns that trend.</p>
 <p>This post uses a transparent sequential allocation:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 \text{mean}\rightarrow AGE\rightarrow COHORT\rightarrow PERIOD
 \rightarrow\text{residual}.
 \]</span></p>
+</div>
 <p>AGE receives the weighted pattern left after the mean; COHORT receives what is left after AGE; PERIOD receives what remains after both. Changing the order can change the individual components, even though the same observations are being described.</p>
 </section><section id="sequential-apc-decomposition" class="level2"><h2 class="anchored" data-anchor-id="sequential-apc-decomposition">Sequential APC decomposition</h2>
 <p>Some cells contain no defaults, so their raw RD3M is zero and its logit is not finite. We use the small empirical-logit correction:</p>
@@ -932,9 +938,11 @@ $ reconstructed_q       &lt;dbl&gt; 0.002909393, 0.005560308, 0.008550855, 0.007
 </div>
 </div>
 <p>The row-level identity on the transformed scale is exact:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 y=\mu+AGE+COHORT+PERIOD+residual.
 \]</span></p>
+</div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">apc_decomposition</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>max_rate_difference <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">q</span> <span class="op">-</span> <span class="va">reconstructed_q</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 <meta name="author" content="Joshua Kunst">
 <meta name="description" content="Una guía paso a paso para entender regARIMA, SEATS y la serie desestacionalizada del PIB chileno.">
@@ -66,14 +66,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="../../../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-f3e72166e8ed84488c2fc99c7e0cd09c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No se han encontrado resultados",
     "search-matching-documents-text": "documentos encontrados",
@@ -122,10 +123,10 @@ window.Quarto = {
 </script><link rel="stylesheet" href="../../../assets/css/navbar.css">
 <link rel="stylesheet" href="../../../assets/css/blog.css">
 </head>
-<body class="nav-fixed quarto-light">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
 
 <div id="quarto-search-results"></div>
-  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark"><div class="navbar-container container-fluid">
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark" aria-label="Sitio web"><div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../../index.html">
     <span class="navbar-title">jk</span>
@@ -186,7 +187,7 @@ window.Quarto = {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">En esta página</h2>
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active"><h2 id="toc-title">En esta página</h2>
    
   <ul class="collapse">
 <li><a href="#el-mismo-recorrido-como-historia-visual" id="toc-el-mismo-recorrido-como-historia-visual" class="nav-link active" data-scroll-target="#el-mismo-recorrido-como-historia-visual">El mismo recorrido, como historia visual</a></li>
@@ -204,7 +205,7 @@ window.Quarto = {
   </ul></nav>
     </div>
 <!-- main -->
-<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content"><script>document.body.style.setProperty("--blog-background", "#0B1D31")</script><p>Comparar el PIB de un trimestre con el anterior parece sencillo, pero la serie observada mezcla movimientos económicos, patrones estacionales, efectos de calendario y episodios excepcionales. En este post seguimos el recorrido completo del PIB trimestral de Chile dentro de X-13ARIMA-SEATS. La idea no es tratar <code><a href="https://rdrr.io/pkg/seasonal/man/seas.html">seas()</a></code> como una caja negra, sino entender qué ocurre en cada etapa:</p>
+<main class="content quarto-banner-title-block page-columns page-full" id="quarto-document-content" tabindex="-1"><script>document.body.style.setProperty("--blog-background", "#0B1D31")</script><p>Comparar el PIB de un trimestre con el anterior parece sencillo, pero la serie observada mezcla movimientos económicos, patrones estacionales, efectos de calendario y episodios excepcionales. En este post seguimos el recorrido completo del PIB trimestral de Chile dentro de X-13ARIMA-SEATS. La idea no es tratar <code><a href="https://rdrr.io/pkg/seasonal/man/seas.html">seas()</a></code> como una caja negra, sino entender qué ocurre en cada etapa:</p>
 <ol type="1">
 <li>observar la serie oficial;</li>
 <li>transformarla a logaritmos;</li>
@@ -222,15 +223,18 @@ window.Quarto = {
 </section><section id="qué-es-x-13arima-seats-y-por-qué-usarlo" class="level2"><h2 class="anchored" data-anchor-id="qué-es-x-13arima-seats-y-por-qué-usarlo">¿Qué es X-13ARIMA-SEATS y por qué usarlo?</h2>
 <p>X-13ARIMA-SEATS es un programa de ajuste estacional desarrollado y mantenido por el U.S. Census Bureau. No es solamente un modelo ARIMA ni una herramienta de pronóstico: es un sistema que reúne en un procedimiento reproducible varias etapas necesarias para hacer comparables periodos consecutivos de una serie económica.</p>
 <p>Para ello combina el preajuste regARIMA con un método de descomposición y puede extender los extremos de la serie mediante pronósticos. Esto es especialmente útil para el PIB trimestral: X-13 intenta evitar que calendario, estacionalidad y episodios excepcionales se confundan entre sí, y entrega como resultado principal una serie apropiada para comparar un trimestre con el anterior:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 \text{PIB observado}
 \xrightarrow{\text{regARIMA + SEATS}}
 \text{PIB desestacionalizado}.
 \]</span></p>
+</div>
 <p>Entre sus ventajas prácticas se encuentran los regresores de calendario predefinidos, la detección automática de <code>AO</code>, <code>LS</code> y <code>TC</code>, la selección ARIMA, los métodos X-11 y SEATS y los diagnósticos de estacionalidad residual. Además, la especificación puede conservarse y volver a ejecutarse cuando se actualizan los datos.</p>
 <p>X-13 no convierte el resultado en una verdad libre de supuestos. La serie desestacionalizada es una estimación latente, puede revisarse al incorporar nuevas observaciones y depende de la transformación, el modelo y las intervenciones seleccionadas. Tampoco identifica las causas económicas de los outliers ni garantiza ser el mejor método de pronóstico. Su principal aporte es ofrecer un marco especializado, diagnosticable y replicable para el ajuste estacional. Véase la <a href="https://www.census.gov/data/software/x13as.html">descripción oficial del U.S. Census Bureau</a> y el <a href="https://www2.census.gov/software/x-13arima-seats/x13as/unix-linux/documentation/docx13as.pdf">manual de X-13ARIMA-SEATS</a>.</p>
 <section id="y-entonces-qué-son-x-11-y-x-12-arima" class="level3"><h3 class="anchored" data-anchor-id="y-entonces-qué-son-x-11-y-x-12-arima">¿Y entonces qué son X-11 y X-12-ARIMA?</h3>
 <p>Los números identifican generaciones de programas y métodos; no significan once o doce meses y también pueden utilizarse con series trimestrales.</p>
+<div class="table-responsive">
 <table class="caption-top table">
 <colgroup>
 <col style="width: 33%">
@@ -265,6 +269,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
+</div>
 <p>La linealización pertenece al regARIMA y ocurre antes de cualquiera de los dos caminos de descomposición. En este post utilizaremos SEATS; X-11 aplicaría en su lugar filtros de medias móviles sobre la serie ya preajustada.</p>
 </section></section><section id="configuración" class="level2"><h2 class="anchored" data-anchor-id="configuración">1. Configuración</h2>
 <p>La credencial del Banco Central se lee desde el entorno. No debe escribirse directamente en este documento. El paquete <code>bcchr</code> se obtiene desde su <a href="https://github.com/jbkunst/bcchr">repositorio de GitHub</a>, ya que no está publicado en CRAN.</p>
@@ -423,7 +428,7 @@ y_t = \log(Y_t).
 2023 10.818989 10.835542 10.816122 10.899589
 2024 10.853197 10.847212 10.839716 10.939742
 2025 10.882049 10.883877 10.856618 10.955126
-2026 10.878804 10.882012                    </code></pre>
+2026 10.878272 10.884140                    </code></pre>
 </div>
 </div>
 <p>Para comparar ambas escalas, organizamos la serie original y su transformación logarítmica en formato largo y las mostramos en dos facetas.</p>
@@ -475,10 +480,10 @@ seas(x = pib_modelo_ts, transform.function = "none", outlier.types = c("ao",
     "ls"), estimate.save = "ref", regression.save = "rmx")
 
 Coefficients:
-     Leap Year         Weekday        LS1998.4        LS2019.4        LS2020.2  
-     0.0102198       0.0006426      -0.0492743      -0.0487984      -0.1450470  
-      AO2020.3        LS2020.4        LS2021.3  MA-Seasonal-04  
-     0.0603011       0.1092473       0.0396587       0.5886613  </code></pre>
+     Leap Year         Weekday        LS1998.4        LS2019.4        AO2020.2  
+     0.0102724       0.0006475      -0.0492441      -0.0487745      -0.0602625  
+      LS2020.2        LS2020.4        LS2021.3  MA-Seasonal-04  
+    -0.0847616       0.0489681       0.0396315       0.5918484  </code></pre>
 </div>
 </div>
 <p><code>transformfunction(modelo)</code> devuelve <code>"none"</code> porque el logaritmo ya fue aplicado antes de entregar la serie a X-13.</p>
@@ -492,21 +497,21 @@ seas(x = pib_modelo_ts, transform.function = "none", outlier.types = c("ao",
 
 Coefficients:
                  Estimate Std. Error z value Pr(&gt;|z|)    
-Leap Year       0.0102198  0.0027840   3.671 0.000242 ***
-Weekday         0.0006426  0.0004471   1.437 0.150604    
-LS1998.4       -0.0492743  0.0100152  -4.920 8.66e-07 ***
-LS2019.4       -0.0487984  0.0101100  -4.827 1.39e-06 ***
-LS2020.2       -0.1450470  0.0102093 -14.207  &lt; 2e-16 ***
-AO2020.3        0.0603011  0.0101302   5.953 2.64e-09 ***
-LS2020.4        0.1092473  0.0143159   7.631 2.33e-14 ***
-LS2021.3        0.0396587  0.0101382   3.912 9.16e-05 ***
-MA-Seasonal-04  0.5886613  0.0752607   7.822 5.21e-15 ***
+Leap Year       0.0102724  0.0027870   3.686 0.000228 ***
+Weekday         0.0006475  0.0004473   1.448 0.147697    
+LS1998.4       -0.0492441  0.0100230  -4.913 8.96e-07 ***
+LS2019.4       -0.0487745  0.0101128  -4.823 1.41e-06 ***
+AO2020.2       -0.0602625  0.0101333  -5.947 2.73e-09 ***
+LS2020.2       -0.0847616  0.0143905  -5.890 3.86e-09 ***
+LS2020.4        0.0489681  0.0101161   4.841 1.29e-06 ***
+LS2021.3        0.0396315  0.0101416   3.908 9.31e-05 ***
+MA-Seasonal-04  0.5918484  0.0748392   7.908 2.61e-15 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 SEATS adj.  ARIMA: (0 1 0)(0 1 1)  Obs.: 122  Transform: none
-AICc: -697.4, BIC: -671.9  QS (no seasonality in final):0.01927  
-Box-Ljung (no autocorr.): 20.77   Shapiro (normality): 0.9883  </code></pre>
+AICc: -697.5, BIC:  -672  QS (no seasonality in final):0.02072  
+Box-Ljung (no autocorr.): 20.75   Shapiro (normality): 0.9883  </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/transformfunction.html">transformfunction</a></span><span class="op">(</span><span class="va">modelo</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -544,7 +549,7 @@ Box-Ljung (no autocorr.): 20.77   Shapiro (normality): 0.9883  </code></pre>
 2017 NA       NA       NA       NA      
 2018 NA       NA       NA       NA      
 2019 NA       NA       NA       ls2019.4
-2020 NA       ls2020.2 ao2020.3 ls2020.4
+2020 NA       ls2020.2 NA       ls2020.4
 2021 NA       NA       ls2021.3 NA      
 2022 NA       NA       NA       NA      
 2023 NA       NA       NA       NA      
@@ -583,15 +588,14 @@ Box-Ljung (no autocorr.): 20.77   Shapiro (normality): 0.9883  </code></pre>
 <span>  <span class="op">)</span></span>
 <span><span class="va">outliers_df</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details><div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 6 × 4
+<pre><code># A tibble: 5 × 4
   date       value evento   tipo_evento    
   &lt;date&gt;     &lt;dbl&gt; &lt;chr&gt;    &lt;chr&gt;          
 1 1998-10-01  10.0 LS1998.4 Cambio de nivel
 2 2019-10-01  10.8 LS2019.4 Cambio de nivel
 3 2020-04-01  10.6 LS2020.2 Cambio de nivel
-4 2020-07-01  10.7 AO2020.3 Outlier aditivo
-5 2020-10-01  10.8 LS2020.4 Cambio de nivel
-6 2021-07-01  10.8 LS2021.3 Cambio de nivel</code></pre>
+4 2020-10-01  10.8 LS2020.4 Cambio de nivel
+5 2021-07-01  10.8 LS2021.3 Cambio de nivel</code></pre>
 </div>
 </div>
 <div class="cell page-columns page-full">
@@ -698,18 +702,18 @@ y_t = x_t^\top\beta + z_t,
 <span><span class="va">matriz_x_df</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 122 × 9
-   date       Leap.Year Weekday LS1998.4 LS2019.4 LS2020.2 AO2020.3 LS2020.4
+   date       Leap.Year Weekday LS1998.4 LS2019.4 AO2020.2 LS2020.2 LS2020.4
    &lt;date&gt;         &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
- 1 1996-01-01      0.75       0       -1       -1       -1        0       -1
- 2 1996-04-01      0          0       -1       -1       -1        0       -1
- 3 1996-07-01      0          1       -1       -1       -1        0       -1
- 4 1996-10-01      0          1       -1       -1       -1        0       -1
- 5 1997-01-01     -0.25      -1       -1       -1       -1        0       -1
- 6 1997-04-01      0          0       -1       -1       -1        0       -1
- 7 1997-07-01      0          1       -1       -1       -1        0       -1
- 8 1997-10-01      0          1       -1       -1       -1        0       -1
- 9 1998-01-01     -0.25      -1       -1       -1       -1        0       -1
-10 1998-04-01      0          0       -1       -1       -1        0       -1
+ 1 1996-01-01      0.75       0       -1       -1        0       -1       -1
+ 2 1996-04-01      0          0       -1       -1        0       -1       -1
+ 3 1996-07-01      0          1       -1       -1        0       -1       -1
+ 4 1996-10-01      0          1       -1       -1        0       -1       -1
+ 5 1997-01-01     -0.25      -1       -1       -1        0       -1       -1
+ 6 1997-04-01      0          0       -1       -1        0       -1       -1
+ 7 1997-07-01      0          1       -1       -1        0       -1       -1
+ 8 1997-10-01      0          1       -1       -1        0       -1       -1
+ 9 1998-01-01     -0.25      -1       -1       -1        0       -1       -1
+10 1998-04-01      0          0       -1       -1        0       -1       -1
 # ℹ 112 more rows
 # ℹ 1 more variable: LS2021.3 &lt;dbl&gt;</code></pre>
 </div>
@@ -769,14 +773,14 @@ y_t = x_t^\top\beta + z_t,
 <pre><code># A tibble: 8 × 3
   variable       beta error_estandar
   &lt;chr&gt;         &lt;dbl&gt;          &lt;dbl&gt;
-1 Leap Year  0.0102         0.00278 
-2 Weekday    0.000643       0.000447
-3 LS1998.4  -0.0493         0.0100  
+1 Leap Year  0.0103         0.00279 
+2 Weekday    0.000648       0.000447
+3 LS1998.4  -0.0492         0.0100  
 4 LS2019.4  -0.0488         0.0101  
-5 LS2020.2  -0.145          0.0102  
-6 AO2020.3   0.0603         0.0101  
-7 LS2020.4   0.109          0.0143  
-8 LS2021.3   0.0397         0.0101  </code></pre>
+5 AO2020.2  -0.0603         0.0101  
+6 LS2020.2  -0.0848         0.0144  
+7 LS2020.4   0.0490         0.0101  
+8 LS2021.3   0.0396         0.0101  </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">nombres_matriz_x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/make.names.html">make.names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">matriz_x</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">beta_por_variable</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html">setNames</a></span><span class="op">(</span></span>
@@ -826,12 +830,12 @@ y_t = x_t^\top\beta + z_t,
    &lt;date&gt;                            &lt;dbl&gt;                       &lt;dbl&gt;
  1 1996-01-01                       0.102                       0.102 
  2 1996-04-01                       0.0942                      0.0942
- 3 1996-07-01                       0.0949                      0.0949
- 4 1996-10-01                       0.0949                      0.0949
+ 3 1996-07-01                       0.0948                      0.0948
+ 4 1996-10-01                       0.0948                      0.0948
  5 1997-01-01                       0.0910                      0.0910
  6 1997-04-01                       0.0942                      0.0942
- 7 1997-07-01                       0.0949                      0.0949
- 8 1997-10-01                       0.0949                      0.0949
+ 7 1997-07-01                       0.0948                      0.0948
+ 8 1997-10-01                       0.0948                      0.0948
  9 1998-01-01                       0.0910                      0.0910
 10 1998-04-01                       0.0942                      0.0942
 # ℹ 112 more rows</code></pre>
@@ -922,12 +926,12 @@ x_t^\top\beta=C_t+L_t+A_t,
    &lt;date&gt;      &lt;dbl&gt; &lt;fct&gt;               
  1 1996-01-01 0.102  X beta: efecto total
  2 1996-04-01 0.0942 X beta: efecto total
- 3 1996-07-01 0.0949 X beta: efecto total
- 4 1996-10-01 0.0949 X beta: efecto total
+ 3 1996-07-01 0.0948 X beta: efecto total
+ 4 1996-10-01 0.0948 X beta: efecto total
  5 1997-01-01 0.0910 X beta: efecto total
  6 1997-04-01 0.0942 X beta: efecto total
- 7 1997-07-01 0.0949 X beta: efecto total
- 8 1997-10-01 0.0949 X beta: efecto total
+ 7 1997-07-01 0.0948 X beta: efecto total
+ 8 1997-10-01 0.0948 X beta: efecto total
  9 1998-01-01 0.0910 X beta: efecto total
 10 1998-04-01 0.0942 X beta: efecto total
 # ℹ 478 more rows</code></pre>
@@ -972,37 +976,37 @@ z_t = \log(Y_t)-x_t^\top\beta
 <span><span class="va">pib_linealizado</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>          Qtr1      Qtr2      Qtr3      Qtr4
-1996  9.814760  9.827540  9.787471  9.877262
-1997  9.880191  9.893418  9.865851  9.962853
-1998  9.953980  9.960551  9.904417  9.998454
-1999  9.977616  9.976997  9.946675 10.050864
-2000 10.023098 10.033778  9.997709 10.086306
-2001 10.065012 10.075012 10.024969 10.106684
-2002 10.079129 10.100561 10.064112 10.153388
-2003 10.131090 10.150750 10.109005 10.191431
-2004 10.166304 10.205644 10.180770 10.275731
-2005 10.237232 10.263370 10.236429 10.331736
-2006 10.292809 10.324784 10.293413 10.392443
-2007 10.346608 10.378085 10.340922 10.437366
-2008 10.397220 10.426939 10.373587 10.444827
-2009 10.385229 10.398294 10.366387 10.457540
-2010 10.404371 10.460447 10.438707 10.529399
-2011 10.488404 10.521136 10.482754 10.585470
-2012 10.536009 10.584080 10.549185 10.637029
-2013 10.587391 10.617847 10.575809 10.664481
-2014 10.611643 10.634750 10.588776 10.681455
-2015 10.636323 10.654993 10.611186 10.699567
-2016 10.654870 10.667557 10.630892 10.710294
-2017 10.659999 10.674664 10.651851 10.740952
-2018 10.704850 10.726733 10.675496 10.774361
-2019 10.719552 10.741762 10.702005 10.794694
-2020 10.753514 10.772808 10.738530 10.831521
-2021 10.804449 10.832284 10.800422 10.902197
-2022 10.822660 10.839152 10.801788 10.884313
-2023 10.819938 10.835542 10.817729 10.901196
-2024 10.845532 10.847212 10.839073 10.939099
-2025 10.885246 10.883877 10.855976 10.954484
-2026 10.882001 10.882012                    </code></pre>
+1996  9.814754  9.827573  9.787499  9.877290
+1997  9.880242  9.893451  9.865879  9.962881
+1998  9.954031  9.960584  9.904445  9.998452
+1999  9.977637  9.977000  9.946673 10.050862
+2000 10.023061 10.033781  9.997724 10.086322
+2001 10.065015 10.075014 10.024984 10.106682
+2002 10.079149 10.100564 10.064110 10.153385
+2003 10.131111 10.150753 10.109003 10.191428
+2004 10.166267 10.205647 10.180768 10.275729
+2005 10.237253 10.263373 10.236427 10.331751
+2006 10.292813 10.324786 10.293428 10.392458
+2007 10.346612 10.378088 10.340937 10.437364
+2008 10.397183 10.426942 10.373585 10.444825
+2009 10.385250 10.398296 10.366385 10.457538
+2010 10.404392 10.460449 10.438705 10.529397
+2011 10.488425 10.521138 10.482751 10.585485
+2012 10.535973 10.584083 10.549200 10.637027
+2013 10.587412 10.617850 10.575807 10.664479
+2014 10.611664 10.634753 10.588774 10.681453
+2015 10.636344 10.654996 10.611184 10.699565
+2016 10.654834 10.667560 10.630890 10.710309
+2017 10.660003 10.674667 10.651866 10.740967
+2018 10.704854 10.726736 10.675511 10.774359
+2019 10.719573 10.741764 10.702003 10.794668
+2020 10.753454 10.772764 10.738519 10.831489
+2021 10.804440 10.832257 10.800417 10.902192
+2022 10.822678 10.839152 10.801783 10.884325
+2023 10.819939 10.835542 10.817741 10.901208
+2024 10.845492 10.847212 10.839068 10.939095
+2025 10.885264 10.883877 10.855971 10.954479
+2026 10.881488 10.884140                    </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb33"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">preajuste_regarima_ancho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
 <span>  date <span class="op">=</span> <span class="va">pib_original</span><span class="op">$</span><span class="va">date</span>,</span>
@@ -1036,7 +1040,7 @@ z_t = \log(Y_t)-x_t^\top\beta
  5 1996-04-01 Efectos de regresión                          0.0942
  6 1996-04-01 Linealizada = Original - efectos de regresión 9.83  
  7 1996-07-01 Original usada por X-13                       9.88  
- 8 1996-07-01 Efectos de regresión                          0.0949
+ 8 1996-07-01 Efectos de regresión                          0.0948
  9 1996-07-01 Linealizada = Original - efectos de regresión 9.79  
 10 1996-10-01 Original usada por X-13                       9.97  
 # ℹ 356 more rows</code></pre>
@@ -1171,15 +1175,15 @@ z_t=y_t-x_t^\top\beta.
    date          value
    &lt;date&gt;        &lt;dbl&gt;
  1 1996-01-01 NA      
- 2 1996-04-01  0.00157
+ 2 1996-04-01  0.00160
  3 1996-07-01 -0.00166
  4 1996-10-01 -0.00325
- 5 1997-01-01  0.0123 
- 6 1997-04-01  0.00137
+ 5 1997-01-01  0.0124 
+ 6 1997-04-01  0.00134
  7 1997-07-01  0.0115 
- 8 1997-10-01  0.00530
- 9 1998-01-01 -0.00458
-10 1998-04-01 -0.00585
+ 8 1997-10-01  0.00529
+ 9 1998-01-01 -0.00448
+10 1998-04-01 -0.00587
 # ℹ 112 more rows</code></pre>
 </div>
 </div>
@@ -1245,11 +1249,13 @@ z_t = T_t^{lin} + S_t^{lin} + I_t^{lin},
 z_t^{SA}=z_t-S_t^{lin}=T_t^{lin}+I_t^{lin}.
 \]</span></p>
 <p>Este resultado interno todavía no es lo mismo que <code>final(modelo)</code>. Como vimos al descomponer el efecto de regresión, en esta especificación <span class="math inline">\(x_t^\top\beta=C_t+L_t+A_t\)</span>. El componente de calendario es:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 C_t
 =\beta_{\text{Weekday}}\,\text{Weekday}_t
 +\beta_{\text{Leap.Year}}\,\text{Leap.Year}_t.
 \]</span></p>
+</div>
 <p><code>Weekday</code> controla la composición de días hábiles y fines de semana de cada trimestre; <code>Leap.Year</code> controla el día adicional de febrero en los años bisiestos.</p>
 <p>Después de que SEATS estima los componentes sobre <span class="math inline">\(z_t\)</span>, X-13 distribuye los outliers que había retirado: los <code>LS</code> se reincorporan a la tendencia-ciclo final y los <code>AO</code> al irregular final. El episodio del COVID-19 permite ver esta recomposición: la caída de <span class="math inline">\(L_t\)</span> desplaza la tendencia-ciclo final hacia abajo respecto de la estimada sobre la serie linealizada, mientras que el pulso positivo de <span class="math inline">\(A_t\)</span> en 2020.3 desplaza el irregular final hacia arriba:</p>
 <p><span class="math display">\[
@@ -1343,13 +1349,13 @@ y_t^{SA,\,final}
  1 1996-01-01 Serie observada                             9.92    
  2 1996-01-01 Desestacionalizada = Tendencia + Irregular  9.90    
  3 1996-01-01 Tendencia                                   9.90    
- 4 1996-01-01 Estacional (alrededor de 0)                 0.00875 
- 5 1996-01-01 Irregular (alrededor de 0)                 -0.000424
+ 4 1996-01-01 Estacional (alrededor de 0)                 0.00871 
+ 5 1996-01-01 Irregular (alrededor de 0)                 -0.000430
  6 1996-04-01 Serie observada                             9.92    
  7 1996-04-01 Desestacionalizada = Tendencia + Irregular  9.92    
  8 1996-04-01 Tendencia                                   9.92    
  9 1996-04-01 Estacional (alrededor de 0)                 0.00573 
-10 1996-04-01 Irregular (alrededor de 0)                  0.000872
+10 1996-04-01 Irregular (alrededor de 0)                  0.000878
 # ℹ 600 more rows</code></pre>
 </div>
 </div>
@@ -1483,11 +1489,11 @@ g_t
  3 1996-04-01 Sin ajuste estacional  0.513 
  4 1996-04-01 Desestacionalizada     1.59  
  5 1996-07-01 Sin ajuste estacional -3.87  
- 6 1996-07-01 Desestacionalizada     1.25  
+ 6 1996-07-01 Desestacionalizada     1.24  
  7 1996-10-01 Sin ajuste estacional  9.39  
  8 1996-10-01 Desestacionalizada     1.06  
  9 1997-01-01 Sin ajuste estacional -0.0911
-10 1997-01-01 Desestacionalizada     2.74  
+10 1997-01-01 Desestacionalizada     2.75  
 # ℹ 234 more rows</code></pre>
 </div>
 <details class="code-fold"><summary>Código del gráfico</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb52"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span></span>
@@ -1597,14 +1603,14 @@ g_t
    &lt;date&gt;              &lt;dbl&gt;      &lt;dbl&gt;                  &lt;dbl&gt;
  1 1996-01-01         19935.     20074.                 NA    
  2 1996-04-01         20252.     20273.                  1.59 
- 3 1996-07-01         20504.     20475.                  1.25 
+ 3 1996-07-01         20504.     20475.                  1.24 
  4 1996-10-01         20722.     20769.                  1.06 
- 5 1997-01-01         21290.     21240.                  2.74 
+ 5 1997-01-01         21291.     21240.                  2.75 
  6 1997-04-01         21640.     21682.                  1.64 
  7 1997-07-01         22178.     22172.                  2.49 
  8 1997-10-01         22545.     22644.                  1.65 
- 9 1998-01-01         22934.     22826.                  1.73 
-10 1998-04-01         23152.     23213.                  0.947
+ 9 1998-01-01         22936.     22826.                  1.73 
+10 1998-04-01         23151.     23213.                  0.941
 # ℹ 112 more rows
 # ℹ 3 more variables: variacion_bcch_pct &lt;dbl&gt;, diferencia_nivel_pct &lt;dbl&gt;,
 #   diferencia_variacion_pp &lt;dbl&gt;</code></pre>
@@ -1719,12 +1725,12 @@ g_t
 <pre><code># A tibble: 1 × 7
   observaciones_nivel observaciones_variacion desde      hasta      rmse_nivel
                 &lt;int&gt;                   &lt;int&gt; &lt;date&gt;     &lt;date&gt;          &lt;dbl&gt;
-1                 122                     121 1996-01-01 2026-04-01       136.
+1                 122                     121 1996-01-01 2026-04-01       131.
 # ℹ 2 more variables: mape_nivel_pct &lt;dbl&gt;,
 #   diferencia_absoluta_media_variacion_pp &lt;dbl&gt;</code></pre>
 </div>
 </div>
-<p>La comparación utiliza 122 niveles trimestrales y 121 variaciones, desde 1996-01 hasta 2026-04. En ese intervalo, el RMSE de 136 está expresado en la misma unidad que el PIB: miles de millones de pesos encadenados. Por construcción, esta métrica da más peso a las diferencias grandes antes de tomar la raíz. El MAPE de 0,263% expresa la diferencia absoluta entre los niveles como porcentaje de la serie oficial (no corresponde a 26%, pues el resultado ya está expresado en porcentaje). Finalmente, la distancia entre las tasas de variación trimestral es de 0,383 puntos porcentuales en promedio.</p>
+<p>La comparación utiliza 122 niveles trimestrales y 121 variaciones, desde 1996-01 hasta 2026-04. En ese intervalo, el RMSE de 131 está expresado en la misma unidad que el PIB: miles de millones de pesos encadenados. Por construcción, esta métrica da más peso a las diferencias grandes antes de tomar la raíz. El MAPE de 0,255% expresa la diferencia absoluta entre los niveles como porcentaje de la serie oficial (no corresponde a 26%, pues el resultado ya está expresado en porcentaje). Finalmente, la distancia entre las tasas de variación trimestral es de 0,376 puntos porcentuales en promedio.</p>
 <p>Las diferencias pueden reflejar especificaciones, insumos, revisiones y decisiones de modelación distintas; no deben interpretarse automáticamente como errores de una de las dos series. La metodología oficial se describe en la <a href="https://si3.bcentral.cl/Search/Buscar/Index/?or=pop&amp;pageID=1&amp;st=.%7B1%7D&amp;t=Producto+Interno+Bruto+%28PIB%29%7CCuentas+Nacionales">Base de Datos Estadísticos del Banco Central</a>.</p>
 </section></section><section id="pronóstico-como-extensión-opcional" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="pronóstico-como-extensión-opcional">8. Pronóstico como extensión opcional</h2>
 <p>El pronóstico normalmente no se realiza sobre el irregular. Si el irregular se comporta como ruido blanco, su esperanza futura es aproximadamente cero. El regARIMA pronostica la serie completa utilizando los regresores conocidos y la dinámica ARIMA estimada.</p>
@@ -1762,22 +1768,26 @@ g_t
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb64"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">theta_estacional</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>MA-Seasonal-04 
-     0.5886613 </code></pre>
+     0.5918484 </code></pre>
 </div>
 </div>
 <p>Con los datos actuales, X-13 seleccionó un SARIMA <span class="math inline">\((0,1,0)(0,1,1)_4\)</span>. El subíndice <span class="math inline">\(4\)</span> corresponde a la frecuencia trimestral. El modelo aplica una primera diferencia regular (<span class="math inline">\(d=1\)</span>), una primera diferencia estacional (<span class="math inline">\(D=1\)</span>) e incluye un término de media móvil estacional en el rezago 4 (<span class="math inline">\(Q=1\)</span>); no incorpora términos AR ni MA regulares.</p>
 <p>No es solamente “el trimestre anterior”. Primero se aplica la diferencia regular y luego la estacional:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 (1-B)(1-B^4)z_t
 =z_t-z_{t-1}-z_{t-4}+z_{t-5},
 \]</span></p>
+</div>
 <p>donde <span class="math inline">\(Bz_t=z_{t-1}\)</span>. Según la convención de signos de X-13, el modelo completo es:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 \underbrace{(1-B)(1-B^4)z_t}_{\text{transformación de los datos}}
 =
 \underbrace{(1-\Theta B^4)\varepsilon_t}_{\text{modelo probabilístico}}
 =\varepsilon_t-\Theta\varepsilon_{t-4}.
 \]</span></p>
+</div>
 <p>Esta igualdad no es una identidad algebraica producida por las diferencias. El lado izquierdo es la transformación aplicada a los datos; el lado derecho es el supuesto probabilístico con que el SARIMA modela la serie transformada. El coeficiente <span class="math inline">\(\Theta\)</span> se estima con los datos; no procede de la operación de diferenciar.</p>
 <p>El gráfico siguiente aplica las dos diferencias a la serie linealizada. La primera reduce la evolución persistente del nivel; la segunda atenúa la persistencia que se repite cada cuatro trimestres.</p>
 <div class="cell">
@@ -1799,12 +1809,12 @@ g_t
  2 1996-04-01        9.83            0.0128                      NA       
  3 1996-07-01        9.79           -0.0401                      NA       
  4 1996-10-01        9.88            0.0898                      NA       
- 5 1997-01-01        9.88            0.00293                     NA       
- 6 1997-04-01        9.89            0.0132                       0.000448
+ 5 1997-01-01        9.88            0.00295                     NA       
+ 6 1997-04-01        9.89            0.0132                       0.000390
  7 1997-07-01        9.87           -0.0276                       0.0125  
  8 1997-10-01        9.96            0.0970                       0.00721 
- 9 1998-01-01        9.95           -0.00887                     -0.0118  
-10 1998-04-01        9.96            0.00657                     -0.00666 
+ 9 1998-01-01        9.95           -0.00885                     -0.0118  
+10 1998-04-01        9.96            0.00655                     -0.00666 
 # ℹ 112 more rows</code></pre>
 </div>
 </div>
@@ -1838,10 +1848,12 @@ g_t
 </div>
 </div>
 <p>Lo esperado es que en el primer panel todavía se observen el nivel creciente y la dinámica estacional. La primera diferencia regular, mostrada en el segundo panel, elimina gran parte de la evolución persistente del nivel, pero puede dejar visible una estructura que se repite cada cuatro trimestres. Esa persistencia motiva la primera diferencia estacional del tercer panel, que compara el cambio trimestral con el observado cuatro trimestres antes:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 (1-B^4)(1-B)z_t
 =(z_t-z_{t-1})-(z_{t-4}-z_{t-5}).
 \]</span></p>
+</div>
 <p>Después de ambas diferencias, se espera que esa estructura estacional se atenúe y que la serie fluctúe de manera más estable alrededor de cero. El tercer panel todavía no contiene directamente las innovaciones <span class="math inline">\(\varepsilon_t\)</span>. Bajo el modelo seleccionado, la serie completa de ese panel sigue un MA estacional de orden 1:</p>
 <p><span class="math display">\[
 w_t=(1-B)(1-B^4)z_t
@@ -1891,18 +1903,18 @@ w_t
 <span><span class="va">pronostico</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        forecast  lowerci  upperci
-2026 Q3 10.85929 10.83750 10.88108
-2026 Q4 10.95442 10.92362 10.98523
-2027 Q1 10.88780 10.85009 10.92551
-2027 Q2 10.89468 10.85115 10.93820
-2027 Q3 10.87196 10.81865 10.92526
-2027 Q4 10.96709 10.90556 11.02862
-2028 Q1 10.91132 10.84242 10.98023
-2028 Q2 10.90734 10.83204 10.98264
-2028 Q3 10.88237 10.79720 10.96755
-2028 Q4 10.97750 10.88355 11.07146
-2029 Q1 10.91538 10.81338 11.01738
-2029 Q2 10.92001 10.81061 11.02940</code></pre>
+2026 Q3 10.86139 10.83960 10.88317
+2026 Q4 10.95649 10.92570 10.98728
+2027 Q1 10.88969 10.85200 10.92739
+2027 Q2 10.89774 10.85423 10.94124
+2027 Q3 10.87499 10.82174 10.92823
+2027 Q4 10.97009 10.90865 11.03153
+2028 Q1 10.91421 10.84542 10.98299
+2028 Q2 10.91133 10.83618 10.98649
+2028 Q3 10.88632 10.80134 10.97129
+2028 Q4 10.98142 10.88770 11.07513
+2029 Q1 10.91915 10.81743 11.02087
+2029 Q2 10.92493 10.81586 11.03400</code></pre>
 </div>
 </div>
 <p>Como la serie entregada a X-13 ya estaba en logaritmos y la transformación interna se desactivó, estos resultados permanecen en la escala logarítmica. La exponencial los devuelve a niveles; para interpretar la media condicional en niveles sería necesario considerar además la corrección por sesgo.</p>
@@ -2066,11 +2078,13 @@ z_t
 T_t^{lin}+S_t^{lin}+I_t^{lin}.
 \]</span></p>
 <p>SEATS retira <span class="math inline">\(S_t^{lin}\)</span> para producir su ajuste interno. Después X-13 reincorpora los efectos no estacionales:</p>
+<div class="overflow-auto">
 <p><span class="math display">\[
 z_t^{SA}=T_t^{lin}+I_t^{lin}
 \xrightarrow{\;+(L_t+A_t)\;}
 y_t^{SA,\,final}=T_t^{final}+I_t^{final}.
 \]</span></p>
+</div>
 <p>Así, el resultado principal <code>final(modelo)</code> deja fuera la estacionalidad y el calendario, pero conserva los shocks no estacionales. La contabilidad completa de la observada en esta especificación es:</p>
 <p><span class="math display">\[
 y_t=C_t+S_t^{lin}+T_t^{final}+I_t^{final}.
@@ -2091,11 +2105,13 @@ y_t=C_t+S_t^{lin}+T_t^{final}+I_t^{final}.
 <li>
 <strong>Resultado final de X-13.</strong> Los <code>AO</code> y <code>LS</code> seleccionados en esta especificación se reincorporan porque forman parte de la historia económica. No se reincorporan la estacionalidad ni los efectos de calendario, como <code>Weekday</code>, <code>Leap.Year</code> y feriados: esos permanecen retirados para permitir comparaciones entre trimestres consecutivos.</li>
 </ol>
+<div class="overflow-auto">
 <p><span class="math display">\[
 y_t^{SA,\,final}
 =z_t^{SA}+L_t+A_t
 =T_t^{final}+I_t^{final}.
 \]</span></p>
+</div>
 <ol start="8" type="1">
 <li>
 <strong>Uso del resultado.</strong> Al volver a niveles, llamamos <span class="math inline">\(Y_t^{SA}\)</span> a la serie desestacionalizada final. Su variación respecto del trimestre anterior es:</li>
@@ -2177,55 +2193,55 @@ seas(x = pib_niveles_ts, transform.function = "auto", outlier.types = c("ao",
 
 Coefficients:
                Estimate Std. Error z value Pr(&gt;|z|)    
-LS1998.4       -0.04913    0.01078  -4.558 5.16e-06 ***
-LS2019.4       -0.04865    0.01083  -4.494 6.99e-06 ***
-LS2020.2       -0.15378    0.01063 -14.468  &lt; 2e-16 ***
-LS2020.3        0.06073    0.01084   5.604 2.09e-08 ***
-LS2020.4        0.04926    0.01083   4.548 5.41e-06 ***
-LS2021.3        0.04017    0.01085   3.702 0.000214 ***
-MA-Seasonal-04  0.62306    0.07417   8.400  &lt; 2e-16 ***
+LS1998.4       -0.04911    0.01079  -4.550 5.36e-06 ***
+LS2019.4       -0.04863    0.01083  -4.488 7.18e-06 ***
+LS2020.2       -0.15382    0.01064 -14.456  &lt; 2e-16 ***
+AO2020.3        0.06070    0.01084   5.597 2.18e-08 ***
+LS2020.4        0.10998    0.01533   7.173 7.34e-13 ***
+LS2021.3        0.04015    0.01086   3.698 0.000218 ***
+MA-Seasonal-04  0.62598    0.07379   8.483  &lt; 2e-16 ***
 ---
 Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 SEATS adj.  ARIMA: (0 1 0)(0 1 1)  Obs.: 122  Transform: log
 AICc:  1772, BIC:  1793  QS (no seasonality in final):    0  
-Box-Ljung (no autocorr.): 28.45   Shapiro (normality): 0.9776 *</code></pre>
+Box-Ljung (no autocorr.): 28.76   Shapiro (normality): 0.9776 *</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb79"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pib_desestacionalizado_real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/final.html">final</a></span><span class="op">(</span><span class="va">modelo_real</span><span class="op">)</span></span>
 <span><span class="va">pib_desestacionalizado_real</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>         Qtr1     Qtr2     Qtr3     Qtr4
-1996 20117.16 20285.40 20522.21 20718.89
-1997 21257.24 21665.15 22194.30 22549.99
-1998 22901.73 23171.30 23066.36 22221.49
-1999 22348.77 22429.62 22893.26 23401.39
-2000 23675.01 23723.87 24016.34 24198.31
-2001 24530.22 24688.06 24643.99 24754.92
-2002 24891.50 25306.52 25645.82 25926.08
-2003 26279.32 26598.55 26787.68 26909.17
-2004 27587.86 28104.49 28745.57 29222.00
-2005 29360.18 29784.21 30381.71 30789.75
-2006 31156.33 31662.04 32092.76 32687.98
-2007 32913.37 33381.02 33652.43 34256.11
-2008 34963.86 35034.54 34809.63 34493.95
-2009 34246.19 34049.48 34525.73 34910.91
-2010 34956.66 36224.02 37109.53 37496.01
-2011 38015.65 38485.88 38815.98 39570.57
-2012 40276.94 40986.46 41408.22 41749.45
-2013 41914.50 42422.41 42642.98 42901.66
-2014 42885.63 43187.41 43225.11 43642.97
-2015 43881.25 44119.24 44211.21 44453.48
-2016 45135.63 44721.47 45078.67 44827.31
-2017 44967.68 45066.79 45945.14 46193.33
-2018 47029.34 47469.53 47065.09 47838.47
-2019 47639.23 48210.68 48424.20 46463.83
-2020 47472.96 41008.17 43902.94 46455.06
-2021 47738.81 48634.09 50951.43 51756.83
-2022 50638.14 51087.47 50957.41 50647.92
-2023 50601.91 51051.40 51620.00 51430.64
-2024 52310.82 51786.88 52865.63 53444.93
-2025 53819.79 53785.79 53785.39 54208.75
-2026 53661.37 53708.54                  </code></pre>
+1996 20118.07 20285.38 20521.92 20718.34
+1997 21258.06 21665.10 22193.94 22549.72
+1998 22902.56 23171.14 23065.85 22221.51
+1999 22349.49 22429.23 22892.77 23401.55
+2000 23675.77 23723.59 24015.91 24198.18
+2001 24530.76 24688.19 24643.82 24754.53
+2002 24891.63 25306.82 25645.92 25925.62
+2003 26279.28 26598.90 26787.99 26908.72
+2004 27587.52 28104.65 28746.14 29222.04
+2005 29359.60 29784.09 30382.13 30790.13
+2006 31155.74 31661.98 32092.88 32688.43
+2007 32912.96 33381.11 33652.30 34256.35
+2008 34963.46 35034.86 34809.95 34494.17
+2009 34245.10 34049.66 34526.49 34911.26
+2010 34955.11 36224.38 37110.37 37496.41
+2011 38014.28 38486.42 38816.26 39570.74
+2012 40275.94 40987.23 41408.32 41749.60
+2013 41913.67 42423.02 42642.86 42901.84
+2014 42885.39 43187.72 43224.68 43642.88
+2015 43881.92 44119.20 44210.72 44452.97
+2016 45136.95 44721.15 45078.41 44826.61
+2017 44969.02 45066.47 45944.49 46192.76
+2018 47030.89 47469.80 47063.77 47837.92
+2019 47640.85 48211.08 48422.59 46463.22
+2020 47474.93 41008.29 43901.65 46454.61
+2021 47740.65 48633.24 50950.61 51757.45
+2022 50640.50 51084.39 50956.81 50649.02
+2023 50606.56 51045.21 51618.99 51432.53
+2024 52319.85 51776.31 52862.86 53448.35
+2025 53834.87 53769.44 53780.07 54214.16
+2026 53654.04 53802.25                  </code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb81"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">resultado_real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
 <span>  date <span class="op">=</span> <span class="va">pib_original</span><span class="op">$</span><span class="va">date</span>,</span>
@@ -2242,16 +2258,16 @@ Box-Ljung (no autocorr.): 28.45   Shapiro (normality): 0.9776 *</code></pre>
 <pre><code># A tibble: 122 × 4
    date       pib_observado pib_desestacionalizado variacion_trimestral_pct
    &lt;date&gt;             &lt;dbl&gt;                  &lt;dbl&gt;                    &lt;dbl&gt;
- 1 1996-01-01        20265.                 20117.                   NA    
- 2 1996-04-01        20369.                 20285.                    0.836
+ 1 1996-01-01        20265.                 20118.                   NA    
+ 2 1996-04-01        20369.                 20285.                    0.832
  3 1996-07-01        19581.                 20522.                    1.17 
- 4 1996-10-01        21421.                 20719.                    0.958
- 5 1997-01-01        21401.                 21257.                    2.60 
- 6 1997-04-01        21756.                 21665.                    1.92 
+ 4 1996-10-01        21421.                 20718.                    0.957
+ 5 1997-01-01        21401.                 21258.                    2.61 
+ 6 1997-04-01        21756.                 21665.                    1.91 
  7 1997-07-01        21178.                 22194.                    2.44 
  8 1997-10-01        23335.                 22550.                    1.60 
- 9 1998-01-01        23040.                 22902.                    1.56 
-10 1998-04-01        23266.                 23171.                    1.18 
+ 9 1998-01-01        23040.                 22903.                    1.56 
+10 1998-04-01        23266.                 23171.                    1.17 
 # ℹ 112 more rows</code></pre>
 </div>
 </div>
@@ -2300,30 +2316,30 @@ Box-Ljung (no autocorr.): 28.45   Shapiro (normality): 0.9776 *</code></pre>
 <span><span class="fu">utils</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">pronostico_real</span>, <span class="fl">12L</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        forecast  lowerci  upperci
-2026 Q3 51970.13 50779.86 53188.30
-2026 Q4 57127.61 55287.31 59029.16
-2027 Q1 53624.74 51517.83 55817.83
-2027 Q2 53933.38 51494.54 56487.74
-2027 Q3 52676.11 49795.93 55722.88
-2027 Q4 57903.65 54279.42 61769.87
-2028 Q1 54353.20 50574.87 58413.80
-2028 Q2 54666.03 50525.15 59146.29
-2028 Q3 53391.68 48861.70 58341.64
-2028 Q4 58690.23 53237.19 64701.82
-2029 Q1 55091.55 49570.05 61228.08
-2029 Q2 55408.63 49481.81 62045.35</code></pre>
+2026 Q3 52078.57 50885.59 53299.52
+2026 Q4 57245.16 55400.74 59150.97
+2027 Q1 53728.42 51617.09 55926.12
+2027 Q2 54094.88 51648.35 56657.30
+2027 Q3 52831.55 49944.26 55885.74
+2027 Q4 58072.83 54440.99 61946.96
+2028 Q1 54505.25 50720.26 58572.70
+2028 Q2 54877.01 50725.00 59368.87
+2028 Q3 53595.41 49055.13 58555.91
+2028 Q4 58912.47 53448.54 64934.97
+2029 Q1 55293.31 49762.45 61438.90
+2029 Q2 55670.44 49728.05 62322.94</code></pre>
 </div>
 </div>
 
 
-</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Cómo citar</h2><div><div class="quarto-appendix-secondary-label">BibTeX</div><pre class="sourceCode code-with-copy quarto-appendix-bibtex"><code class="sourceCode bibtex">@online{kunst2026,
+</section><div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Cómo citar</h2><div><div class="quarto-appendix-secondary-label">BibTeX</div><div class="code-copy-outer-scaffold"><pre class="sourceCode quarto-appendix-bibtex code-with-copy"><code class="sourceCode bibtex">@online{kunst2026,
   author = {Kunst, Joshua},
   title = {Del PIB original al ajuste estacional con X-13},
   date = {2026-09-01},
   url = {https://jkunst.com/blog/posts/2026-09-01-desestacionalizar-pib-x13/},
   langid = {es}
 }
-</code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre><div class="quarto-appendix-secondary-label">Por favor, cita este trabajo como:</div><div id="ref-kunst2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+</code></pre><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div><div class="quarto-appendix-secondary-label">Por favor, cita este trabajo como:</div><div id="ref-kunst2026" class="csl-entry quarto-appendix-citeas" role="listitem">
 Kunst, Joshua. 2026. <span>“Del PIB original al ajuste estacional con
 X-13.”</span> September 1. <a href="https://jkunst.com/blog/posts/2026-09-01-desestacionalizar-pib-x13/">https://jkunst.com/blog/posts/2026-09-01-desestacionalizar-pib-x13/</a>.
 </div></div></section></div></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
@@ -2404,7 +2420,8 @@ X-13.”</span> September 1. <a href="https://jkunst.com/blog/posts/2026-09-01-d
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -2413,8 +2430,69 @@ X-13.”</span> September 1. <a href="https://jkunst.com/blog/posts/2026-09-01-d
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -2428,6 +2506,7 @@ X-13.”</span> September 1. <a href="https://jkunst.com/blog/posts/2026-09-01-d
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -2590,44 +2669,54 @@ X-13.”</span> September 1. <a href="https://jkunst.com/blog/posts/2026-09-01-d
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -2725,6 +2814,8 @@ X-13.”</span> September 1. <a href="https://jkunst.com/blog/posts/2026-09-01-d
       }
     }
   });
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
   </script>
 </div> <!-- /content -->
 <footer class="footer"><div class="nav-footer">

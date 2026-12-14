@@ -88,11 +88,15 @@ extender los extremos de la serie mediante pronósticos. Esto es especialmente
 episodios excepcionales se confundan entre sí, y entrega como resultado principal
 una serie apropiada para comparar un trimestre con el anterior:
 
+::: {.overflow-auto}
+
 $$
 \text{PIB observado}
 \xrightarrow{\text{regARIMA + SEATS}}
 \text{PIB desestacionalizado}.
 $$
+
+:::
 
 Entre sus ventajas prácticas se encuentran los regresores de calendario
 predefinidos, la detección automática de `AO`, `LS` y `TC`, la selección ARIMA,
@@ -116,12 +120,16 @@ y el
 Los números identifican generaciones de programas y métodos; no significan once
 o doce meses y también pueden utilizarse con series trimestrales.
 
+::: {.table-responsive}
+
 | Nombre | Qué es | Función principal |
 |---|---|---|
 | X-11 | Método de ajuste estacional basado en filtros lineales iterativos | Usa medias móviles para estimar sucesivamente tendencia, estacionalidad e irregular. |
 | X-12-ARIMA | Programa que amplió X-11 | Agrega el preajuste regARIMA, la detección de outliers y extensiones mediante pronósticos antes de aplicar X-11. |
 | X-13ARIMA-SEATS | Programa actual que amplía X-12-ARIMA | Permite realizar el preajuste regARIMA y escoger entre X-11 o SEATS para la descomposición. |
 | SEATS | Método de descomposición incluido en X-13 | Extrae tendencia, estacionalidad e irregular utilizando la estructura del modelo ARIMA. |
+
+:::
 
 La linealización pertenece al regARIMA y ocurre antes de cualquiera de los dos
 caminos de descomposición. En este post utilizaremos SEATS; X-11 aplicaría en su
@@ -1061,11 +1069,15 @@ Este resultado interno todavía no es lo mismo que `final(modelo)`. Como vimos a
 descomponer el efecto de regresión, en esta especificación
 $x_t^\top\beta=C_t+L_t+A_t$. El componente de calendario es:
 
+::: {.overflow-auto}
+
 $$
 C_t
 =\beta_{\text{Weekday}}\,\text{Weekday}_t
 +\beta_{\text{Leap.Year}}\,\text{Leap.Year}_t.
 $$
+
+:::
 
 `Weekday` controla la composición de días hábiles y fines de semana de cada
 trimestre; `Leap.Year` controla el día adicional de febrero en los años
@@ -1649,13 +1661,19 @@ estacional ($D=1$) e incluye un término de media móvil estacional en el rezago
 No es solamente “el trimestre anterior”. Primero se aplica la diferencia
 regular y luego la estacional:
 
+::: {.overflow-auto}
+
 $$
 (1-B)(1-B^4)z_t
 =z_t-z_{t-1}-z_{t-4}+z_{t-5},
 $$
 
+:::
+
 donde $Bz_t=z_{t-1}$. Según la convención de signos de X-13, el modelo completo
 es:
+
+::: {.overflow-auto}
 
 $$
 \underbrace{(1-B)(1-B^4)z_t}_{\text{transformación de los datos}}
@@ -1663,6 +1681,8 @@ $$
 \underbrace{(1-\Theta B^4)\varepsilon_t}_{\text{modelo probabilístico}}
 =\varepsilon_t-\Theta\varepsilon_{t-4}.
 $$
+
+:::
 
 Esta igualdad no es una identidad algebraica producida por las diferencias. El
 lado izquierdo es la transformación aplicada a los datos; el lado derecho es
@@ -1725,10 +1745,14 @@ visible una estructura que se repite cada cuatro trimestres. Esa persistencia
 motiva la primera diferencia estacional del tercer panel, que compara el cambio
 trimestral con el observado cuatro trimestres antes:
 
+::: {.overflow-auto}
+
 $$
 (1-B^4)(1-B)z_t
 =(z_t-z_{t-1})-(z_{t-4}-z_{t-5}).
 $$
+
+:::
 
 Después de ambas diferencias, se espera que esa estructura estacional se atenúe
 y que la serie fluctúe de manera más estable alrededor de cero. El tercer panel
@@ -1976,11 +2000,15 @@ $$
 SEATS retira $S_t^{lin}$ para producir su ajuste interno. Después X-13
 reincorpora los efectos no estacionales:
 
+::: {.overflow-auto}
+
 $$
 z_t^{SA}=T_t^{lin}+I_t^{lin}
 \xrightarrow{\;+(L_t+A_t)\;}
 y_t^{SA,\,final}=T_t^{final}+I_t^{final}.
 $$
+
+:::
 
 Así, el resultado principal `final(modelo)` deja fuera la estacionalidad y el
 calendario, pero conserva los shocks no estacionales. La contabilidad completa
@@ -2014,11 +2042,15 @@ $$
    feriados: esos permanecen retirados para permitir comparaciones entre
    trimestres consecutivos.
 
+::: {.overflow-auto}
+
 $$
 y_t^{SA,\,final}
 =z_t^{SA}+L_t+A_t
 =T_t^{final}+I_t^{final}.
 $$
+
+:::
 
 8. **Uso del resultado.** Al volver a niveles, llamamos $Y_t^{SA}$ a la serie
    desestacionalizada final. Su variación respecto del trimestre anterior es:

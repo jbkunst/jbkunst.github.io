@@ -155,28 +155,26 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 
 ## Referencias y atribución
 
-- Cuando un post use fuentes externas que convenga conservar, terminarlo con una sección `## References` si está escrito en inglés o `## Referencias` si está escrito en español.
-- Cada vez que se actualice un post, revisar y actualizar también sus referencias: agregar las fuentes incorporadas, corregir las atribuciones que cambien y retirar las que ya no se usan. La lista final debe corresponder al contenido y los datos de la versión actual del artículo.
-- Usar una lista Markdown con una fuente por viñeta. No dejar URL solas ni títulos sin enlace.
-- Escribir cada entrada como autor o institución, año cuando se conozca, título enlazado y una nota breve solo cuando aporte contexto. Usar cursiva para títulos de trabajos formales cuando resulte natural.
-- Ordenar las referencias según su primera aparición en el artículo.
-- Preferir enlaces directos, fuentes primarias y HTTPS.
-- Incluir en la misma sección las fuentes de datos, repositorios de código y créditos de imágenes cuando la lista sea breve; indicar su función después de un guion largo.
-- No repetir cada enlace casual del cuerpo. Conservar en la lista final las fuentes que sostienen los datos, el método, una afirmación importante o un recurso reutilizado.
-- Cuando un post necesite explicar la recuperación o preparación de una fuente, mantener esa nota junto a la referencia correspondiente en vez de crear otra sección de bibliografía.
+- El blog no es un paper: no añadir una bibliografía por defecto ni convertir cada enlace a documentación en una referencia formal. Elegir el nivel de atribución según el contenido y el tono del post.
+- En anuncios, presentaciones de paquetes y ejemplos breves, preferir enlaces naturales dentro del texto cuando sean útiles. El anuncio de Highcharter y la serie de ejemplos `#01`, `#02`, `#03`, etc. no llevan sección final de referencias, salvo que se pida explícitamente.
+- Conservar la atribución de datos, métodos o recursos ajenos que realmente lo necesiten; normalmente basta con nombrar y enlazar la fuente donde se utiliza. Explicar allí también su recuperación o preparación cuando aporte valor.
+- Usar una sección `## References` o `## Referencias` solo cuando reúna fuentes sustantivas que el lector necesite consultar, el artículo tenga ese enfoque o se solicite. El tema `paper` puede justificarla, pero no la exige por sí solo.
+- Si hay una lista final, mantenerla breve y pertinente, con una fuente enlazada por viñeta; autor o institución y año solo cuando ayuden a identificarla. Evitar duplicar los enlaces del cuerpo.
+- Al editar un post, actualizar las atribuciones afectadas por el cambio sin imponer una revisión bibliográfica ni añadir referencias ajenas al alcance. Preferir fuentes primarias, enlaces directos y HTTPS.
 
 ## Figuras y layout
 
 - El ancho del texto es deliberadamente angosto; las figuras pueden usar el espacio de página cuando lo necesitan.
-- Usar `blog/posts/2000-01-01-quarto-post-example/index.qmd` como referencia visual para tipografía, escala, ancho y presentación de figuras.
+- `blog/posts/2000-01-01-quarto-post-example/index.qmd` (Quarto post example) es la referencia visual canónica y expresa los lineamientos gráficos de los posts: tipografía del texto y del código, pesos de títulos, interlineado, anchos, figuras, widgets y separación vertical. Probar allí primero los cambios gráficos compartidos y usarlos como referencia al crear o actualizar otros posts. Los valores se mantienen en los estilos y helpers compartidos, no se copian como overrides en cada artículo. Respetar las excepciones editoriales explícitas, como el tema `paper`.
 - Las figuras usan SVG y alineación centrada mediante `blog/posts/_metadata.yml`; no repetir estas opciones dentro de cada post.
 - Usar `blog/_R/post_setup.R` como fuente de verdad para los defaults de knitr, el registro de fuentes, el tema de ggplot2, los colores editoriales, los defaults de geoms y el tema de Highcharter. El fondo compartido de ggplot2 y Highcharter debe coincidir con el fondo de los bloques de código del tema del blog para que código y visualizaciones se perciban como parte del mismo sistema. Cada post debe cargar el helper una sola vez desde su chunk `setup`.
 - Consultar y modificar los valores compartidos en `blog/_R/post_setup.R`; no duplicar en los posts ni en esta guía tamaños, fondos, grillas o colores que puedan quedar desactualizados.
+- Los gráficos Highcharter del artículo heredan el tema `smpl`, la tipografía y el peso 300 de los títulos desde el helper compartido. No quitar ni redefinir sus grillas para simplificarlos: la simplificación visual solicitada para las imágenes de preview se limita a esas miniaturas, salvo una indicación explícita sobre el gráfico del artículo.
 - Mantener encapsulados dentro de `blog/_R/post_setup.R` los colores y fuentes internos; el helper no debe dejar variables auxiliares `plot_*` en el entorno del documento. Cuando un geom especializado necesite la fuente o el fondo compartidos, obtenerlos desde `ggplot2::theme_get()` en vez de duplicar sus valores. `set_plot_accent_color()` es infraestructura interna del sitio: llamarlo dentro del chunk `setup` con `include: false` y no mostrar esa llamada como parte del código pedagógico. Si el color forma parte del ejemplo, declarar además el valor editable en un chunk visible del post. Los overrides temáticos deben permanecer locales al post.
 - Para series temporales o perfiles ordenados, usar `geom_line()` sin `geom_point()` por defecto. Combinar líneas y puntos solo cuando los puntos individuales tengan un propósito analítico claro, por ejemplo destacar observaciones discretas, mediciones escasas o valores seleccionados.
 - Mostrar una figura por fila como regla general. Usar `layout-ncol` solo cuando la comparación simultánea entre paneles sea parte del argumento del post y las etiquetas sigan siendo legibles.
 - Para una figura más ancha que el texto, preferir la opción nativa `column: page` o `column: screen-inset` antes que CSS específico.
-- Como criterio de diseño, añadir `#| classes: my-4` a los chunks que muestran figuras o widgets para separarlos del código anterior y del texto siguiente. Aplicarlo al bloque de presentación, no a los chunks de preparación ni a las impresiones de datos. Usar esta utilidad nativa de Bootstrap sin añadir CSS específico ni márgenes globales a todos los elementos. Los posts de diciembre de 2026 sirven como referencia de este espaciado.
+- Añadir `#| classes: my-4` a los chunks que muestran figuras o widgets para separarlos del código anterior, de otras visualizaciones y del texto siguiente. Aplicarlo al bloque de presentación, no a los chunks de preparación ni a las impresiones de datos. Usar esta utilidad nativa de Bootstrap sin añadir CSS específico ni márgenes globales a todos los elementos. Quarto post example muestra el espaciado de referencia; aplicar esta convención a los posts nuevos o intervenidos, sin regenerar otros artículos fuera del alcance de la tarea.
 - Colocar los controles de una visualización, como los botones de pausa o reproducción, debajo del gráfico que controlan. Verificar que sigan funcionando al cambiar su posición y conservarlos próximos al widget.
 - Mantener el código de preparación al ancho del texto. Cuando se necesite una salida más ancha, separar su presentación en otro chunk y aplicar `column: page` o `column: screen-inset` solo a ese resultado.
 - Mantener `column: body` como default para gráficos sencillos. Usar `column: page` explícitamente en visualizaciones complejas, árboles, redes, mapas, composiciones o gráficos con muchas etiquetas.
@@ -210,6 +208,8 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 
 - Mantener IBM Plex Sans como tipografía principal.
 - Preservar la identidad azul moderna del landing, navbar y banners.
+- En posts de presentación o de funcionalidades de Highcharter/Highcharts, usar el morado `#6467CC` del anuncio de Highcharter como color editorial, también en el fondo del preview y el acento de los gráficos. Conservar paletas semánticas cuando los datos las requieran.
+- Para las miniaturas esquemáticas de esta serie, usar SVG y variar la inclinación entre posts; rotar la composición completa, conservando el fondo fijo y un margen que evite recortes.
 - El landing puede ser dinámico; el blog debe sentirse más calmado, legible y editorial.
 - Favorecer el navbar nativo de Quarto con el CSS compartido.
 - Tratar el color de navbar, banner de título y footer como una decisión editorial de cada post. Para cambiarlo, añadir inmediatamente después del front matter una sola línea que defina `--blog-background`; los tres elementos heredarán ese color.

@@ -127,7 +127,8 @@ the small widget so the value stays readable.
 
 innovation_chart <- common |>
   hc_title(text = "Innovations", style = list(fontSize = "13px")) |>
-  hc_yAxis(title = list(text = "Innovation")) |>
+  hc_xAxis(title = list(text = "")) |>
+  hc_yAxis(title = list(text = "")) |>
   hc_size(height = 180) |>
   hc_add_series(
     data = series_data |>

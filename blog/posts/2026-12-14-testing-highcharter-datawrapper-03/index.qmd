@@ -1,0 +1,148 @@
+---
+title: "Testing new features of highcharter #03: A Datawrapper-inspired theme"
+description: "Compare two presets on the same series and see when inside axis labels need a little more room."
+author: Joshua Kunst
+date: 2026-12-14
+categories: [highcharter, data-visualization]
+lang: en
+draft: true
+---
+
+<script>document.body.style.setProperty("--blog-background", "#6467CC")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c("highcharter", "tibble", "tidyr"))
+set_plot_accent_color("#6467CC")
+```
+
+I first noticed the inside Y-axis labels in [Datawrapper’s small-multiple line charts](https://www.datawrapper.de/blog/small-multiple-line-charts). Putting the numbers just above their gridlines leaves the plot without a separate gutter. It works in a single panel, too. The `datawrapper` preset brings that look to highcharter: a thin baseline, a quiet horizontal grid, and Roboto. Its palette is an adaptation, not an official Datawrapper palette.
+
+The examples use a [highcharter build](https://github.com/jbkunst/highcharter) that includes `datawrapper` in `hc_themes()`.
+
+## One series, two themes
+
+`AirPassengers` records monthly totals in thousands from 1949 to 1960. The two charts use the same data, color, scales and height. Only the theme changes.
+
+```{r}
+#| label: compare-line-themes
+
+library(highcharter)
+
+passengers <- tibble::tibble(
+  date = seq(as.Date("1949-01-01"), by = "month", length.out = 144),
+  passengers = as.numeric(datasets::AirPassengers)
+)
+
+chart <- hchart(
+  passengers, type = "line", mapping = hcaes(x = date, y = passengers),
+  color = "#4D869B", name = "Passengers"
+) |>
+  hc_size(height = 360) |>
+  hc_title(text = "International air passengers") |>
+  hc_subtitle(text = "Monthly totals, thousands · 1949–1960") |>
+  hc_xAxis(title = list(text = NULL)) |>
+  hc_yAxis(min = 100, max = 700, title = list(text = NULL)) |>
+  hc_tooltip(xDateFormat = "%B %Y", valueSuffix = " thousand")
+```
+
+::: {.panel-tabset}
+
+### smpl
+
+```{r}
+#| label: smpl-line
+#| echo: false
+
+chart |> hc_add_theme("smpl")
+```
+
+### datawrapper
+
+```{r}
+#| label: datawrapper-line
+#| echo: false
+
+chart |> hc_add_theme("datawrapper")
+```
+
+:::
+
+## Inside labels on a stacked area
+
+`Seatbelts` records road casualties in Great Britain. Here I use the three distinct car-occupant groups from 1979 through 1984. In an area chart the first band can sit behind the numbers, so I give the labels a strip of their own with a little X-axis padding. The padding changes the drawing, not the observations.
+
+```{r}
+#| label: prepare-occupants
+
+seatbelts <- window(datasets::Seatbelts, c(1979, 1), c(1984, 12))
+
+occupants <- tibble::tibble(
+  date = seq(as.Date("1979-01-01"), by = "month", length.out = 72),
+  Drivers = as.numeric(seatbelts[, "drivers"]),
+  `Front seat` = as.numeric(seatbelts[, "front"]),
+  `Rear seat` = as.numeric(seatbelts[, "rear"])
+) |>
+  tidyr::pivot_longer(-date, names_to = "occupant", values_to = "casualties") |>
+  transform(occupant = factor(occupant, levels = c("Drivers", "Front seat", "Rear seat")))
+
+occupants
+```
+
+The zero baseline, opaque fills and white separators belong to [this stacked-area design](https://www.datawrapper.de/docs/how-to-create-an-area-chart), not to the theme. At wider sizes the series names go on the bands; on narrow charts the legend takes over.
+
+```{r}
+#| label: stacked-area
+
+hchart(
+  occupants, type = "area",
+  mapping = hcaes(x = date, y = casualties, group = occupant)
+) |>
+  hc_add_theme("datawrapper") |>
+  hc_size(height = 400) |>
+  hc_title(text = "Road casualties in Great Britain") |>
+  hc_subtitle(text = "Car occupants killed or seriously injured") |>
+  hc_xAxis(minPadding = 0.08, maxPadding = 0, title = list(text = NULL)) |>
+  hc_yAxis(min = 0, title = list(text = NULL)) |>
+  hc_plotOptions(area = list(
+    stacking = "normal",
+    fillOpacity = 1,
+    lineColor = "#FFFFFF",
+    lineWidth = 1,
+    label = list(
+      enabled = TRUE, onArea = TRUE, connectorAllowed = FALSE,
+      style = list(color = "#111111", fontWeight = "normal")
+    )
+  )) |>
+  hc_legend(enabled = FALSE) |>
+  hc_tooltip(shared = TRUE, table = TRUE, xDateFormat = "%B %Y") |>
+  hc_responsive(rules = list(list(
+    condition = list(maxWidth = 480),
+    chartOptions = list(
+      legend = list(enabled = TRUE),
+      plotOptions = list(area = list(label = list(enabled = FALSE)))
+    )
+  ))) |>
+  hc_caption(text = "Source: R datasets::Seatbelts (1979–1984).")
+```
+
+## Outward labels for other axis positions
+
+The preset's positioning is for a left-hand vertical axis. On a right-hand axis, I clear those position overrides and reserve space for labels. On a horizontal bar chart, use the same `labels` override without `opposite = TRUE`.
+
+```{r}
+#| label: restore-outward-labels
+#| eval: false
+
+chart |>
+  hc_add_theme("datawrapper") |>
+  hc_yAxis(
+    opposite = TRUE,
+    labels = list(align = NULL, x = NULL, y = NULL, reserveSpace = TRUE)
+  )
+```
+
+The [themes guide](https://jkunst.com/highcharter/articles/themes.html#the-collection) shows the other presets on a single dataset.

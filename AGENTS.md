@@ -53,17 +53,23 @@ categories: [R, visualization]
 ```
 
 - No numerar manualmente los títulos de las secciones de los posts. Usar encabezados limpios por defecto; la numeración es una excepción editorial que debe pedirse explícitamente para un post concreto y no debe copiarse a otros artículos.
+- No formular preguntas en títulos, subtítulos ni encabezados de sección. Usar títulos técnicos y descriptivos que identifiquen el objeto, método u operación, por ejemplo `Partición de entrenamiento y prueba`, `Inferencia con NanoDPT` o `Evaluación del AUC`. Evitar títulos narrativos o efectistas como `Dos maneras de partir con 40.000 créditos`. Aplicar esta regla al editar; no retitular otros posts sin que formen parte de la tarea.
 
 ## Posts en más de un idioma
 
 - Algunos posts mantienen versiones en dos idiomas por decisión editorial; aplicar esta convención cuando se solicite o el post ya tenga traducciones.
 - Conservar `index.qmd` como versión principal y guardar las traducciones en la misma carpeta con un sufijo de idioma, por ejemplo `index-es.qmd`. Quarto debe generar los HTML correspondientes (`index.html`, `index-es.html`); no editarlos a mano.
-- Definir `lang` en cada versión y traducir el texto, los comentarios explicativos y las etiquetas de los gráficos, conservando los mismos datos, método y resultados. Mantener las versiones sincronizadas cuando cambie el análisis.
+- Definir `lang` en cada versión. Traducir la prosa, los títulos, las descripciones, los pies de figura y los textos alternativos, conservando los mismos datos, método y resultados.
+- Mantener el código en inglés y exactamente igual entre versiones: nombres de objetos y funciones, comentarios, mensajes y cadenas que generan etiquetas de gráficos o tablas. No traducir el código al traducir el artículo. Las opciones editoriales de Quarto, como `fig-cap`, `fig-alt` y `code-summary`, sí pueden cambiar de idioma; los labels y el código ejecutable deben coincidir. Comparar los cuerpos de los chunks al sincronizar versiones. Conservar los nombres de archivos, columnas e identificadores exigidos por las fuentes o APIs; cuando convenga, darles nombres en inglés al leerlos, sin modificar los datos originales.
 - Al comienzo del artículo, antes de la introducción, incluir una navegación discreta `Español · English`: idioma actual destacado y sin enlace, con `aria-current="page"`, y el otro idioma como enlace gris oscuro subrayado al pasar el cursor. Usar las clases nativas de Bootstrap `link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover` y atributos `lang` y `hreflang` en el enlace. Para dos idiomas, preferir enlaces simples; usar un selector solo si la cantidad de versiones lo justifica. No usar banderas para representar idiomas.
 - Enlazar las salidas HTML relativas de la misma carpeta. Mientras ambas versiones sean borradores, usar el atributo nativo de Quarto `data-noresolveinput=""` para que `draft-mode: gone` no elimine el enlace de idioma durante el preview, por ejemplo `[Leer en español](index-es.html){lang=es data-noresolveinput=""}`. Verificar que ambos destinos estén renderizados y que el cambio de idioma funcione en los dos sentidos.
 - Compartir los archivos de datos y recursos propios del post. Al verificar una actualización bilingüe, renderizar únicamente sus versiones afectadas, manteniendo el estado editorial `draft` y las restricciones de alcance de esta guía.
 
 ## Voz editorial y progresión pedagógica
+
+- En una réplica técnica, priorizar la explicación del método, los datos y la correspondencia con la fuente. No imponer un relato, preguntas retóricas o una historia de descubrimiento. Identificar con precisión el recurso original: si es un Colab, llamarlo Colab o notebook, no convertirlo automáticamente en un tutorial.
+- Mostrar las tablas intermedias que definen el análisis, como en el post de HMM: indicar qué representa una fila, explicar las columnas relevantes e imprimir una selección pequeña después de crear o transformar el objeto. No sustituir estas inspecciones por una explicación abstracta ni mostrar todas las columnas si pierden legibilidad.
+- Presentar al lector los archivos de entrada, su descarga, los paquetes y su lectura. Preferir CSV para tablas y RDS para objetos propios de R, como pesos de un modelo. Documentar el origen y las transformaciones de los archivos derivados. Mantener la conversión de formatos, las cachés y las carpetas internas fuera de la narración del artículo.
 
 - Antes de redactar o reescribir un post, leer algunos artículos existentes del mismo idioma y de temática o formato cercanos. Usarlos como referencia de voz, ritmo y nivel de detalle; no convertir el texto en documentación genérica ni en prosa académica impersonal.
 - Mantener una voz directa, curiosa y conversacional. Usar con naturalidad la primera persona, preguntas breves, observaciones y reacciones al resultado (`Let's try`, `Now`, `It works`, `¿Qué podemos mejorar?`) cuando correspondan al idioma y al tono del artículo. No fabricar entusiasmo, bromas o muletillas donde no surjan de forma natural.
@@ -77,6 +83,9 @@ categories: [R, visualization]
 
 ## Código R y paquetes
 
+- Preferir tidyverse para leer, seleccionar, filtrar, transformar, contar y resumir tablas: `readr::read_csv()`, `dplyr::select()`, `filter()`, `mutate()`, `count()`, `summarise()` y joins explícitos. Para frecuencias, usar `count()` en lugar de `table()`. Conservar matrices y operaciones de álgebra lineal donde el método o el motor las requiera; convertir la tabla solo en ese límite.
+- Escribir código espaciado y legible: separar etapas con líneas vacías, colocar una transformación por línea en los pipelines y distribuir argumentos largos en varias líneas. Evitar comprimir ajustes, indexaciones, transformaciones y predicciones en una sola expresión. Nombrar los objetos por su función y mostrar las tablas resultantes cuando ayuden a seguir el cálculo.
+
 - Al inicio de cada post, incluir un chunk `setup` que cargue el helper compartido.
 - Declarar en `install_missing_packages()` todos los paquetes que el post necesita.
 - El helper instala únicamente los paquetes ausentes; no los carga.
@@ -89,7 +98,7 @@ categories: [R, visualization]
 - Comentar brevemente cada línea o expresión de código no obvia, junto a ella o inmediatamente antes, explicando su propósito o el motivo de la decisión.
 - Ubicar los comentarios explicativos sobre la línea o bloque al que se refieren; no usar comentarios al final de una línea de código, porque el ancho editorial es angosto.
 - Aclarar especialmente unidades, parámetros, fórmulas, transformaciones, filtros y decisiones visuales que el lector necesite entender para adaptar el ejemplo.
-- Evitar comentarios que repitan literalmente la instrucción, operaciones triviales y explicaciones duplicadas de un patrón ya presentado. Mantener los comentarios actualizados y en el idioma del post.
+- Evitar comentarios que repitan literalmente la instrucción, operaciones triviales y explicaciones duplicadas de un patrón ya presentado. Mantener los comentarios actualizados y en inglés, también en los posts cuya prosa esté en español. Aplicar esta convención al código nuevo o intervenido, sin reescribir otros posts fuera del alcance de la tarea.
 - Preferir estas explicaciones junto al código y una narración breve entre chunks, para que el paso a paso pueda seguirse también de forma interactiva.
 - Evitar funciones auxiliares de un solo uso o que solo envuelvan una llamada sencilla, como `file.path()`. Preferir el código directo; extraer una función cuando permita reutilizar una operación sustantiva o simplificar una lógica compleja.
 
@@ -167,6 +176,7 @@ readr::read_csv("blog/posts/2016-03-01-bythmusters-mobile-phone-evolution/data/p
 - El ancho del texto es deliberadamente angosto; las figuras pueden usar el espacio de página cuando lo necesitan.
 - `blog/posts/2000-01-01-quarto-post-example/index.qmd` (Quarto post example) es la referencia visual canónica y expresa los lineamientos gráficos de los posts: tipografía del texto y del código, pesos de títulos, interlineado, anchos, figuras, widgets y separación vertical. Probar allí primero los cambios gráficos compartidos y usarlos como referencia al crear o actualizar otros posts. Los valores se mantienen en los estilos y helpers compartidos, no se copian como overrides en cada artículo. Respetar las excepciones editoriales explícitas, como el tema `paper`.
 - Las figuras usan SVG y alineación centrada mediante `blog/posts/_metadata.yml`; no repetir estas opciones dentro de cada post.
+- En gráficos y diagramas SVG, usar siempre que sea posible la tipografía del sitio, IBM Plex Sans, para conservar su aspecto moderno y la continuidad con el artículo. En R, heredar la fuente del helper compartido; en SVG externos, declarar la familia y asegurar su disponibilidad mediante incrustación o conversión del texto a trazados cuando haga falta, ya que una imagen SVG no hereda necesariamente las fuentes del CSS de la página. Usar una alternativa sans-serif si la fuente no está disponible y respetar las excepciones editoriales explícitas, como Cardo en el tema `paper`.
 - Usar `blog/_R/post_setup.R` como fuente de verdad para los defaults de knitr, el registro de fuentes, el tema de ggplot2, los colores editoriales, los defaults de geoms y el tema de Highcharter. El fondo compartido de ggplot2 y Highcharter debe coincidir con el fondo de los bloques de código del tema del blog para que código y visualizaciones se perciban como parte del mismo sistema. Cada post debe cargar el helper una sola vez desde su chunk `setup`.
 - Consultar y modificar los valores compartidos en `blog/_R/post_setup.R`; no duplicar en los posts ni en esta guía tamaños, fondos, grillas o colores que puedan quedar desactualizados.
 - Los gráficos Highcharter del artículo heredan el tema `smpl`, la tipografía y el peso 300 de los títulos desde el helper compartido. No quitar ni redefinir sus grillas para simplificarlos: la simplificación visual solicitada para las imágenes de preview se limita a esas miniaturas, salvo una indicación explícita sobre el gráfico del artículo.

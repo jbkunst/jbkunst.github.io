@@ -35,8 +35,17 @@ obs["ESTIMATED_LOAN_TO_VALUE"] = obs.groupby("LOAN_NUMBER")["ESTIMATED_LOAN_TO_V
 
 loans = np.sort(obs.LOAN_NUMBER.unique())
 T = int(obs.groupby("LOAN_NUMBER").size().iloc[0])
+# El reshape solo es válido si cada préstamo tiene el mismo calendario completo.
+if obs.duplicated(["LOAN_NUMBER", "REPORTING_PERIOD"]).any():
+    raise ValueError("El panel tiene meses duplicados por préstamo")
+if not obs.groupby("LOAN_NUMBER").size().eq(T).all() or obs.REPORTING_PERIOD.nunique() != T:
+    raise ValueError("Los préstamos no comparten un panel mensual completo")
+if df.REPORTING_PERIOD.max() != pd.Timestamp("2024-06-01"):
+    raise ValueError("El horizonte del tutorial debe terminar en junio de 2024")
 X_raw = obs[SERIES].to_numpy(dtype=np.float32).reshape(len(loans), T, len(SERIES))   # (loans, months, variables)
 y = target.reindex(loans).to_numpy(dtype=np.float32)
+if not np.isin(y, [0, 1]).all():
+    raise ValueError("Cada préstamo debe tener una respuesta binaria observada")
 
 idx_train, idx_test = train_test_split(np.arange(len(loans)), test_size=0.2, stratify=y, random_state=42)
 ltv = SERIES.index("ESTIMATED_LOAN_TO_VALUE")

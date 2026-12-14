@@ -53,15 +53,18 @@ Existing files are reused, so every view starts from the same saved inputs.
 #| label: download-nurburgring-data
 #| message: false
 
-# Longitude/latitude locate the search; distances below use kilometres.
+# Longitude/latitude locate the search; distances below use
+# kilometres.
 centre_lon <- 6.95
 centre_lat <- 50.35
 width_km <- 14
 screen_ratio <- 16 / 9
-# Expand the search area by 15%; the terrain uses a 12% margin around the track.
+# Expand the search area by 15%; the terrain uses a 12% margin
+# around the track.
 extra_area_pct <- 15
 terrain_margin_pct <- 12
-# AWS terrain tile zoom controls the resolution of the downloaded elevation.
+# AWS terrain tile zoom controls the resolution of the downloaded
+# elevation.
 elevation_zoom <- 13
 
 # Project the search centre to a CRS measured in metres.
@@ -73,7 +76,8 @@ search_centre <- sf::st_sfc(
   as.numeric()
 
 height_km <- width_km / screen_ratio
-# Scale each side by the square root to expand the area by the chosen percentage.
+# Scale each side by the square root to expand the area by the
+# chosen percentage.
 half_width <- width_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
 half_height <- height_km * 1000 * sqrt(1 + extra_area_pct / 100) / 2
 search_frame <- sf::st_bbox(c(
@@ -85,22 +89,29 @@ search_frame <- sf::st_bbox(c(
   sf::st_as_sfc()
 
 # Every search parameter participates in the cache filename.
-area_id <- paste(centre_lon, centre_lat, width_km, height_km, extra_area_pct,
+area_id <- paste(centre_lon, centre_lat, width_km, height_km,
+  extra_area_pct,
   sep = "_")
-osm_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("osm-", area_id, ".rds"))
+osm_file <- file.path(
+  "blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data",
+  paste0("osm-", area_id, ".rds"))
 
 if (!file.exists(osm_file)) {
   bbox <- search_frame |> sf::st_transform(4326) |> sf::st_bbox()
-  query <- osmdata::opq(bbox = bbox, osm_types = "way", timeout = 180) |>
-    # One OR query retrieves roads, raceways, rivers and streams together.
+  query <- osmdata::opq(bbox = bbox, osm_types = "way",
+    timeout = 180) |>
+    # One OR query retrieves roads, raceways, rivers and streams
+    # together.
     osmdata::add_osm_features(features = c(
       '"highway"', '"waterway"~"^(river|stream)$"'
     ))
   downloaded_osm <- osmdata::osmdata_sf(query, quiet = FALSE)
-  if (is.null(downloaded_osm$osm_lines) || nrow(downloaded_osm$osm_lines) == 0L) {
+  if (is.null(downloaded_osm$osm_lines) || nrow(
+    downloaded_osm$osm_lines) == 0L) {
     stop("OpenStreetMap returned no lines for the requested area.")
   }
-  dir.create(dirname(osm_file), recursive = TRUE, showWarnings = FALSE)
+  dir.create(dirname(osm_file), recursive = TRUE,
+    showWarnings = FALSE)
   saveRDS(list(osm_lines = downloaded_osm$osm_lines), osm_file)
 }
 
@@ -112,12 +123,14 @@ track <- osm$osm_lines |>
 stopifnot(nrow(track) > 0)
 
 bounds <- sf::st_bbox(track)
-# Fit the terrain to the raceways, rather than to the broader download window.
+# Fit the terrain to the raceways, rather than to the broader
+# download window.
 terrain_width_m <- (bounds[["xmax"]] - bounds[["xmin"]]) *
   (1 + terrain_margin_pct / 100)
 terrain_height_m <- (bounds[["ymax"]] - bounds[["ymin"]]) *
   (1 + terrain_margin_pct / 100)
-terrain_width_m <- max(terrain_width_m, terrain_height_m * screen_ratio)
+terrain_width_m <- max(terrain_width_m,
+  terrain_height_m * screen_ratio)
 terrain_height_m <- terrain_width_m / screen_ratio
 terrain_centre_x <- mean(bounds[c("xmin", "xmax")])
 terrain_centre_y <- mean(bounds[c("ymin", "ymax")])
@@ -129,11 +142,15 @@ terrain_frame <- sf::st_bbox(c(
 ), crs = sf::st_crs(25832)) |>
   sf::st_as_sfc()
 
-terrain_id <- paste(area_id, terrain_margin_pct, elevation_zoom, sep = "_")
-terrain_file <- file.path("blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data", paste0("terrain-", terrain_id, ".rds"))
+terrain_id <- paste(area_id, terrain_margin_pct, elevation_zoom,
+  sep = "_")
+terrain_file <- file.path(
+  "blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/data",
+  paste0("terrain-", terrain_id, ".rds"))
 
 if (!file.exists(terrain_file)) {
-  geographic_bounds <- terrain_frame |> sf::st_transform(4326) |> sf::st_bbox()
+  geographic_bounds <- terrain_frame |> sf::st_transform(4326) |>
+    sf::st_bbox()
   # Two corners identify the tiles covering the full terrain frame.
   locations <- data.frame(
     x = geographic_bounds[c("xmin", "xmax")],
@@ -148,15 +165,18 @@ if (!file.exists(terrain_file)) {
   dem <- terra::crop(dem, terra::ext(terra::vect(terrain_frame)))
   terrain_extent <- as.vector(terra::ext(dem))
   names(terrain_extent) <- c("xmin", "xmax", "ymin", "ymax")
-  # Match raster_to_matrix(): west-east in rows, north-south in columns.
+  # Match raster_to_matrix(): west-east in rows, north-south in
+  # columns.
   elevation <- matrix(
-    as.numeric(terra::values(dem)), nrow = ncol(dem), ncol = nrow(dem)
+    as.numeric(terra::values(dem)), nrow = ncol(dem),
+      ncol = nrow(dem)
   )
   terrain <- list(
     elevation = elevation, extent = terrain_extent,
     resolution_m = mean(terra::res(dem))
   )
-  dir.create(dirname(terrain_file), recursive = TRUE, showWarnings = FALSE)
+  dir.create(dirname(terrain_file), recursive = TRUE,
+    showWarnings = FALSE)
   saveRDS(terrain, terrain_file)
 }
 
@@ -183,7 +203,8 @@ racetrack bounds, with optional east/north shifts for fine-tuning.
 ```{r}
 #| label: map-area
 
-# Map palette: forest green for the circuit and cool asphalt greys for the canvas.
+# Map palette: forest green for the circuit and cool asphalt greys
+# for the canvas.
 forest_green <- "#47714D"
 asphalt_light <- "#E3E8EB"
 asphalt_dark <- "#30373D"
@@ -196,21 +217,25 @@ export_dpi <- 160
 
 # Trim the visible frame without changing the cached download area.
 visible_crop_pct <- 14
-# Optional offset from the racetrack centre: positive east moves the track left.
+# Optional offset from the racetrack centre: positive east moves the
+# track left.
 map_shift_east_km <- 0
-# Positive north moves the track down; zero keeps it vertically centred.
+# Positive north moves the track down; zero keeps it vertically
+# centred.
 map_shift_north_km <- 0
 
 stopifnot(screen_width_px > 0, screen_height_px > 0, export_dpi > 0,
           width_km > 0, extra_area_pct >= 0,
           visible_crop_pct >= 0, visible_crop_pct < 100)
 
-# Keep the same proportions for the maps in the post and the wallpaper exports.
+# Keep the same proportions for the maps in the post and the
+# wallpaper exports.
 knitr::opts_chunk$set(fig.asp = 1 / screen_ratio)
 
 # Show the nominal frame areas before applying the visible crop.
 c(detail_km2 = width_km * height_km,
-  surroundings_km2 = width_km * height_km * (1 + extra_area_pct / 100))
+  surroundings_km2 = width_km * height_km * (1 + extra_area_pct /
+    100))
 ```
 
 Build the plotting frame in metres using the local UTM projection.
@@ -219,7 +244,8 @@ Build the plotting frame in metres using the local UTM projection.
 #| label: define-map-frames
 
 # EPSG:4326 identifies longitude/latitude coordinates in WGS84.
-centre <- sf::st_sfc(sf::st_point(c(centre_lon, centre_lat)), crs = 4326) |>
+centre <- sf::st_sfc(sf::st_point(c(centre_lon, centre_lat)),
+  crs = 4326) |>
   # ETRS89 / UTM zone 32N uses metres in this region.
   sf::st_transform(25832) |>
   # Extract the projected x and y coordinates.
@@ -229,7 +255,8 @@ centre <- sf::st_sfc(sf::st_point(c(centre_lon, centre_lat)), crs = 4326) |>
 centre <- as.numeric(centre)
 
 make_frame <- function(width_m, height_m, frame_centre = centre) {
-  # Half the width and height on each side keep the rectangle centred.
+  # Half the width and height on each side keep the rectangle
+  # centred.
   sf::st_bbox(c(
     xmin = frame_centre[1] - width_m / 2,
     ymin = frame_centre[2] - height_m / 2,
@@ -244,9 +271,9 @@ make_frame <- function(width_m, height_m, frame_centre = centre) {
 width_m <- width_km * 1000
 height_m <- height_km * 1000
 
-# Area = width × height: scale both sides by the square root of the area multiplier.
+# Area = width × height: scale both sides by the square root of the
+# area multiplier.
 margin_scale <- sqrt(1 + extra_area_pct / 100)
-
 ```
 
 ```{r}
@@ -277,7 +304,8 @@ waterways <- osm$osm_lines |>
   filter(waterway %in% c("river", "stream")) |>
   sf::st_transform(25832)
 
-# Measure the racetracks before clipping so the crop cannot bias their centre.
+# Measure the racetracks before clipping so the crop cannot bias
+# their centre.
 circuit_bbox <- roads |>
   filter(highway == "raceway") |>
   sf::st_bbox()
@@ -286,14 +314,16 @@ if (!all(is.finite(circuit_bbox))) {
   stop("No racetrack geometry found in the downloaded area.")
 }
 
-# Midpoints of the bounds give equal space on opposite sides of the racetracks.
+# Midpoints of the bounds give equal space on opposite sides of the
+# racetracks.
 circuit_centre <- c(
   (circuit_bbox[["xmin"]] + circuit_bbox[["xmax"]]) / 2,
   (circuit_bbox[["ymin"]] + circuit_bbox[["ymax"]]) / 2
 )
 
 # Convert the optional offsets from kilometres to metres.
-map_centre <- circuit_centre + c(map_shift_east_km, map_shift_north_km) * 1000
+map_centre <- circuit_centre + c(map_shift_east_km,
+  map_shift_north_km) * 1000
 
 map_frame <- make_frame(
   visible_width_m * margin_scale,
@@ -304,7 +334,8 @@ map_frame <- make_frame(
 # Reuse these bounds across every map in the post.
 map_bbox <- sf::st_bbox(map_frame)
 
-# Clip lines to the frame itself: Overpass may return ways that extend outside it.
+# Clip lines to the frame itself: Overpass may return ways that
+# extend outside it.
 roads_surroundings <- sf::st_intersection(roads, map_frame)
 water_map <- sf::st_crop(waterways, map_bbox)
 ```
@@ -339,21 +370,28 @@ library(ggplot2)
 # Reuse the blog's shared typography.
 map_font <- theme_get()$text$family
 
-# Matching panel and canvas backgrounds keep the wallpaper filled to its edges.
+# Matching panel and canvas backgrounds keep the wallpaper filled to
+# its edges.
 map_theme <- theme_void(base_family = map_font) +
   theme(
-    panel.background = element_rect(fill = asphalt_light, colour = NA),
-    plot.background = element_rect(fill = asphalt_light, colour = NA),
+    panel.background = element_rect(fill = asphalt_light,
+      colour = NA),
+    plot.background = element_rect(fill = asphalt_light,
+      colour = NA),
     plot.margin = margin(0, 0, 0, 0)
   )
 
-# Put the credit inside either frame, without a text box or an external caption.
+# Put the credit inside either frame, without a text box or an
+# external caption.
 map_credit <- function(bounds = map_bbox, colour = "#62717A") {
   annotate(
     "text",
-    # Inset the text 1.2% from the left and bottom edges of the projected frame.
-    x = bounds[["xmin"]] + 0.012 * (bounds[["xmax"]] - bounds[["xmin"]]),
-    y = bounds[["ymin"]] + 0.012 * (bounds[["ymax"]] - bounds[["ymin"]]),
+    # Inset the text 1.2% from the left and bottom edges of the
+    # projected frame.
+    x = bounds[["xmin"]] + 0.012 * (bounds[["xmax"]] -
+      bounds[["xmin"]]),
+    y = bounds[["ymin"]] + 0.012 * (bounds[["ymax"]] -
+      bounds[["ymin"]]),
     label = "© OpenStreetMap contributors",
     family = map_font,
     size = 1.4,
@@ -363,7 +401,8 @@ map_credit <- function(bounds = map_bbox, colour = "#62717A") {
   )
 }
 
-# Fixed limits let us compare styles without changing the close view.
+# Fixed limits let us compare styles without changing the close
+# view.
 map_coords <- coord_sf(
   crs = 25832,
   xlim = map_bbox[c("xmin", "xmax")],
@@ -373,7 +412,8 @@ map_coords <- coord_sf(
   datum = NA
 )
 
-# Keep the canvas free of captions; add the credit after the road layers.
+# Keep the canvas free of captions; add the credit after the road
+# layers.
 detail_canvas <- ggplot() +
   map_theme
 
@@ -444,7 +484,8 @@ raceway_summary <- raceways |>
   arrange(desc(length_km))
 
 cat("<details>\n")
-cat("<summary>Show all ", nrow(raceway_summary), " raceway names</summary>\n\n", sep = "")
+cat("<summary>Show all ", nrow(raceway_summary),
+  " raceway names</summary>\n\n", sep = "")
 cat('<div style="max-height: 22rem; overflow-y: auto;">\n')
 cat(knitr::kable(raceway_summary, format = "html"))
 cat("\n</div>\n\n</details>\n")
@@ -470,14 +511,17 @@ roads_surroundings <- roads_surroundings |>
       "Local roads",
     "service" ~ "Service roads",
     "track" ~ "Farm and forest tracks",
-    c("path", "footway", "cycleway", "bridleway", "steps", "pedestrian") ~
+    c("path", "footway", "cycleway", "bridleway", "steps",
+      "pedestrian") ~
       "Non-motorised paths",
     .default = "Other"
   ))
 
-# The table order also sets the drawing order, from quietest to strongest.
+# The table order also sets the drawing order, from quietest to
+# strongest.
 road_style <- tibble::tribble(
-  ~road_group,                ~line_width, ~line_colour, ~dark_colour,
+  ~road_group,                ~line_width, ~line_colour,
+    ~dark_colour,
   "Other",                         0.06, "#D3DADE",    "#3C4449",
   "Non-motorised paths",           0.06, "#CCD5DA",    "#404A50",
   "Farm and forest tracks",        0.08, "#C0CBD1",    "#48545B",
@@ -493,9 +537,9 @@ roads_surroundings <- roads_surroundings |>
   # Attach widths and colours to each road.
   left_join(road_style, by = "road_group") |>
   # Preserve the table order when drawing the layers.
-  mutate(road_group = factor(road_group, levels = road_style$road_group)) |>
+  mutate(road_group = factor(road_group,
+    levels = road_style$road_group)) |>
   arrange(road_group)
-
 ```
 
 Keep the colour constant to see what line width changes.
@@ -539,7 +583,8 @@ roads_context <- roads_surroundings |>
   filter(road_group != "Racetracks")
 
 surroundings_map <- detail_canvas +
-  # Water goes below roads so the road hierarchy stays legible at crossings.
+  # Water goes below roads so the road hierarchy stays legible at
+  # crossings.
   geom_sf(
     data = water_map,
     colour = water_colour,
@@ -606,9 +651,11 @@ dark_map <- detail_canvas +
   ) +
   scale_colour_identity() +
   scale_linewidth_identity() +
-  # Match both backgrounds and lighten the overlaid credit for this palette.
+  # Match both backgrounds and lighten the overlaid credit for this
+  # palette.
   theme(
-    panel.background = element_rect(fill = asphalt_dark, colour = NA),
+    panel.background = element_rect(fill = asphalt_dark,
+      colour = NA),
     plot.background = element_rect(fill = asphalt_dark, colour = NA)
   ) +
   map_credit(colour = "#A6B6C0") +
@@ -649,18 +696,21 @@ section_descriptions <- tibble::tribble(
   "Flugplatz",        "Named after the former glider airfield.",
   "Döttinger Höhe",   "Named after nearby Döttingen.",
   "Karussell",        "Famous banked turn linked to Caracciola.",
-  "Brünnchen",        "The YouTube corner, famous for Touristenfahrten fails."
+  "Brünnchen",
+    "The YouTube corner, famous for Touristenfahrten fails."
 )
 
 track_sections <- featured_raceways |>
   mutate(section = raceway_name) |>
   group_by(section) |>
   summarise() |>
-  mutate(section_label = if_else(section == "Karussell", "Caracciola-Karussell", section)) |>
+  mutate(section_label = if_else(section == "Karussell",
+    "Caracciola-Karussell", section)) |>
   left_join(section_descriptions, by = "section") |>
   mutate(label = section_label)
 
-# Densify the same section lines so the annotation stays tied to the full segment.
+# Densify the same section lines so the annotation stays tied to the
+# full segment.
 section_hull_points <- track_sections |>
   sf::st_segmentize(dfMaxLength = 25) |>
   sf::st_cast("POINT", warn = FALSE)
@@ -672,7 +722,8 @@ section_hull_points <- section_hull_points |>
     y = section_xy[, 2]
   )
 
-# Fix annotation anchors around the outside of the track instead of letting them float.
+# Fix annotation anchors around the outside of the track instead of
+# letting them float.
 section_label_positions <- tibble::tribble(
   ~section,           ~x_frac, ~y_frac,
   "Fuchsröhre",          0.14,    0.72,
@@ -682,8 +733,10 @@ section_label_positions <- tibble::tribble(
   "Brünnchen",           0.80,    0.64
 ) |>
   mutate(
-    x0 = map_bbox[["xmin"]] + x_frac * (map_bbox[["xmax"]] - map_bbox[["xmin"]]),
-    y0 = map_bbox[["ymin"]] + y_frac * (map_bbox[["ymax"]] - map_bbox[["ymin"]])
+    x0 = map_bbox[["xmin"]] + x_frac * (map_bbox[["xmax"]] -
+      map_bbox[["xmin"]]),
+    y0 = map_bbox[["ymin"]] + y_frac * (map_bbox[["ymax"]] -
+      map_bbox[["ymin"]])
   ) |>
   select(section, x0, y0)
 
@@ -702,7 +755,8 @@ p_sections <- ggplot() +
     linewidth = 0.70,
     lineend = "round"
   ) +
-  # Keep the same line weight and distinguish selected sections only by colour.
+  # Keep the same line weight and distinguish selected sections only
+  # by colour.
   geom_sf(
     data = track_sections,
     colour = sections_highlight,
@@ -721,7 +775,8 @@ p_sections <- ggplot() +
       label = label,
       description = description
     ),
-    # Hide the hull itself; retain only its annotation connector and label.
+    # Hide the hull itself; retain only its annotation connector and
+    # label.
     colour = NA,
     fill = NA,
     size = 0,
@@ -730,8 +785,10 @@ p_sections <- ggplot() +
     radius = grid::unit(1, "mm"),
     label.minwidth = grid::unit(28, "mm"),
     label.buffer = grid::unit(1.5, "mm"),
-    # Let a little of the map background show through the annotation box.
-    label.fill = grDevices::adjustcolor(sections_background, alpha.f = 0.82),
+    # Let a little of the map background show through the annotation
+    # box.
+    label.fill = grDevices::adjustcolor(sections_background,
+      alpha.f = 0.82),
     label.colour = "#F1F5F2",
     label.fontsize = c(7, 6),
     label.family = map_font,
@@ -742,8 +799,10 @@ p_sections <- ggplot() +
   ) +
   annotate(
     "text",
-    x = map_bbox[["xmin"]] + 0.025 * (map_bbox[["xmax"]] - map_bbox[["xmin"]]),
-    y = map_bbox[["ymax"]] - 0.035 * (map_bbox[["ymax"]] - map_bbox[["ymin"]]),
+    x = map_bbox[["xmin"]] + 0.025 * (map_bbox[["xmax"]] -
+      map_bbox[["xmin"]]),
+    y = map_bbox[["ymax"]] - 0.035 * (map_bbox[["ymax"]] -
+      map_bbox[["ymin"]]),
     label = "NORDSCHLEIFE",
     family = map_font,
     fontface = "bold",
@@ -754,8 +813,10 @@ p_sections <- ggplot() +
   ) +
   theme_void(base_family = map_font) +
   theme(
-    panel.background = element_rect(fill = sections_background, colour = NA),
-    plot.background = element_rect(fill = sections_background, colour = NA),
+    panel.background = element_rect(fill = sections_background,
+      colour = NA),
+    plot.background = element_rect(fill = sections_background,
+      colour = NA),
     plot.margin = margin(0, 0, 0, 0)
   ) +
   map_credit(colour = "#D3E0D1") +
@@ -787,12 +848,14 @@ sprint_centre <- c(
   (sprint_bbox_raw[["ymin"]] + sprint_bbox_raw[["ymax"]]) / 2
 )
 
-# A slightly tighter frame makes the Sprintstrecke larger; shift south to move it up.
+# A slightly tighter frame makes the Sprintstrecke larger; shift
+# south to move it up.
 sprint_centre <- sprint_centre + c(0, -150)
 sprint_frame <- make_frame(4500, 4500 / screen_ratio, sprint_centre)
 sprint_bbox <- sf::st_bbox(sprint_frame)
 
-sprint_roads <- sf::st_intersection(roads_surroundings, sprint_frame) |>
+sprint_roads <- sf::st_intersection(roads_surroundings,
+  sprint_frame) |>
   mutate(sprint_width = line_width * 0.35)
 
 sprint_map <- ggplot() +
@@ -832,10 +895,12 @@ SVG stays scalable.
 ```{r}
 #| label: export-plots
 
-images_dir <- "blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/images"
+images_dir <-
+  "blog/posts/2026-09-10-nurburgring-one-geom-at-a-time/images"
 dir.create(images_dir, recursive = TRUE, showWarnings = FALSE)
 
-# Pixel dimensions fix the PNG size; dpi controls the physical scale used for styling.
+# Pixel dimensions fix the PNG size; dpi controls the physical scale
+# used for styling.
 save_map <- function(map, name) {
   ggsave(
     filename = file.path(images_dir, paste0(name, ".png")),
@@ -844,7 +909,8 @@ save_map <- function(map, name) {
     height = screen_height_px,
     units = "px",
     dpi = export_dpi,
-    # Use the map's own background for an opaque, edge-to-edge export.
+    # Use the map's own background for an opaque, edge-to-edge
+    # export.
     bg = NULL
   )
 
@@ -879,7 +945,8 @@ a heavy border.
 #| label: generate-roads-preview
 #| column: page
 
-# Reuse the same centre with a tighter frame, without measuring clipped roads again.
+# Reuse the same centre with a tighter frame, without measuring
+# clipped roads again.
 preview_bbox <- make_frame(
   visible_width_m,
   visible_height_m,
@@ -887,7 +954,8 @@ preview_bbox <- make_frame(
 ) |>
   sf::st_bbox()
 
-# Keep context roads thin and uncased; reserve the stronger treatment for the circuit.
+# Keep context roads thin and uncased; reserve the stronger
+# treatment for the circuit.
 preview_context <- roads_context |>
   mutate(preview_width = pmax(line_width, 0.10))
 
@@ -898,7 +966,8 @@ preview_map <- ggplot() +
     colour = "#718894",
     lineend = "round"
   ) +
-  # Draw the circuit twice: a dark casing first, then a narrower pale stroke.
+  # Draw the circuit twice: a dark casing first, then a narrower
+  # pale stroke.
   geom_sf(
     data = raceways,
     colour = asphalt_dark,
@@ -924,14 +993,17 @@ preview_map <- ggplot() +
   ) +
   map_theme +
   theme(
-    panel.background = element_rect(fill = forest_green, colour = NA),
-    plot.background = element_rect(fill = forest_green, colour = NA),
+    panel.background = element_rect(fill = forest_green,
+      colour = NA),
+    plot.background = element_rect(fill = forest_green,
+      colour = NA),
     plot.margin = margin(0, 0, 0, 0)
   )
 
 preview_map
 
-# Use the same base name for the blog card PNG and its scalable SVG counterpart.
+# Use the same base name for the blog card PNG and its scalable SVG
+# counterpart.
 save_map(preview_map, "preview")
 ```
 

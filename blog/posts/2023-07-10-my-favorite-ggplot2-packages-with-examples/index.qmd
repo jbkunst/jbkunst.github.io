@@ -43,7 +43,6 @@ Where do we start from? Define some data and some defaults plots that we would h
 #| message: false
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(tidyverse)
 library(palmerpenguins)
@@ -92,7 +91,6 @@ This package makes easy to use typography! Do you want some typography from http
 #| label: showtext-typography
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 p2
 ```
 
@@ -107,7 +105,6 @@ This package has been on CRAN/github for a while now. Package that in combinatio
 #| label: ggrepel-labels
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(ggrepel)
 
@@ -139,7 +136,6 @@ Source: [https://yutannihilation.github.io/gghighlight/articles/gghighlight.html
 #| label: gghighlight-selection
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(gghighlight) 
 
@@ -150,7 +146,8 @@ p1 +
     # additional parameters
     label_key = name,
     keep_scales = TRUE,
-    label_params = list(color = "gray40", label.r = 0, fill = "gray95"),
+    label_params = list(color = "gray40", label.r = 0,
+      fill = "gray95"),
     # can change previous parameters
     unhighlighted_params = list(size = 1.5, color = "darkorchid")
     )
@@ -168,7 +165,6 @@ Source: [https://ggforce.data-imaginist.com/](https://ggforce.data-imaginist.com
 #| label: ggforce-marks
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(ggforce)
 
@@ -207,7 +203,6 @@ And other `geom_mark_*` like  hull, circle, ellpse, rect.
 #| label: ggforce-ellipse
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 p2 + 
   geom_mark_ellipse(
     aes(fill = species, label = species),
@@ -225,7 +220,8 @@ p2 +
     ) +
   geom_mark_circle(
     aes(
-      filter = coalesce(bill_length_mm, 0) == max(bill_length_mm, na.rm = TRUE),
+      filter = coalesce(bill_length_mm, 0) == max(bill_length_mm,
+        na.rm = TRUE),
       label = NULL, 
       description = "A rare penguin!"
       ),
@@ -246,7 +242,6 @@ Now imagine we used a $K$-means algorithm:
 #| label: ggforce-voronoi
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 dcenters <- penguins |>
   select(species, bill_length_mm, bill_depth_mm) |> 
   filter(!is.na(bill_length_mm)) |> 
@@ -305,7 +300,6 @@ A love the simple and useful function `geom_bar_text()` + `geom_col()` combo.
 #| label: ggfittext-bars
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(ggfittext)
 
@@ -345,7 +339,6 @@ You use this package using a `label_*` function in the `labels` argument of
 #| label: scales-formatting
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(scales) # comma dollar label_comma
 
@@ -377,13 +370,13 @@ Source: [https://github.com/martin-borkovec/ggparty](https://github.com/martin-b
 #| label: ggparty-tree-model
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(partykit) # ctree
 library(ggparty)
 
 penguinct <- ctree(
-  species ~ bill_length_mm + bill_depth_mm + flipper_length_mm + body_mass_g + sex,
+  species ~ bill_length_mm + bill_depth_mm + flipper_length_mm +
+    body_mass_g + sex,
   data = penguins
   )
 
@@ -391,12 +384,9 @@ autoplot(penguinct)
 ```
 
 ```{r}
-#| label: ggparty-tree-plot
-#| column: page
-#| fig-width: 12
-#| fig-height: 3.375
-#| classes: my-4
-ggparty(penguinct) +
+#| label: build-ggparty-tree-plot
+
+penguin_tree_plot <- ggparty(penguinct) +
   geom_edge(color = "gray80") +
   # Opaque labels hide the branches behind the split values.
   geom_edge_label(
@@ -437,6 +427,17 @@ ggparty(penguinct) +
 ```
 
 
+```{r}
+#| label: ggparty-tree-plot
+#| echo: false
+#| column: page
+#| fig-width: 12
+#| fig-height: 3.375
+#| classes: my-4
+
+penguin_tree_plot
+```
+
 ## `{parttree}`
 
 Source: [https://github.com/grantmcdermott/parttree](https://github.com/grantmcdermott/parttree).
@@ -447,7 +448,6 @@ I use the {parttree} package when the model is simple, or when I want to explain
 #| label: parttree-regions
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 # remotes::install_github("grantmcdermott/parttree")
 
 library(parttree)
@@ -507,13 +507,9 @@ ggp$data <- ggp$data |>
 ```
 
 ```{r}
-#| label: ggparty-parttree-comparison
-#| column: page
-#| fig-width: 12
-#| fig-height: 3.375
-#| classes: my-4
+#| label: build-ggparty-parttree-comparison
 
-ggp +
+penguin_regions_tree_plot <- ggp +
   geom_edge(color = "gray80") +
   # Opaque labels hide the branches behind the split values.
   geom_edge_label(
@@ -549,7 +545,8 @@ ggp +
       
       geom_rect(
         data = dparttree, 
-        aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = species),
+        aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax,
+          fill = species),
         alpha = 0.5, 
         color = "gray40",
         ),
@@ -575,7 +572,17 @@ ggp +
     label.col = NA, # no box
     nudge_y = 0.01
     )
+```
 
+```{r}
+#| label: ggparty-parttree-comparison
+#| echo: false
+#| column: page
+#| fig-width: 12
+#| fig-height: 3.375
+#| classes: my-4
+
+penguin_regions_tree_plot
 ```
 
 ## `{patchwork}`
@@ -586,7 +593,6 @@ Source: [https://patchwork.data-imaginist.com/articles/patchwork.html](https://p
 #| label: patchwork-composition
 #| column: page
 #| out-width: 100%
-#| fig-align: center
 
 library(patchwork)
 
@@ -605,7 +611,11 @@ pp <- ((p1 / p3) | p2) +
     ) +
   plot_annotation(
     title = "Some ggplot2 objects",
-    subtitle = "The plot (a) shows one aspect, while (b) presents additional data.",
+    subtitle =
+      paste0(
+        "The plot (a) shows one aspect, while (b) presents ",
+        "additional data."
+      ),
     tag_levels = "a",
     tag_prefix = "(",
     tag_suffix = ")"

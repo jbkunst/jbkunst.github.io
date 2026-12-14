@@ -75,7 +75,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-5e0df532ede4f19d9f61169c40201643.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -233,7 +233,7 @@ window.Quarto = {
 <p>Now, a few years older and with some help from AI, I am returning to the analysis to see how that study could have continued. This example takes us through fitting the model, checking the chains, and reconstructing the signal from the estimated states.</p>
 <section id="the-signal-before-the-model" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="the-signal-before-the-model">The signal before the model</h2>
 <p>The file contains the historical code and, at the end, a list of data. Only that list is read: the model is specified again below.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://purrr.tidyverse.org/">purrr</a></span><span class="op">)</span></span>
@@ -242,7 +242,10 @@ window.Quarto = {
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://mc-stan.org/posterior/">posterior</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">model_lines</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html">readLines</a></span><span class="op">(</span></span>
-<span>  <span class="st">"blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/data/Modelo - no autocor. - sin predic..txt"</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span></span>
+<span>    <span class="st">"blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-mode"</span>,</span>
+<span>    <span class="st">"l/data/Modelo - no autocor. - sin predic..txt"</span></span>
+<span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="co"># The data list starts after the WinBUGS code block.</span></span>
 <span><span class="va">data_start</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">grep</a></span><span class="op">(</span><span class="st">"^\\s*list\\(y"</span>, <span class="va">model_lines</span><span class="op">)</span></span>
@@ -279,14 +282,14 @@ window.Quarto = {
 </div>
 </div>
 <p>The <code>observations</code> table holds the measurements throughout the analysis: <code>time</code> is their position in the series, and <code>observed_current</code> is the recorded current.</p>
-<div class="cell my-4 page-columns page-full">
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">observations</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">observed_current</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Observation"</span>, y <span class="op">=</span> <span class="st">"Recorded value"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div id="fig-current" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="A series of 1,004 values, with brief jumps to the high level and a declining lower band.">
+<div id="fig-current" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="A series of 1,004 values, with brief jumps to the high level and a declining lower band." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="index_files/figure-html/fig-current-1.svg" class="img-fluid figure-img column-page" style="width:100.0%" alt="A series of 1,004 values, with brief jumps to the high level and a declining lower band.">
+<img src="index_files/figure-html/fig-current-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%" alt="A series of 1,004 values, with brief jumps to the high level and a declining lower band.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Signal preserved in the original file, with 1,004 observations.
@@ -324,43 +327,47 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <p>The specification declares the full probabilistic model: the prior distributions, the distribution of measurements given the states and parameters, and the dependence relationships. Observed values are supplied separately. That is the idea behind both JAGS and WinBUGS: describe the model without programming each sampler update by hand.</p>
 <p>Running the fit also requires initial values, the number of chains and iterations, and the variables to monitor. The engine constructs the sampling scheme from that information; checking the chains remains part of the analysis.</p>
 <p>The specification retains the WinBUGS priors and initial-state distribution, with two corrections: the transition uses <code>x[i - 1]</code> rather than depending on itself, and the first measurement uses the levels <code>a</code> and <code>b</code> instead of fixing them at 0 and 1.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model {</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  p[<span class="dv">1</span>] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> alpha) <span class="sc">/</span> (<span class="dv">2</span> <span class="sc">-</span> alpha <span class="sc">-</span> beta)</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  x[<span class="dv">1</span>] <span class="sc">~</span> <span class="fu">dbern</span>(p[<span class="dv">1</span>])</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># The first measurement uses the same levels as the rest of the series.</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  mu[<span class="dv">1</span>] <span class="ot">&lt;-</span> a <span class="sc">*</span> x[<span class="dv">1</span>] <span class="sc">+</span> b <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[<span class="dv">1</span>])</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  y[<span class="dv">1</span>] <span class="sc">~</span> <span class="fu">dnorm</span>(mu[<span class="dv">1</span>], tau)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>N) {</span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The transition depends on the previous state, not the state being generated.</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    p[i] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> alpha) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[i <span class="sc">-</span> <span class="dv">1</span>]) <span class="sc">+</span> beta <span class="sc">*</span> x[i <span class="sc">-</span> <span class="dv">1</span>]</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    x[i] <span class="sc">~</span> <span class="fu">dbern</span>(p[i])</span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    mu[i] <span class="ot">&lt;-</span> a <span class="sc">*</span> x[i] <span class="sc">+</span> b <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[i])</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    y[i] <span class="sc">~</span> <span class="fu">dnorm</span>(mu[i], tau)</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  alpha <span class="sc">~</span> <span class="fu">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
-<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  beta <span class="sc">~</span> <span class="fu">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
-<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  a <span class="sc">~</span> <span class="fu">dnorm</span>(<span class="dv">0</span>, <span class="fl">0.001</span>)</span>
-<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  b <span class="sc">~</span> <span class="fu">dnorm</span>(<span class="dv">0</span>, <span class="fl">0.001</span>)</span>
-<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  tau <span class="sc">~</span> <span class="fu">dgamma</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)</span>
-<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  sigma2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> tau</span>
-<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># The first measurement uses the same levels</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># as the rest of the series.</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  mu[<span class="dv">1</span>] <span class="ot">&lt;-</span> a <span class="sc">*</span> x[<span class="dv">1</span>] <span class="sc">+</span> b <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[<span class="dv">1</span>])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  y[<span class="dv">1</span>] <span class="sc">~</span> <span class="fu">dnorm</span>(mu[<span class="dv">1</span>], tau)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>N) {</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># The transition depends on the previous state,</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="co"># not the state being generated.</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    p[i] <span class="ot">&lt;-</span> (<span class="dv">1</span> <span class="sc">-</span> alpha) <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[i <span class="sc">-</span> <span class="dv">1</span>]) <span class="sc">+</span> beta <span class="sc">*</span> x[i <span class="sc">-</span> <span class="dv">1</span>]</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    x[i] <span class="sc">~</span> <span class="fu">dbern</span>(p[i])</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    mu[i] <span class="ot">&lt;-</span> a <span class="sc">*</span> x[i] <span class="sc">+</span> b <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> x[i])</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    y[i] <span class="sc">~</span> <span class="fu">dnorm</span>(mu[i], tau)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  alpha <span class="sc">~</span> <span class="fu">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  beta <span class="sc">~</span> <span class="fu">dunif</span>(<span class="dv">0</span>, <span class="dv">1</span>)</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  a <span class="sc">~</span> <span class="fu">dnorm</span>(<span class="dv">0</span>, <span class="fl">0.001</span>)</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  b <span class="sc">~</span> <span class="fu">dnorm</span>(<span class="dv">0</span>, <span class="fl">0.001</span>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a>  tau <span class="sc">~</span> <span class="fu">dgamma</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)</span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>  sigma2 <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> tau</span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>To run the example from R, the same model is stored as text. The following block can be expanded and copied along with the rest of the code.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <details class="code-fold"><summary>Model string for running JAGS</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">model_code</span> <span class="op">&lt;-</span> <span class="st">"</span></span>
 <span><span class="st">model {</span></span>
 <span><span class="st">  p[1] &lt;- (1 - alpha) / (2 - alpha - beta)</span></span>
 <span><span class="st">  x[1] ~ dbern(p[1])</span></span>
-<span><span class="st">  # The first measurement uses the same levels as the rest of the series.</span></span>
+<span><span class="st">  # The first measurement uses the same levels</span></span>
+<span><span class="st">  # as the rest of the series.</span></span>
 <span><span class="st">  mu[1] &lt;- a * x[1] + b * (1 - x[1])</span></span>
 <span><span class="st">  y[1] ~ dnorm(mu[1], tau)</span></span>
 <span><span class="st"></span></span>
 <span><span class="st">  for (i in 2:N) {</span></span>
-<span><span class="st">    # The transition depends on the previous state, not the state being generated.</span></span>
+<span><span class="st">    # The transition depends on the previous state,</span></span>
+<span><span class="st">    # not the state being generated.</span></span>
 <span><span class="st">    p[i] &lt;- (1 - alpha) * (1 - x[i - 1]) + beta * x[i - 1]</span></span>
 <span><span class="st">    x[i] ~ dbern(p[i])</span></span>
 <span><span class="st">    mu[i] &lt;- a * x[i] + b * (1 - x[i])</span></span>
@@ -382,7 +389,7 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <p>Sampling alternates between the conditional distributions of states and parameters. Given the states, the transitions and initial state provide information about <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span>. Given the levels and noise, each state is updated using its measurement and neighboring states. Repeating these updates produces draws from the joint posterior distribution.</p>
 <p>For this specification, JAGS uses conjugate updates for the levels and precision, enumerates the two possible values of each state, and uses <em>slice sampling</em> for the transition probabilities within the Gibbs scheme.</p>
 <p>Four chains are used, with different initial values. A table makes their starting points easy to compare: each row represents a chain, and each column a parameter or its random seed.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">initial_parameters</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
 <span>  a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.9</span>, <span class="fl">0.15</span>, <span class="fl">0.3</span><span class="op">)</span>,</span>
 <span>  b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.2</span>, <span class="fl">0</span>, <span class="fl">1.35</span>, <span class="fl">1.8</span><span class="op">)</span>,</span>
@@ -392,7 +399,7 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <span>  .RNG.seed <span class="op">=</span> <span class="fl">2008</span><span class="op">:</span><span class="fl">2011</span></span>
 <span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="cell-output-display column-page">
 <table class="caption-top table table-sm table-striped small">
 <thead><tr class="header">
@@ -442,9 +449,11 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 </div>
 <p>The first two chains start with <span class="math inline">\(a&gt;b\)</span>, and the other two with the labels reversed. JAGS expects one list per chain: <code>pmap(list)</code> turns each row into a named list. Before that, the random-number generator and initial states are added, using the labels of each chain.</p>
 <p>The states are initialized using 0.6 as a rough cutoff between the two bands of the signal. This is an initialization choice, not a parameter or a model constraint: JAGS can change any of those states during sampling. <code><a href="https://purrr.tidyverse.org/reference/map.html">map()</a></code> iterates over the four values of <code>a &gt; b</code>; its argument <code>a_is_high</code> receives <code>TRUE</code> when the initial level <code>a</code> is the higher one and <code>FALSE</code> when it is the lower one.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># A common initial classification, before adapting the labels for each chain.</span></span>
-<span><span class="va">initial_high_state</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span><span class="va">observations</span><span class="op">$</span><span class="va">observed_current</span> <span class="op">&gt;</span> <span class="fl">0.6</span><span class="op">)</span></span>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># A common initial classification, before adapting the labels for</span></span>
+<span><span class="co"># each chain.</span></span>
+<span><span class="va">initial_high_state</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html">as.integer</a></span><span class="op">(</span></span>
+<span>  <span class="va">observations</span><span class="op">$</span><span class="va">observed_current</span> <span class="op">&gt;</span> <span class="fl">0.6</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">initial_values</span> <span class="op">&lt;-</span> <span class="va">initial_parameters</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
@@ -462,8 +471,8 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 </div>
 <p>The first 1,000 iterations are used for adaptation, and the next 2,000 are discarded as warmup. Then 4,000 iterations per chain are retained. These numbers are a starting point; the diagnostics determine whether they are sufficient.</p>
 <p>With <code>thin = 1</code>, every iteration after warmup is saved, rather than one in ten. Consecutive draws can be correlated, so their effective sample size is checked instead of assuming that all 16,000 rows are independent.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">jags.model</span><span class="op">(</span></span>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rjags/man/jags.model.html">jags.model</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/textconnections.html">textConnection</a></span><span class="op">(</span><span class="va">model_code</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">observations</span><span class="op">$</span><span class="va">observed_current</span>, N <span class="op">=</span> <span class="va">n</span><span class="op">)</span>,</span>
 <span>  inits <span class="op">=</span> <span class="va">initial_values</span>, n.chains <span class="op">=</span> <span class="fl">4L</span>, n.adapt <span class="op">=</span> <span class="fl">1000L</span>,</span>
@@ -472,7 +481,7 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <span><span class="fu"><a href="https://rdrr.io/r/stats/update.html">update</a></span><span class="op">(</span><span class="va">fit</span>, n.iter <span class="op">=</span> <span class="fl">2000L</span>, progress.bar <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">parameters</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span>, <span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"tau"</span>, <span class="st">"sigma2"</span><span class="op">)</span></span>
-<span><span class="va">raw_samples</span> <span class="op">&lt;-</span> <span class="fu">coda.samples</span><span class="op">(</span></span>
+<span><span class="va">raw_samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rjags/man/coda.samples.html">coda.samples</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>, variable.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">parameters</span>, <span class="st">"x"</span><span class="op">)</span>,</span>
 <span>  n.iter <span class="op">=</span> <span class="fl">4000L</span>, thin <span class="op">=</span> <span class="fl">1L</span>, progress.bar <span class="op">=</span> <span class="st">"none"</span></span>
 <span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -480,32 +489,37 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 </section><section id="checking-the-chains" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="checking-the-chains">Checking the chains</h2>
 <p>The labels 0 and 1 are interchangeable: swapping <code>a</code> with <code>b</code>, <code>alpha</code> with <code>beta</code>, and every state with its complement describes the same observed process. Chains can therefore use different labels without disagreeing about the signal. Before summarizing them, each posterior draw is expressed with <code>a</code> as the higher level and <code>b</code> as the lower level. This operation relabels the draws; it does not change the model priors.</p>
 <p><code>raw_samples</code> preserves the original JAGS output; <code>samples</code> will contain those same draws with consistent labels. <code>swap</code> identifies rows where <code>a &lt; b</code>. In those rows, the levels, the probabilities of remaining in each state, and the states themselves are exchanged: <code>1 - x</code> changes 0 to 1 and 1 to 0. For example, if the higher level was called <code>b</code> and had state 0, it becomes <code>a</code> with state 1. Swapping only the levels would break that correspondence.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="va">raw_samples</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://purrr.tidyverse.org/reference/map.html">map</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">chain</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">values</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span></span>
 <span>    <span class="va">swap</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span>, <span class="st">"a"</span><span class="op">]</span> <span class="op">&lt;</span> <span class="va">values</span><span class="op">[</span>, <span class="st">"b"</span><span class="op">]</span></span>
 <span>    <span class="va">state_columns</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html">grep</a></span><span class="op">(</span><span class="st">"^x\\["</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">values</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
-<span>    <span class="co"># In the marked rows, a becomes the high level and b the low level.</span></span>
+<span>    <span class="co"># In the marked rows, a becomes the high level and b the low</span></span>
+<span>    <span class="co"># level.</span></span>
 <span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"a"</span><span class="op">)</span><span class="op">]</span></span>
-<span>    <span class="co"># alpha and beta must follow the state whose persistence they represent.</span></span>
-<span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"beta"</span>, <span class="st">"alpha"</span><span class="op">)</span><span class="op">]</span></span>
+<span>    <span class="co"># alpha and beta must follow the state whose persistence they</span></span>
+<span>    <span class="co"># represent.</span></span>
+<span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"alpha"</span>, <span class="st">"beta"</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"beta"</span>,</span>
+<span>      <span class="st">"alpha"</span><span class="op">)</span><span class="op">]</span></span>
 <span>    <span class="co"># Relabel the entire sequence while preserving its meaning.</span></span>
 <span>    <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="va">state_columns</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">-</span> <span class="va">values</span><span class="op">[</span><span class="va">swap</span>, <span class="va">state_columns</span><span class="op">]</span></span>
 <span></span>
 <span>    <span class="co"># Precision and variance do not depend on the state labels.</span></span>
-<span>    <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/mcmc.html">mcmc</a></span><span class="op">(</span><span class="va">values</span>, start <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html">start</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span>, thin <span class="op">=</span> <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/thin.html">thin</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/mcmc.html">mcmc</a></span><span class="op">(</span><span class="va">values</span>, start <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/start.html">start</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span>,</span>
+<span>      thin <span class="op">=</span> <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/thin.html">thin</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">}</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">coda</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/coda/man/mcmc.list.html">mcmc.list</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Once the labels are aligned, it helps to inspect the result. <code>samples</code> retains the four chains with consistent labels. It is converted to a <strong>wide</strong> tibble called <code>draws</code>: each row contains a complete posterior draw, and the columns identify its chain, iteration, parameters, and states.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Order states by time: x[1], x[2], ..., x[1004].</span></span>
 <span><span class="va">state_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"x["</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_len</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="st">"]"</span><span class="op">)</span></span>
 <span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html">as_tibble</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_df.html">as_draws_df</a></span><span class="op">(</span><span class="va">samples</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/rename.html">rename</a></span><span class="op">(</span>draw <span class="op">=</span> <span class="va">.draw</span>, chain <span class="op">=</span> <span class="va">.chain</span>, iteration <span class="op">=</span> <span class="va">.iteration</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">draw</span>, <span class="va">chain</span>, <span class="va">iteration</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">parameters</span><span class="op">)</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">state_names</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">draw</span>, <span class="va">chain</span>, <span class="va">iteration</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">parameters</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">state_names</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">draws</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -535,10 +549,11 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <p>The indices distinguish sampling from signal time: <code>chain</code> identifies one of the four chains; <code>iteration</code> gives the retained step within that chain and starts over for each one; <code>draw</code> uniquely identifies a row among the 16,000 combined draws. For example, the first iteration of chain 2 has <code>chain = 2</code>, <code>iteration = 1</code>, and <code>draw = 4001</code>.</p>
 <p>The time index of the observed data appears in the names <code>x[1]</code>, <code>x[2]</code>, and so on, and later in the <code>time</code> column after reshaping to long format. It is the position of a measurement in the series, rather than time in seconds. The first row contains one possible state sequence for <strong>all</strong> those positions, together with its parameters. Each row is a draw from the joint posterior, not an entire distribution.</p>
 <p>A long chain does not guarantee a good fit. First, the chains should explore the same regions, with enough effective draws in both the center and the tails of the distributions.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Diagnostics keep chains separate and use all retained draws.</span></span>
 <span><span class="va">parameter_samples</span> <span class="op">&lt;-</span> <span class="va">samples</span><span class="op">[</span>, <span class="va">parameters</span><span class="op">]</span></span>
-<span><span class="va">diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_summary.html">summarise_draws</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_array.html">as_draws_array</a></span><span class="op">(</span><span class="va">parameter_samples</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">diagnostics</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_summary.html">summarise_draws</a></span><span class="op">(</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_array.html">as_draws_array</a></span><span class="op">(</span></span>
+<span>  <span class="va">parameter_samples</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">max_rhat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">rhat</span><span class="op">)</span></span>
 <span><span class="va">min_bulk_ess</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">ess_bulk</span><span class="op">)</span></span>
 <span><span class="va">min_tail_ess</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">min</a></span><span class="op">(</span><span class="va">diagnostics</span><span class="op">$</span><span class="va">ess_tail</span><span class="op">)</span></span>
@@ -546,7 +561,7 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <span><span class="co"># Review thresholds, not proof that the model is correct.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span><span class="va">max_rhat</span> <span class="op">&lt;</span> <span class="fl">1.01</span>, <span class="va">min_bulk_ess</span> <span class="op">&gt;</span> <span class="fl">400</span>, <span class="va">min_tail_ess</span> <span class="op">&gt;</span> <span class="fl">400</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="cell-output-display column-page">
 <table class="caption-top table table-sm table-striped small">
 <colgroup>
@@ -635,8 +650,9 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 </div>
 </div>
 <p>The largest <span class="math inline">\(\widehat R\)</span> is 1.001; the smallest effective sample sizes are 9458 for the bulk and 8927 for the tails. These values support moving on to the summaries. Still, it is worth looking at the traces.</p>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Precision and variance describe the same noise on different scales.</span></span>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Precision and variance describe the same noise on different</span></span>
+<span><span class="co"># scales.</span></span>
 <span><span class="va">trace_long</span> <span class="op">&lt;-</span> <span class="va">draws</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">draw</span>, <span class="va">chain</span>, <span class="va">iteration</span>, <span class="fu"><a href="https://tidyselect.r-lib.org/reference/all_of.html">all_of</a></span><span class="op">(</span><span class="va">parameters</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>chain <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -646,18 +662,21 @@ a,b &amp;\sim \mathcal{N}(0,1000),\\
 <span>    values_to <span class="op">=</span> <span class="st">"value"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell my-4 page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Extra height allows six traces to be compared without crowding their labels.</span></span>
-<span><span class="co"># Thinner, transparent lines make it easier to overlay the four chains.</span></span>
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># Extra height allows six traces to be compared without crowding</span></span>
+<span><span class="co"># their labels.</span></span>
+<span><span class="co"># Thinner, transparent lines make it easier to overlay the four</span></span>
+<span><span class="co"># chains.</span></span>
 <span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">trace_long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">iteration</span>, <span class="va">value</span>, colour <span class="op">=</span> <span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.2</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">parameter</span>, scales <span class="op">=</span> <span class="st">"free_y"</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#263a40"</span>, <span class="st">"#316d69"</span>, <span class="st">"#b57b41"</span>, <span class="st">"#7e6b8f"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#263a40"</span>, <span class="st">"#316d69"</span>, <span class="st">"#b57b41"</span>,</span>
+<span>    <span class="st">"#7e6b8f"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Retained iteration"</span>, y <span class="op">=</span> <span class="cn">NULL</span>, colour <span class="op">=</span> <span class="st">"Chain"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div id="fig-parameter-traces" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Four chains for each of the six parameters, compared in separate panels.">
+<div id="fig-parameter-traces" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Four chains for each of the six parameters, compared in separate panels." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-parameter-traces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="index_files/figure-html/fig-parameter-traces-1.svg" class="img-fluid figure-img column-page" style="width:100.0%" alt="Four chains for each of the six parameters, compared in separate panels.">
+<img src="index_files/figure-html/fig-parameter-traces-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%" alt="Four chains for each of the six parameters, compared in separate panels.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-traces-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Traces of the four chains for the model parameters.
@@ -667,7 +686,7 @@ Figure&nbsp;2: Traces of the four chains for the model parameters.
 </div>
 <p>The traces show how each parameter’s values are explored. The autocorrelation function (ACF) shows something else: how similar draws are when separated by one, two, or more sampler steps. Here, lag is measured in MCMC iterations, rather than signal time.</p>
 <p>It is calculated separately for each parameter and chain, after aligning the labels. The first 40 lags are shown, excluding lag zero, whose correlation with itself is always one. The chains are kept separate to avoid creating artificial continuity between the end of one chain and the start of another.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">acf_data</span> <span class="op">&lt;-</span> <span class="va">trace_long</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="va">chain</span>, <span class="va">parameter</span>, <span class="va">iteration</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">parameter</span>, <span class="va">chain</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -682,18 +701,21 @@ Figure&nbsp;2: Traces of the four chains for the model parameters.
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">ungroup</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">lag</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell my-4 page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">acf_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">lag</span>, <span class="va">autocorrelation</span>, colour <span class="op">=</span> <span class="va">chain</span>, group <span class="op">=</span> <span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">acf_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">lag</span>, <span class="va">autocorrelation</span>, colour <span class="op">=</span> <span class="va">chain</span>,</span>
+<span>  group <span class="op">=</span> <span class="va">chain</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, colour <span class="op">=</span> <span class="st">"#a0a6aa"</span>, linewidth <span class="op">=</span> <span class="fl">0.25</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Lines help follow each chain across the discrete lags.</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">parameter</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#263a40"</span>, <span class="st">"#316d69"</span>, <span class="st">"#b57b41"</span>, <span class="st">"#7e6b8f"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Lag (MCMC iterations)"</span>, y <span class="op">=</span> <span class="st">"Autocorrelation"</span>, colour <span class="op">=</span> <span class="st">"Chain"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"#263a40"</span>, <span class="st">"#316d69"</span>, <span class="st">"#b57b41"</span>,</span>
+<span>    <span class="st">"#7e6b8f"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Lag (MCMC iterations)"</span>, y <span class="op">=</span> <span class="st">"Autocorrelation"</span>,</span>
+<span>    colour <span class="op">=</span> <span class="st">"Chain"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div id="fig-parameter-acf" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="ACF of the six parameters in panels, with one line per chain and lags from 1 to 40 iterations.">
+<div id="fig-parameter-acf" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="ACF of the six parameters in panels, with one line per chain and lags from 1 to 40 iterations." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-parameter-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="index_files/figure-html/fig-parameter-acf-1.svg" class="img-fluid figure-img column-page" style="width:100.0%" alt="ACF of the six parameters in panels, with one line per chain and lags from 1 to 40 iterations.">
+<img src="index_files/figure-html/fig-parameter-acf-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%" alt="ACF of the six parameters in panels, with one line per chain and lags from 1 to 40 iterations.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Parameter autocorrelation within each chain, retaining all post-warmup iterations.
@@ -703,15 +725,15 @@ Figure&nbsp;3: Parameter autocorrelation within each chain, retaining all post-w
 </div>
 <p>A rapidly decreasing ACF indicates that linear dependence weakens within a few steps. Saving one iteration in ten would reduce correlation only to the extent that it has decreased at that lag; it does not guarantee independence. We retain <code>thin = 1</code> and interpret this figure alongside the traces, <span class="math inline">\(\widehat R\)</span>, and effective sample size. An ACF close to zero does not, by itself, establish convergence either.</p>
 <p>The posterior distributions summarize uncertainty about each parameter. Transition probabilities refer to the step between consecutive measurements; without knowing the sampling interval, they should not be interpreted as rates per second.</p>
-<div class="cell my-4 page-columns page-full">
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">trace_long</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html">geom_density</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"#316d69"</span>, fill <span class="op">=</span> <span class="st">"#316d69"</span>, alpha <span class="op">=</span> <span class="fl">0.15</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">parameter</span>, scales <span class="op">=</span> <span class="st">"free"</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Parameter value"</span>, y <span class="op">=</span> <span class="st">"Posterior density"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div id="fig-parameter-posteriors" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Posterior densities of transition probabilities, the two levels, and noise precision and variance.">
+<div id="fig-parameter-posteriors" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Posterior densities of transition probabilities, the two levels, and noise precision and variance." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-parameter-posteriors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="index_files/figure-html/fig-parameter-posteriors-1.svg" class="img-fluid figure-img column-page" style="width:100.0%" alt="Posterior densities of transition probabilities, the two levels, and noise precision and variance.">
+<img src="index_files/figure-html/fig-parameter-posteriors-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%" alt="Posterior densities of transition probabilities, the two levels, and noise precision and variance.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-parameter-posteriors-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: Posterior distributions of transition probabilities, signal levels, and noise.
@@ -727,7 +749,7 @@ Figure&nbsp;4: Posterior distributions of transition probabilities, signal level
 <p>Averaging one of these columns therefore gives the proportion of ones. For time 1, <strong>only <code>x[1]</code></strong> is averaged, combining the 4,000 draws from each of the four chains. Because the chains have equal length, this equals the average of the four proportions calculated separately. Different times are not averaged together.</p>
 <p>If that column contained 12,800 ones among 16,000 rows, its mean would be 0.8: the channel is open in 80% of the posterior draws for that time.</p>
 <p>First, the state columns are selected from <code>draws</code> and reshaped to long format. The number inside <code>x[...]</code> becomes <code>time</code>, and each zero or one goes into <code>state</code>.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">state_draws</span> <span class="op">&lt;-</span> <span class="va">draws</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html">matches</a></span><span class="op">(</span><span class="st">"^x\\["</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">tidyr</span><span class="fu">::</span><span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
@@ -758,7 +780,7 @@ Figure&nbsp;4: Posterior distributions of transition probabilities, signal level
 </div>
 </div>
 <p>Each time appears 16,000 times, once per posterior draw. Grouping by <code>time</code> and averaging <code>state</code> then combines the four chains and their iterations.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">open_probabilities</span> <span class="op">&lt;-</span> <span class="va">state_draws</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html">group_by</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
@@ -793,15 +815,15 @@ Figure&nbsp;4: Posterior distributions of transition probabilities, signal level
 </div>
 </div>
 <p>The resulting <code>open_probabilities</code> table has one row per measurement. The <code>n_draws</code> column checks that each time combines all 16,000 posterior draws. The probability <code>probability_of_opening</code> estimates <span class="math inline">\(P(x_i=1\mid y_1,\ldots,y_N)\)</span>: it uses the whole signal and integrates over parameter uncertainty.</p>
-<div class="cell my-4 page-columns page-full">
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">open_probabilities</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">probability_of_opening</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html">scale_y_continuous</a></span><span class="op">(</span>limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Observation"</span>, y <span class="op">=</span> <span class="st">"Probability of opening"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div id="fig-open-probability" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Posterior probabilities of opening across the 1,004 observations.">
+<div id="fig-open-probability" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="Posterior probabilities of opening across the 1,004 observations." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-open-probability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="index_files/figure-html/fig-open-probability-1.svg" class="img-fluid figure-img column-page" style="width:100.0%" alt="Posterior probabilities of opening across the 1,004 observations.">
+<img src="index_files/figure-html/fig-open-probability-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%" alt="Posterior probabilities of opening across the 1,004 observations.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-open-probability-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: Posterior probability of opening at each observation.
@@ -815,7 +837,7 @@ Figure&nbsp;5: Posterior probability of opening at each observation.
 <p>The probabilities above retain uncertainty about each state. To compare the fit with the signal on its original scale, a simpler version can be constructed: a threshold of 0.5 assigns a state to each measurement and plots it at the posterior mean of either <span class="math inline">\(b\)</span> or <span class="math inline">\(a\)</span>.</p>
 <p>This reconstruction combines a classification of the states with two representative levels. It is a visual summary of the fit: converting probabilities into decisions loses uncertainty information and is not equivalent to the posterior mean of the latent signal.</p>
 <p>The two posterior mean levels are calculated, and the estimated states and levels are assigned. Finally, the <code>observations</code> table created when reading the data is reused to join the measurements by <code>time</code>: the estimation columns remain on the left, and the observed current on the right.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">posterior_levels</span> <span class="op">&lt;-</span> <span class="va">draws</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span>a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, b <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -829,7 +851,7 @@ Figure&nbsp;5: Posterior probability of opening at each observation.
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html">left_join</a></span><span class="op">(</span><span class="va">observations</span>, by <span class="op">=</span> <span class="st">"time"</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 1,004 × 6
     time n_draws probability_of_opening estimated_state assigned observed_current
@@ -848,11 +870,12 @@ Figure&nbsp;5: Posterior probability of opening at each observation.
 </div>
 </div>
 <p>The full series is split into four consecutive segments, stacked vertically. A common vertical scale allows the closed-state level at the beginning and end to be compared.</p>
-<div class="cell my-4 page-columns page-full">
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb25"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
 <span>    <span class="co"># Intervals are created only to arrange the plot panels.</span></span>
-<span>    <span class="co"># The last interval includes 254 observations to avoid leaving four on their own.</span></span>
+<span>    <span class="co"># The last interval includes 254 observations to avoid leaving</span></span>
+<span>    <span class="co"># four on their own.</span></span>
 <span>    interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/cut.html">cut</a></span><span class="op">(</span></span>
 <span>      <span class="va">time</span>,</span>
 <span>      breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">250</span>, <span class="fl">500</span>, <span class="fl">750</span>, <span class="va">n</span><span class="op">)</span>,</span>
@@ -862,16 +885,18 @@ Figure&nbsp;5: Posterior probability of opening at each observation.
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">time</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">observed_current</span>, colour <span class="op">=</span> <span class="st">"Observed signal"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_step</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">assigned</span>, colour <span class="op">=</span> <span class="st">"Assigned level"</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_step</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>y <span class="op">=</span> <span class="va">assigned</span>, colour <span class="op">=</span> <span class="st">"Assigned level"</span><span class="op">)</span>,</span>
+<span>    linewidth <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span></span>
-<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Observed signal"</span> <span class="op">=</span> <span class="st">"#a0a6aa"</span>, <span class="st">"Assigned level"</span> <span class="op">=</span> <span class="st">"#316d69"</span><span class="op">)</span></span>
+<span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Observed signal"</span> <span class="op">=</span> <span class="st">"#a0a6aa"</span>,</span>
+<span>      <span class="st">"Assigned level"</span> <span class="op">=</span> <span class="st">"#316d69"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">interval</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_x"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Observation"</span>, y <span class="op">=</span> <span class="st">"Recorded value"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div id="fig-reconstructed-current" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="The full series in four vertical panels; the observed closed-state level declines while its estimated level stays fixed.">
+<div id="fig-reconstructed-current" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" alt="The full series in four vertical panels; the observed closed-state level declines while its estimated level stays fixed." data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure page-columns page-full"><div aria-describedby="fig-reconstructed-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca" class="page-columns page-full">
-<img src="index_files/figure-html/fig-reconstructed-current-1.svg" class="img-fluid figure-img column-page" style="width:100.0%" alt="The full series in four vertical panels; the observed closed-state level declines while its estimated level stays fixed.">
+<img src="index_files/figure-html/fig-reconstructed-current-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%" alt="The full series in four vertical panels; the observed closed-state level declines while its estimated level stays fixed.">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-reconstructed-current-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6: Observed signal and assigned levels across four consecutive sections of the full series.

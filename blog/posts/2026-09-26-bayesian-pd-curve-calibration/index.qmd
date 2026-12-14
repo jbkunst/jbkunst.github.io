@@ -190,7 +190,8 @@ depends on the clustering fit.
 portfolio_kmeans <- portfolio |>
   mutate(logit_pd = qlogis(pmin(pmax(pd, 1e-6), 1 - 1e-6)))
 
-kmeans_logit <- kmeans(portfolio_kmeans$logit_pd, centers = 8, nstart = 25)
+kmeans_logit <- kmeans(portfolio_kmeans$logit_pd, centers = 8,
+  nstart = 25)
 
 # Translate arbitrary cluster IDs into an increasing risk order.
 kmeans_order <- order(kmeans_logit$centers[, 1])
@@ -217,7 +218,8 @@ kmeans_summary |>
   ) |>
   knitr::kable(
     align = c("c", "r", "r", "r"),
-    col.names = c("Bucket", "Accounts", "Portfolio share", "Mean PD"),
+    col.names = c("Bucket", "Accounts", "Portfolio share",
+      "Mean PD"),
     caption = "K-means buckets ordered by mean PD"
   )
 ```
@@ -314,7 +316,8 @@ bucket_method_diagnostics <- bucket_method_profile |>
   summarise(
     smallest_bucket_share = min(weight),
     largest_bucket_share = max(weight),
-    weighted_within_bucket_sd = weighted.mean(sd_logit_pd, accounts),
+    weighted_within_bucket_sd = weighted.mean(sd_logit_pd,
+      accounts),
     smallest_adjacent_pd_gap = min(diff(mean_pd)),
     .by = method
   )
@@ -337,7 +340,8 @@ bucket_method_diagnostics |>
       "Method", "Smallest share", "Largest share",
       "Within-bucket logit SD", "Smallest adjacent PD gap"
     ),
-    caption = "Balance, homogeneity and separation by bucketing method"
+    caption =
+      "Balance, homogeneity and separation by bucketing method"
   )
 ```
 
@@ -347,7 +351,8 @@ bucket_method_diagnostics |>
 #| code-fold: true
 #| code-summary: "Show chart code"
 
-# Rescale PD only for drawing it against account counts on the left axis.
+# Rescale PD only for drawing it against account counts on the left
+# axis.
 pd_to_accounts <- max(bucket_method_profile$accounts) /
   (max(bucket_method_profile$mean_pd) * 1.15)
 
@@ -358,7 +363,8 @@ ggplot(bucket_method_profile, aes(factor(bucket))) +
     alpha = 0.65
   ) +
   geom_line(
-    aes(y = mean_pd * pd_to_accounts, colour = "Mean PD", group = 1),
+    aes(y = mean_pd * pd_to_accounts, colour = "Mean PD",
+      group = 1),
     linewidth = 0.9
   ) +
   geom_point(
@@ -380,7 +386,8 @@ ggplot(bucket_method_profile, aes(factor(bucket))) +
   scale_colour_manual(values = c("Mean PD" = "#123B5D")) +
   labs(
     title = "Two bucket definitions, two different trade-offs",
-    subtitle = "Bars show frequency; lines show mean PD on the right axis",
+    subtitle =
+      "Bars show frequency; lines show mean PD on the right axis",
     x = "Bucket, from lower to higher risk",
     fill = NULL,
     colour = NULL
@@ -527,10 +534,12 @@ proportional PD scaling.
 ```{r}
 #| label: define-bsa-update
 
-# Move a PD from a base portfolio mean to a target mean on the odds scale.
+# Move a PD from a base portfolio mean to a target mean on the odds
+# scale.
 bsa_update <- function(pd, base_pd, target_pd) {
   numerator <- pd * target_pd / base_pd
-  denominator <- numerator + (1 - pd) * (1 - target_pd) / (1 - base_pd)
+  denominator <- numerator + (1 - pd) * (1 - target_pd) / (1 -
+    base_pd)
 
   numerator / denominator
 }
@@ -566,7 +575,11 @@ tibble(
   knitr::kable(
     align = c("r", "r"),
     col.names = c("Target PD", "Portfolio PD after one update"),
-    caption = "The first BSA update does not hit the aggregate target exactly"
+    caption =
+      paste0(
+        "The first BSA update does not hit the aggregate target ",
+        "exactly"
+      )
   )
 ```
 
@@ -602,7 +615,8 @@ but reaching the aggregate target is the primary calibration objective.
 #| label: iterate-bsa-calibration
 
 # Repeat the update until the weighted mean reaches the target.
-iterate_bsa <- function(pd, weights, target_pd, tolerance = 1e-10, max_iter = 100) {
+iterate_bsa <- function(pd, weights, target_pd, tolerance = 1e-10,
+  max_iter = 100) {
   current_pd <- pd
   history <- tibble(
     iteration = 0L,
@@ -626,8 +640,10 @@ iterate_bsa <- function(pd, weights, target_pd, tolerance = 1e-10, max_iter = 10
     )
   }
 
-  if (abs(weighted.mean(current_pd, weights) - target_pd) >= tolerance) {
-    stop("BSA did not reach the specified tolerance.", call. = FALSE)
+  if (abs(weighted.mean(current_pd,
+    weights) - target_pd) >= tolerance) {
+    stop("BSA did not reach the specified tolerance.",
+      call. = FALSE)
   }
 
   history
@@ -675,7 +691,8 @@ convergence_error <- bsa_history |>
   mutate(
     # Express the distance to target in percentage points.
     error_pp = abs(portfolio_pd - target_pd) * 100,
-    # Values below tolerance share the same visual floor on the log scale.
+    # Values below tolerance share the same visual floor on the log
+    # scale.
     error_pp = pmax(error_pp, 1e-8)
   )
 
@@ -691,8 +708,13 @@ ggplot(convergence_error, aes(iteration, error_pp)) +
     labels = label_number(accuracy = 1e-8, suffix = " pp")
   ) +
   labs(
-    title = "Each update removes orders of magnitude from the error",
-    subtitle = "Absolute distance between the weighted portfolio PD and the 4% target",
+    title =
+      "Each update removes orders of magnitude from the error",
+    subtitle =
+      paste0(
+        "Absolute distance between the weighted portfolio PD and ",
+        "the 4% target"
+      ),
     x = "Iteration",
     y = "Absolute error (log scale)"
   )
@@ -816,8 +838,10 @@ choice should be documented and validated.
 #| code-fold: true
 #| code-summary: "Show sensitivity calculation"
 
-# Summarize and calibrate equal-frequency partitions at different granularities.
-calibrate_quantile_buckets <- function(portfolio, bucket_count, target_pd) {
+# Summarize and calibrate equal-frequency partitions at different
+# granularities.
+calibrate_quantile_buckets <- function(portfolio, bucket_count,
+  target_pd) {
   buckets <- portfolio |>
     arrange(pd) |>
     mutate(bucket = ntile(pd, bucket_count)) |>

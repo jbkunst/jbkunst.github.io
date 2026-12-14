@@ -106,7 +106,8 @@ pairs <- tidyr::crossing(bads, goods) |>
       bad_score < good_score ~ "Incorrect",
       TRUE ~ "Tie"
     ),
-    # Keep the comparison visible inside every cell of the pair matrix.
+    # Keep the comparison visible inside every cell of the pair
+    # matrix.
     comparison = paste(bad_score, c("=" , ">", "<")[match(
       result,
       c("Tie", "Correct", "Incorrect")
@@ -121,7 +122,8 @@ pairs <- tidyr::crossing(bads, goods) |>
 #| column: page
 
 ggplot(pairs, aes(good_case, bad_case)) +
-  geom_tile(aes(fill = result), color = "#F8F9FA", linewidth = 1.2) +
+  geom_tile(aes(fill = result), color = "#F8F9FA",
+    linewidth = 1.2) +
   geom_text(aes(label = comparison), size = 3.2) +
   scale_fill_manual(
     values = c(
@@ -132,7 +134,11 @@ ggplot(pairs, aes(good_case, bad_case)) +
   ) +
   labs(
     title = "Every bad is compared with every good",
-    subtitle = "Green wins add evidence of correct ranking; red wins subtract it",
+    subtitle =
+      paste0(
+        "Green wins add evidence of correct ranking; red wins ",
+        "subtract it"
+      ),
     x = "Good case",
     y = "Bad case",
     fill = NULL
@@ -285,7 +291,8 @@ roc <- tidyr::crossing(cuts, scores) |>
   mutate(
     bad_rate = bads_above / sum(scores$default == 1),
     good_rate = goods_above / sum(scores$default == 0),
-    # Keep cutoff labels inside the panel at the four plot boundaries.
+    # Keep cutoff labels inside the panel at the four plot
+    # boundaries.
     label_x = case_when(
       good_rate == 0 ~ 0.025,
       good_rate == 1 ~ 0.975,
@@ -343,7 +350,8 @@ roc_plot <- ggplot(roc, aes(good_rate, bad_rate)) +
     alpha = 0.14,
     inherit.aes = FALSE
   ) +
-  geom_abline(slope = 1, intercept = 0, color = "#9E9E9E", linetype = 2) +
+  geom_abline(slope = 1, intercept = 0, color = "#9E9E9E",
+    linetype = 2) +
   geom_path(linewidth = 0.9) +
   geom_point(size = 2.2) +
   geom_text(
@@ -370,7 +378,11 @@ roc_plot <- ggplot(roc, aes(good_rate, bad_rate)) +
       "The same ranking, threshold by threshold — AUC = %.4f",
       roc_auc
     ),
-    subtitle = "TPR is the share of bads above the cutoff; FPR is the share of goods above it",
+    subtitle =
+      paste0(
+        "TPR is the share of bads above the cutoff; FPR is the ",
+        "share of goods above it"
+      ),
     x = "Goods above the cutoff (FPR)",
     y = "Bads above the cutoff (TPR)"
   ) +

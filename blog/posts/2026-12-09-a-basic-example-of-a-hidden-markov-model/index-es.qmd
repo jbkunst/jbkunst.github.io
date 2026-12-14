@@ -80,7 +80,10 @@ library(coda)
 library(posterior)
 
 model_lines <- readLines(
-  "blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-model/data/Modelo - no autocor. - sin predic..txt"
+  paste0(
+    "blog/posts/2026-12-09-a-basic-example-of-a-hidden-markov-mode",
+    "l/data/Modelo - no autocor. - sin predic..txt"
+  )
 )
 # The data list starts after the WinBUGS code block.
 data_start <- grep("^\\s*list\\(y", model_lines)
@@ -198,12 +201,14 @@ La especificación conserva los priors y la distribución inicial de WinBUGS, co
 model {
   p[1] <- (1 - alpha) / (2 - alpha - beta)
   x[1] ~ dbern(p[1])
-  # The first measurement uses the same levels as the rest of the series.
+  # The first measurement uses the same levels
+  # as the rest of the series.
   mu[1] <- a * x[1] + b * (1 - x[1])
   y[1] ~ dnorm(mu[1], tau)
 
   for (i in 2:N) {
-    # The transition depends on the previous state, not the state being generated.
+    # The transition depends on the previous state,
+    # not the state being generated.
     p[i] <- (1 - alpha) * (1 - x[i - 1]) + beta * x[i - 1]
     x[i] ~ dbern(p[i])
     mu[i] <- a * x[i] + b * (1 - x[i])
@@ -231,12 +236,14 @@ model_code <- "
 model {
   p[1] <- (1 - alpha) / (2 - alpha - beta)
   x[1] ~ dbern(p[1])
-  # The first measurement uses the same levels as the rest of the series.
+  # The first measurement uses the same levels
+  # as the rest of the series.
   mu[1] <- a * x[1] + b * (1 - x[1])
   y[1] ~ dnorm(mu[1], tau)
 
   for (i in 2:N) {
-    # The transition depends on the previous state, not the state being generated.
+    # The transition depends on the previous state,
+    # not the state being generated.
     p[i] <- (1 - alpha) * (1 - x[i - 1]) + beta * x[i - 1]
     x[i] ~ dbern(p[i])
     mu[i] <- a * x[i] + b * (1 - x[i])
@@ -294,8 +301,10 @@ Para iniciar los estados se usa 0,6 como corte aproximado entre las dos bandas d
 ```{r}
 #| label: prepare-initial-value-lists
 
-# A common initial classification, before adapting the labels for each chain.
-initial_high_state <- as.integer(observations$observed_current > 0.6)
+# A common initial classification, before adapting the labels for
+# each chain.
+initial_high_state <- as.integer(
+  observations$observed_current > 0.6)
 
 initial_values <- initial_parameters |>
   mutate(
@@ -349,15 +358,19 @@ samples <- raw_samples |>
     swap <- values[, "a"] < values[, "b"]
     state_columns <- grep("^x\\[", colnames(values), value = TRUE)
 
-    # In the marked rows, a becomes the high level and b the low level.
+    # In the marked rows, a becomes the high level and b the low
+    # level.
     values[swap, c("a", "b")] <- values[swap, c("b", "a")]
-    # alpha and beta must follow the state whose persistence they represent.
-    values[swap, c("alpha", "beta")] <- values[swap, c("beta", "alpha")]
+    # alpha and beta must follow the state whose persistence they
+    # represent.
+    values[swap, c("alpha", "beta")] <- values[swap, c("beta",
+      "alpha")]
     # Relabel the entire sequence while preserving its meaning.
     values[swap, state_columns] <- 1 - values[swap, state_columns]
 
     # Precision and variance do not depend on the state labels.
-    coda::mcmc(values, start = stats::start(chain), thin = coda::thin(chain))
+    coda::mcmc(values, start = stats::start(chain),
+      thin = coda::thin(chain))
   }) |>
   coda::mcmc.list()
 ```
@@ -371,7 +384,8 @@ Una vez ordenadas las etiquetas, conviene mirar qué contiene el resultado. `sam
 state_names <- paste0("x[", seq_len(n), "]")
 draws <- tibble::as_tibble(as_draws_df(samples)) |>
   rename(draw = .draw, chain = .chain, iteration = .iteration) |>
-  select(draw, chain, iteration, all_of(parameters), all_of(state_names))
+  select(draw, chain, iteration, all_of(parameters),
+    all_of(state_names))
 
 draws
 ```
@@ -389,7 +403,8 @@ Una cadena larga no garantiza un buen ajuste. Primero interesa comprobar que las
 
 # Diagnostics keep chains separate and use all retained draws.
 parameter_samples <- samples[, parameters]
-diagnostics <- as.data.frame(summarise_draws(as_draws_array(parameter_samples)))
+diagnostics <- as.data.frame(summarise_draws(as_draws_array(
+  parameter_samples)))
 max_rhat <- max(diagnostics$rhat)
 min_bulk_ess <- min(diagnostics$ess_bulk)
 min_tail_ess <- min(diagnostics$ess_tail)
@@ -423,7 +438,8 @@ El mayor $\widehat R$ es `r round(max_rhat, 3)`; los menores tamaños efectivos 
 ```{r}
 #| label: prepare-parameter-traces
 
-# Precision and variance describe the same noise on different scales.
+# Precision and variance describe the same noise on different
+# scales.
 trace_long <- draws |>
   select(draw, chain, iteration, all_of(parameters)) |>
   mutate(chain = factor(chain)) |>
@@ -443,12 +459,15 @@ trace_long <- draws |>
 #| fig-asp: 0.5
 #| fig-alt: Trazas de cuatro cadenas para los seis parámetros, comparadas en paneles separados.
 
-# Extra height allows six traces to be compared without crowding their labels.
-# Thinner, transparent lines make it easier to overlay the four chains.
+# Extra height allows six traces to be compared without crowding
+# their labels.
+# Thinner, transparent lines make it easier to overlay the four
+# chains.
 ggplot(trace_long, aes(iteration, value, colour = chain)) +
   geom_line(linewidth = 0.2, alpha = 0.5) +
   facet_wrap(~parameter, scales = "free_y", ncol = 3) +
-  scale_colour_manual(values = c("#263a40", "#316d69", "#b57b41", "#7e6b8f")) +
+  scale_colour_manual(values = c("#263a40", "#316d69", "#b57b41",
+    "#7e6b8f")) +
   labs(x = "Retained iteration", y = NULL, colour = "Chain")
 ```
 
@@ -483,13 +502,16 @@ acf_data <- trace_long |>
 #| fig-asp: 0.5
 #| fig-alt: ACF de los seis parámetros en paneles, con una línea por cadena y rezagos de 1 a 40 iteraciones.
 
-ggplot(acf_data, aes(lag, autocorrelation, colour = chain, group = chain)) +
+ggplot(acf_data, aes(lag, autocorrelation, colour = chain,
+  group = chain)) +
   geom_hline(yintercept = 0, colour = "#a0a6aa", linewidth = 0.25) +
   # Lines help follow each chain across the discrete lags.
   geom_line() +
   facet_wrap(~parameter, ncol = 3) +
-  scale_colour_manual(values = c("#263a40", "#316d69", "#b57b41", "#7e6b8f")) +
-  labs(x = "Lag (MCMC iterations)", y = "Autocorrelation", colour = "Chain")
+  scale_colour_manual(values = c("#263a40", "#316d69", "#b57b41",
+    "#7e6b8f")) +
+  labs(x = "Lag (MCMC iterations)", y = "Autocorrelation",
+    colour = "Chain")
 ```
 
 Una ACF que disminuye rápidamente indica que la dependencia lineal se atenúa en pocos pasos. Guardar una de cada diez iteraciones reduciría la correlación solo en la medida en que esta haya disminuido a ese rezago; no garantiza independencia. Se conserva `thin = 1` y se interpreta esta figura junto con las trazas, $\widehat R$ y el tamaño efectivo de muestra. Una ACF cercana a cero, por sí sola, tampoco demuestra convergencia.
@@ -637,7 +659,8 @@ La serie completa se divide en cuatro tramos consecutivos, uno debajo de otro. L
 comparison |>
   mutate(
     # Intervals are created only to arrange the plot panels.
-    # The last interval includes 254 observations to avoid leaving four on their own.
+    # The last interval includes 254 observations to avoid leaving
+    # four on their own.
     interval = cut(
       time,
       breaks = c(0, 250, 500, 750, n),
@@ -647,9 +670,11 @@ comparison |>
   ) |>
   ggplot(aes(time)) +
   geom_line(aes(y = observed_current, colour = "Observed signal")) +
-  geom_step(aes(y = assigned, colour = "Assigned level"), linewidth = 0.4) +
+  geom_step(aes(y = assigned, colour = "Assigned level"),
+    linewidth = 0.4) +
   scale_colour_manual(
-    values = c("Observed signal" = "#a0a6aa", "Assigned level" = "#316d69")
+    values = c("Observed signal" = "#a0a6aa",
+      "Assigned level" = "#316d69")
   ) +
   facet_wrap(~interval, ncol = 1, scales = "free_x") +
   labs(x = "Observation", y = "Recorded value", colour = NULL)

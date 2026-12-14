@@ -67,7 +67,8 @@ credit_data <- modeldata::credit_data |>
   dplyr::select(status_bad, dplyr::all_of(predictors))
 
 set.seed(2026)
-train_id <- sample.int(nrow(credit_data), floor(0.75 * nrow(credit_data)))
+train_id <- sample.int(nrow(credit_data),
+  floor(0.75 * nrow(credit_data)))
 
 train <- credit_data[train_id, ]
 test <- credit_data[-train_id, ]
@@ -265,7 +266,8 @@ If we display the columns in the same order in which they were introduced, the c
 #| label: show-first-path
 
 path_1 |>
-  dplyr::select(step, changed, dplyr::all_of(order_1), prediction) |>
+  dplyr::select(step, changed, dplyr::all_of(order_1),
+    prediction) |>
   knitr::kable(digits = 4)
 ```
 
@@ -326,7 +328,8 @@ Again, the first row is exactly `z` and the last row is exactly `x`, but the obs
 #| label: show-second-path
 
 path_2 |>
-  dplyr::select(step, changed, dplyr::all_of(order_2), prediction) |>
+  dplyr::select(step, changed, dplyr::all_of(order_2),
+    prediction) |>
   knitr::kable(digits = 4)
 ```
 
@@ -401,7 +404,8 @@ one_path <- function(model, x, z, variable_order) {
 
 set.seed(2026)
 
-trace <- dplyr::bind_rows(lapply(seq_len(nrow(background)), function(i) {
+trace <- dplyr::bind_rows(lapply(seq_len(nrow(background)),
+  function(i) {
   variable_order <- sample(predictors)
 
   one_path(
@@ -524,7 +528,8 @@ profile_labels <- c(
   price = "Price"
 )
 
-contribution_points <- lapply(seq_len(nrow(shap_values)), function(i) {
+contribution_points <- lapply(seq_len(nrow(shap_values)),
+  function(i) {
   value <- 100 * shap_values$shap[[i]]
   variable <- shap_values$variable[[i]]
 
@@ -569,10 +574,19 @@ highchart() |>
       formatter = JS(paste(
         "function () {",
         "  if (this.point.isSum || this.point.index === 0) {",
-        "    const value = Highcharts.numberFormat(this.y, 1) + '%';",
-        "    return '<span style=\"font-size: 13px; font-weight: 600\">' + value + '</span>';",
+        paste0(
+          "    const value = Highcharts.numberFormat(this.y, 1) + ",
+          "'%';"
+        ),
+        paste0(
+          "    return '<span style=\"font-size: 13px; ",
+          "font-weight: 600\">' + value + '</span>';"
+        ),
         "  }",
-        "  return (this.y >= 0 ? '+' : '') + Highcharts.numberFormat(this.y, 1) + ' pp';",
+        paste0(
+          "  return (this.y >= 0 ? '+' : '') + ",
+          "Highcharts.numberFormat(this.y, 1) + ' pp';"
+        ),
         "}"
       ))
     )
@@ -738,7 +752,8 @@ global_targets <- test |>
   dplyr::slice_sample(n = 60) |>
   dplyr::select(dplyr::all_of(predictors))
 
-global_trace <- dplyr::bind_rows(lapply(seq_len(nrow(global_targets)), function(target_id) {
+global_trace <- dplyr::bind_rows(lapply(seq_len(nrow(
+  global_targets)), function(target_id) {
   target_x <- global_targets[target_id, , drop = FALSE]
   background_ids <- sample.int(nrow(background), 15, replace = TRUE)
 
@@ -766,7 +781,8 @@ feature_values <- global_targets |>
   )
 
 global_shap <- global_trace |>
-  dplyr::left_join(feature_values, by = c("target_id", "variable")) |>
+  dplyr::left_join(feature_values, by = c("target_id",
+    "variable")) |>
   dplyr::mutate(
     scaled_value = scales::rescale(feature_value, to = c(0, 1)),
     .by = variable
@@ -802,7 +818,8 @@ ggplot(global_shap, aes(shap, variable, color = scaled_value)) +
     color = "Feature value"
   ) +
   theme(
-    panel.grid.major.y = element_line(color = "#e4e9ee", linetype = 3),
+    panel.grid.major.y = element_line(color = "#e4e9ee",
+      linetype = 3),
     legend.position = "right"
   )
 ```

@@ -46,10 +46,15 @@ makes this article reproducible without downloading and joining many remote
 tables during every render.
 
 ```{r load-pokemon-data}
+
 library(tidyverse)
 library(highcharter)
 
-pokemon_bundle <- readRDS("blog/posts/2026-08-14-pokemon-visualize-em-all/data/pokemon-data.rds")
+pokemon_bundle <- readRDS(
+  paste0(
+    "blog/posts/2026-08-14-pokemon-visualize-em-all/data/",
+    "pokemon-data.rds"
+  ))
 
 pokemon <- pokemon_bundle$data |>
   filter(generation_id %in% 1:9) |>
@@ -153,7 +158,8 @@ scale_continuous <- function(data) {
 
 feature_data <- pokemon |>
   mutate(
-    female_ratio = if_else(gender_rate < 0, NA_real_, gender_rate / 8),
+    female_ratio = if_else(gender_rate < 0, NA_real_,
+      gender_rate / 8),
     genderless = as.numeric(gender_rate < 0)
   )
 
@@ -254,7 +260,8 @@ ggplot(pokemon, aes(umap_1, umap_2, color = type_1)) +
   coord_equal() +
   labs(
     title = "A Wild UMAP Appears!",
-    subtitle = "Similarity without type or generation in the feature matrix",
+    subtitle =
+      "Similarity without type or generation in the feature matrix",
     color = "Primary type",
     x = NULL,
     y = NULL
@@ -281,7 +288,8 @@ own panel.
 #| column: page
 #| fig-format: png
 #| fig-asp: 0.8
-# Dense repeated point fields are rasterized to keep the page lightweight.
+# Dense repeated point fields are rasterized to keep the page
+# lightweight.
 type_levels <- sort(unique(pokemon$type_1))
 
 type_background <- tidyr::crossing(
@@ -313,7 +321,8 @@ ggplot() +
   coord_equal() +
   labs(
     title = "Do types emerge from the remaining traits?",
-    subtitle = "Each panel highlights one primary type in the same UMAP",
+    subtitle =
+      "Each panel highlights one primary type in the same UMAP",
     x = NULL,
     y = NULL
   ) +
@@ -347,7 +356,8 @@ in more particular regions.
 #| column: page
 #| fig-format: png
 #| fig-asp: 1
-# Dense repeated point fields are rasterized to keep the page lightweight.
+# Dense repeated point fields are rasterized to keep the page
+# lightweight.
 generation_levels <- levels(pokemon$generation_label)
 
 generation_background <- tidyr::crossing(
@@ -586,21 +596,57 @@ pokemon_series <- sort(names(point_data_by_type)) |>
   purrr::list_flatten()
 
 tooltip <- paste0(
-  '<div style="width:270px;padding:12px;font-family:inherit;background-color:rgb(244,246,248)!important;color:#17324d;border-radius:12px;box-shadow:0 8px 24px rgba(23,50,77,.16);opacity:1!important">',
+  paste0(
+    "<div style=\"width:270px;padding:12px;font-family:inherit;",
+    "background-color:rgb(244,246,248)!important;color:#17324d;",
+    "border-radius:12px;box-shadow:0 8px 24px rgba(23,50,77,.16);",
+    "opacity:1!important\">"
+  ),
   '<div style="display:flex;gap:12px;align-items:center">',
-  '<img src="{point.artwork_url}" style="width:92px;height:92px;object-fit:contain">',
-  '<div><div style="font-size:18px;font-weight:600">{point.pokemon}</div>',
-  '<div style="font-size:11px;opacity:.65">{point.generation}</div>',
+  paste0(
+    "<img src=\"{point.artwork_url}\" style=\"width:92px;",
+    "height:92px;object-fit:contain\">"
+  ),
+  paste0(
+    "<div><div style=\"font-size:18px;font-weight:600\">",
+    "{point.pokemon}</div>"
+  ),
+  paste0(
+    "<div style=\"font-size:11px;opacity:.65\">",
+    "{point.generation}</div>"
+  ),
   '<div style="margin-top:5px">',
-  '<span style="background:{point.type_color};color:white;padding:2px 7px;border-radius:10px">{point.type_1}</span>',
+  paste0(
+    "<span style=\"background:{point.type_color};color:white;",
+    "padding:2px 7px;border-radius:10px\">{point.type_1}</span>"
+  ),
   '<span style="margin-left:5px">{point.type_2}</span></div>',
-  '<div style="margin-top:8px">{point.height_m} m · {point.weight_kg} kg</div>',
+  paste0(
+    "<div style=\"margin-top:8px\">{point.height_m} m · ",
+    "{point.weight_kg} kg</div>"
+  ),
   '</div></div>',
-  '<table style="width:100%;margin-top:10px;font-size:12px;background-color:rgb(244,246,248)!important;opacity:1!important">',
-  '<tr><td>HP</td><td><b>{point.hp}</b></td><td>Attack</td><td><b>{point.attack}</b></td></tr>',
-  '<tr><td>Defense</td><td><b>{point.defense}</b></td><td>Speed</td><td><b>{point.speed}</b></td></tr>',
-  '<tr><td>Sp. Atk</td><td><b>{point.special_attack}</b></td><td>Sp. Def</td><td><b>{point.special_defense}</b></td></tr>',
-  '<tr><td>Capture</td><td colspan="3"><b>{point.capture_rate}</b></td></tr>',
+  paste0(
+    "<table style=\"width:100%;margin-top:10px;font-size:12px;",
+    "background-color:rgb(244,246,248)!important;",
+    "opacity:1!important\">"
+  ),
+  paste0(
+    "<tr><td>HP</td><td><b>{point.hp}</b></td><td>Attack</td><td>",
+    "<b>{point.attack}</b></td></tr>"
+  ),
+  paste0(
+    "<tr><td>Defense</td><td><b>{point.defense}</b></td><td>",
+    "Speed</td><td><b>{point.speed}</b></td></tr>"
+  ),
+  paste0(
+    "<tr><td>Sp. Atk</td><td><b>{point.special_attack}</b></td>",
+    "<td>Sp. Def</td><td><b>{point.special_defense}</b></td></tr>"
+  ),
+  paste0(
+    "<tr><td>Capture</td><td colspan=\"3\"><b>",
+    "{point.capture_rate}</b></td></tr>"
+  ),
   '</table></div>'
 )
 
@@ -616,7 +662,11 @@ pokemon_chart <- highchart() |>
   ) |>
   hc_title(text = "A Wild UMAP Appears!") |>
   hc_subtitle(
-    text = "Stats, morphology, breeding and species traits · type and generation excluded"
+    text =
+      paste0(
+        "Stats, morphology, breeding and species traits · type ",
+        "and generation excluded"
+      )
   ) |>
   hc_xAxis(visible = FALSE) |>
   hc_yAxis(visible = FALSE) |>

@@ -49,8 +49,10 @@ models <- gapminder |>
     model = map(data, \(df) lm(lifeExp ~ year1950, data = df)),
     coefficients = map(model, tidy),
     metrics = map(model, glance),
-    beta0 = map_dbl(coefficients, \(x) x$estimate[x$term == "(Intercept)"]),
-    beta1 = map_dbl(coefficients, \(x) x$estimate[x$term == "year1950"]),
+    beta0 = map_dbl(coefficients,
+      \(x) x$estimate[x$term == "(Intercept)"]),
+    beta1 = map_dbl(coefficients,
+      \(x) x$estimate[x$term == "year1950"]),
     r_squared = map_dbl(metrics, "r.squared")
   )
 ```
@@ -70,12 +72,14 @@ chart_data <- models |>
     fitted = map2(
       data,
       model,
-      \(df, fit) tibble(x = df$year, y = predict(fit, newdata = df)) |>
+      \(df, fit) tibble(x = df$year, y = predict(fit,
+        newdata = df)) |>
         list_parse()
     ),
     label = sprintf("%s · R² = %.3f", country, r_squared)
   ) |>
-  select(country, continent, beta0, beta1, r_squared, label, observed, fitted)
+  select(country, continent, beta0, beta1, r_squared, label,
+    observed, fitted)
 
 hc <- hchart(
   chart_data,
@@ -91,8 +95,10 @@ hc <- hchart(
   hc_chart(zooming = list(type = "xy")) |>
   hc_title(text = "One model for each country") |>
   hc_subtitle(text = "Bubble size represents R-squared") |>
-  hc_xAxis(title = list(text = "Estimated life expectancy in 1950 (beta0)")) |>
-  hc_yAxis(title = list(text = "Estimated change per year (beta1)")) |>
+  hc_xAxis(title = list(text =
+    "Estimated life expectancy in 1950 (beta0)")) |>
+  hc_yAxis(title = list(text =
+    "Estimated change per year (beta1)")) |>
   hc_plotOptions(
     bubble = list(minSize = 6, maxSize = 28),
     series = list(
@@ -109,7 +115,8 @@ hc <- hchart(
       height = 190,
       hc_opts = list(
         chart = list(type = "scatter"),
-        title = list(text = "point.label", style = list(fontSize = "12px")),
+        title = list(text = "point.label",
+          style = list(fontSize = "12px")),
         credits = list(enabled = FALSE),
         xAxis = list(title = list(text = NULL)),
         yAxis = list(title = list(text = "Life expectancy")),

@@ -183,12 +183,18 @@ dir.create(
 
 st_write(
   track,
-  "blog/posts/2026-12-08-nurburgring-with-highcharter/data/track.geojson",
+  paste0(
+    "blog/posts/2026-12-08-nurburgring-with-highcharter/data/",
+    "track.geojson"
+  ),
   driver = "GeoJSON", delete_dsn = TRUE, quiet = TRUE
 )
 
 track_geojson <- jsonlite::read_json(
-  "blog/posts/2026-12-08-nurburgring-with-highcharter/data/track.geojson"
+  paste0(
+    "blog/posts/2026-12-08-nurburgring-with-highcharter/data/",
+    "track.geojson"
+  )
 )
 
 # Each feature keeps the way's name and its line coordinates.
@@ -209,18 +215,22 @@ forest_green <- "#47714D"
 
 track_map <- highchart(type = "map") |>
   hc_chart(animation = FALSE) |>
-  hc_mapView(projection = list(name = "WebMercator"), padding = 15) |>
+  hc_mapView(projection = list(name = "WebMercator"),
+    padding = 15) |>
   hc_add_series(
     type = "mapline", mapData = track_geojson,
-    # These ways have names but no numeric values: style and enable them explicitly.
-    name = "Raceway", color = forest_green, nullColor = forest_green,
+    # These ways have names but no numeric values: style and enable
+    # them explicitly.
+    name = "Raceway", color = forest_green,
+      nullColor = forest_green,
     nullInteraction = TRUE, lineWidth = 2.5,
     states = list(hover = list(color = "#25382E", lineWidth = 5))
   ) |>
   hc_tooltip(
     headerFormat = "",
     pointFormat = "Track / section<br/><b>{point.name}</b>",
-    # Geometry-only ways need the same format for points without numeric values.
+    # Geometry-only ways need the same format for points without
+    # numeric values.
     nullFormat = "Track / section<br/><b>{point.name}</b>",
     followPointer = TRUE
   ) |>
@@ -253,7 +263,8 @@ dem <- rast(
   crs = "EPSG:25832"
 )
 
-# The saved matrix follows terra's north-first cell order when flattened.
+# The saved matrix follows terra's north-first cell order when
+# flattened.
 values(dem) <- as.vector(terrain$elevation)
 
 dem
@@ -271,14 +282,19 @@ dem_web <- dem |>
   terra::aggregate(fact = 3, fun = "mean", na.rm = TRUE) |>
   terra::project("EPSG:3857", method = "bilinear")
 
-# Radians are required by shade(); angles of the light itself are in degrees.
+# Radians are required by shade(); angles of the light itself are in
+# degrees.
 slope <- terra::terrain(dem_web, v = "slope", unit = "radians")
 aspect <- terra::terrain(dem_web, v = "aspect", unit = "radians")
-hillshade <- terra::shade(slope, aspect, angle = 35, direction = 315)
+hillshade <- terra::shade(slope, aspect, angle = 35,
+  direction = 315)
 
-# Reprojection tilts the original frame slightly. Use its inscribed rectangle
-# so the image has clean edges, rather than transparent stair-stepped corners.
-# st_as_sfc(bbox) orders the corners SW, SE, NE, NW, then closes the polygon.
+# Reprojection tilts the original frame slightly. Use its inscribed
+# rectangle
+# so the image has clean edges, rather than transparent
+# stair-stepped corners.
+# st_as_sfc(bbox) orders the corners SW, SE, NE, NW, then closes the
+# polygon.
 corners <- st_as_sfc(st_bbox(c(
   xmin = xmin(dem), ymin = ymin(dem),
   xmax = xmax(dem), ymax = ymax(dem)
@@ -290,7 +306,8 @@ inner_frame <- terra::ext(
   max(corners[c(1, 2), "Y"]), min(corners[c(3, 4), "Y"])
 )
 
-# Leave two cells inside that frame to exclude incomplete shading neighbours.
+# Leave two cells inside that frame to exclude incomplete shading
+# neighbours.
 cell_margin <- 2 * max(res(dem_web))
 inner_frame <- terra::ext(
   xmin(inner_frame) + cell_margin, xmax(inner_frame) - cell_margin,
@@ -299,7 +316,8 @@ inner_frame <- terra::ext(
 dem_web <- terra::crop(dem_web, inner_frame, snap = "in")
 hillshade <- terra::crop(hillshade, ext(dem_web), snap = "near")
 
-# Quiet mineral tones let the forest-green circuit carry the visual emphasis.
+# Quiet mineral tones let the forest-green circuit carry the visual
+# emphasis.
 terrain_palette <- grDevices::colorRampPalette(c(
   "#D3DDCE", "#E2E7D8", "#F1EBDD"
 ))(256)
@@ -310,12 +328,15 @@ colour_index <- 1L + round(
   255 * (heights - height_range[1]) / diff(height_range)
 )
 
-# Missing edge cells remain transparent rather than becoming a black border.
-valid <- is.finite(heights) & is.finite(values(hillshade, mat = FALSE))
+# Missing edge cells remain transparent rather than becoming a black
+# border.
+valid <- is.finite(heights) & is.finite(values(hillshade,
+  mat = FALSE))
 colour_index[!valid] <- 1L
 rgb <- t(grDevices::col2rgb(terrain_palette[colour_index])) / 255
 
-# A restrained shadow preserves detail without making valleys nearly black.
+# A restrained shadow preserves detail without making valleys nearly
+# black.
 light <- 0.75 + 0.25 * pmax(0, values(hillshade, mat = FALSE))
 light[!valid] <- 1
 rgb <- rgb * light
@@ -326,7 +347,8 @@ for (channel in 1:3) {
     rgb[, channel], nrow = nrow(dem_web), byrow = TRUE
   )
 }
-relief[, , 4] <- matrix(as.numeric(valid), nrow = nrow(dem_web), byrow = TRUE)
+relief[, , 4] <- matrix(as.numeric(valid), nrow = nrow(dem_web),
+  byrow = TRUE)
 
 dir.create(
   "blog/posts/2026-12-08-nurburgring-with-highcharter/images",
@@ -334,7 +356,10 @@ dir.create(
 )
 png::writePNG(
   relief,
-  "blog/posts/2026-12-08-nurburgring-with-highcharter/images/relief.png"
+  paste0(
+    "blog/posts/2026-12-08-nurburgring-with-highcharter/images/",
+    "relief.png"
+  )
 )
 ```
 
@@ -360,9 +385,14 @@ image_bounds <- st_bbox(st_as_sfc(st_bbox(c(
 
 image_bounds
 
-# Embed the local PNG so the widget does not depend on an external image URL.
+# Embed the local PNG so the widget does not depend on an external
+# image URL.
 relief_uri <- base64enc::dataURI(
-  file = "blog/posts/2026-12-08-nurburgring-with-highcharter/images/relief.png",
+  file =
+    paste0(
+      "blog/posts/2026-12-08-nurburgring-with-highcharter/images/",
+      "relief.png"
+    ),
   mime = "image/png"
 )
 ```
@@ -391,23 +421,33 @@ relief_map <- track_map |>
     height = "56.25%",
     events = list(render = htmlwidgets::JS("function () {
       const terrain = this.options.custom.terrain;
-      const nw = this.mapView.lonLatToPixels({lon: terrain.west, lat: terrain.north});
-      const se = this.mapView.lonLatToPixels({lon: terrain.east, lat: terrain.south});
+      const nw = this.mapView.lonLatToPixels({
+        lon: terrain.west, lat: terrain.north
+      });
+      const se = this.mapView.lonLatToPixels({
+        lon: terrain.east, lat: terrain.south
+      });
       if (!nw || !se) return;
       if (!this.terrainImage) {
         this.terrainClip = this.renderer.clipRect(0, 0, 0, 0);
-        this.terrainImage = this.renderer.image(terrain.src, 0, 0, 1, 1)
+        this.terrainImage = this.renderer.image(
+          terrain.src, 0, 0, 1, 1
+        )
           .attr({zIndex: 0, preserveAspectRatio: 'none'})
-          .css({pointerEvents: 'none'}).add().clip(this.terrainClip);
+          .css({pointerEvents: 'none'})
+          .add()
+          .clip(this.terrainClip);
       }
       this.terrainClip.attr({x: this.plotLeft, y: this.plotTop,
         width: this.plotWidth, height: this.plotHeight});
-      this.terrainImage.attr({x: this.plotLeft + nw.x, y: this.plotTop + nw.y,
+      this.terrainImage.attr({
+        x: this.plotLeft + nw.x, y: this.plotTop + nw.y,
         width: se.x - nw.x, height: se.y - nw.y});
     }"))
   )
 
-# Custom options carry the image and its geographic bounds to the callback.
+# Custom options carry the image and its geographic bounds to the
+# callback.
 relief_map$x$hc_opts$custom <- list(terrain = list(
   src = relief_uri,
   west = image_bounds[["xmin"]], east = image_bounds[["xmax"]],
@@ -476,7 +516,8 @@ hcmap(
     # Keep the background beneath the interactive raceway lines.
     zIndex = 0, showInLegend = FALSE
   ) |>
-  hc_mapView(projection = list(name = "WebMercator"), padding = "8%") |>
+  hc_mapView(projection = list(name = "WebMercator"),
+    padding = "8%") |>
   hc_mapNavigation(enabled = TRUE, enableMouseWheelZoom = FALSE) |>
   hc_tooltip(
     headerFormat = "",

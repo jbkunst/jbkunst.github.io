@@ -75,7 +75,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-5e0df532ede4f19d9f61169c40201643.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -197,7 +197,7 @@ Gini = 2AUC - 1.
 <p>The formula is correct, but it hides the useful part. What are Gini and AUC actually counting? Let’s begin with ten observations and no ROC curve.</p>
 <section id="a-tiny-credit-score" class="level2"><h2 class="anchored" data-anchor-id="a-tiny-credit-score">A tiny credit score</h2>
 <p>Suppose a higher score means higher credit risk. We have four bads (<code>default = 1</code>) and six goods (<code>default = 0</code>), already sorted by score.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org">tidyr</a></span><span class="op">)</span></span>
@@ -298,7 +298,7 @@ Gini = 2AUC - 1.
 <strong>incorrect</strong> when the good has the higher score;</li>
 <li>a <strong>tie</strong> when both have the same score.</li>
 </ul>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">bads</span> <span class="op">&lt;-</span> <span class="va">scores</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">default</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html">transmute</a></span><span class="op">(</span>bad_case <span class="op">=</span> <span class="va">case</span>, bad_score <span class="op">=</span> <span class="va">score</span><span class="op">)</span></span>
@@ -314,7 +314,8 @@ Gini = 2AUC - 1.
 <span>      <span class="va">bad_score</span> <span class="op">&lt;</span> <span class="va">good_score</span> <span class="op">~</span> <span class="st">"Incorrect"</span>,</span>
 <span>      <span class="cn">TRUE</span> <span class="op">~</span> <span class="st">"Tie"</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    <span class="co"># Keep the comparison visible inside every cell of the pair matrix.</span></span>
+<span>    <span class="co"># Keep the comparison visible inside every cell of the pair</span></span>
+<span>    <span class="co"># matrix.</span></span>
 <span>    comparison <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">bad_score</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"="</span> , <span class="st">"&gt;"</span>, <span class="st">"&lt;"</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/match.html">match</a></span><span class="op">(</span></span>
 <span>      <span class="va">result</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Tie"</span>, <span class="st">"Correct"</span>, <span class="st">"Incorrect"</span><span class="op">)</span></span>
@@ -323,9 +324,10 @@ Gini = 2AUC - 1.
 <span>    good_case <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html">factor</a></span><span class="op">(</span><span class="va">good_case</span>, levels <span class="op">=</span> <span class="va">goods</span><span class="op">$</span><span class="va">good_case</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">pairs</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">good_case</span>, <span class="va">bad_case</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html">geom_tile</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">result</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"#F8F9FA"</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html">geom_tile</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">result</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"#F8F9FA"</span>,</span>
+<span>    linewidth <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>label <span class="op">=</span> <span class="va">comparison</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">3.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_fill_manual</a></span><span class="op">(</span></span>
 <span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
@@ -336,21 +338,25 @@ Gini = 2AUC - 1.
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span></span>
 <span>    title <span class="op">=</span> <span class="st">"Every bad is compared with every good"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"Green wins add evidence of correct ranking; red wins subtract it"</span>,</span>
+<span>    subtitle <span class="op">=</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span></span>
+<span>        <span class="st">"Green wins add evidence of correct ranking; red wins "</span>,</span>
+<span>        <span class="st">"subtract it"</span></span>
+<span>      <span class="op">)</span>,</span>
 <span>    x <span class="op">=</span> <span class="st">"Good case"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Bad case"</span>,</span>
 <span>    fill <span class="op">=</span> <span class="cn">NULL</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>panel.grid <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/plot-bad-good-pairs-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/plot-bad-good-pairs-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>Now count the three possible results for each bad.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pair_summary</span> <span class="op">&lt;-</span> <span class="va">pairs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html">summarise</a></span><span class="op">(</span></span>
 <span>    correct <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">result</span> <span class="op">==</span> <span class="st">"Correct"</span><span class="op">)</span>,</span>
@@ -489,7 +495,7 @@ Gini
 </blockquote>
 </section><section id="where-does-the-roc-curve-come-from" class="level2"><h2 class="anchored" data-anchor-id="where-does-the-roc-curve-come-from">Where does the ROC curve come from?</h2>
 <p>Only now do we need thresholds. Start above the largest score, then lower the cutoff one observed score at a time. At each cutoff, count how many bads and goods are above it.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">observed_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html">unique</a></span><span class="op">(</span><span class="va">scores</span><span class="op">$</span><span class="va">score</span><span class="op">)</span>, decreasing <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cuts</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
@@ -509,7 +515,8 @@ Gini
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
 <span>    bad_rate <span class="op">=</span> <span class="va">bads_above</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">scores</span><span class="op">$</span><span class="va">default</span> <span class="op">==</span> <span class="fl">1</span><span class="op">)</span>,</span>
 <span>    good_rate <span class="op">=</span> <span class="va">goods_above</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">scores</span><span class="op">$</span><span class="va">default</span> <span class="op">==</span> <span class="fl">0</span><span class="op">)</span>,</span>
-<span>    <span class="co"># Keep cutoff labels inside the panel at the four plot boundaries.</span></span>
+<span>    <span class="co"># Keep cutoff labels inside the panel at the four plot</span></span>
+<span>    <span class="co"># boundaries.</span></span>
 <span>    label_x <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/case-and-replace-when.html">case_when</a></span><span class="op">(</span></span>
 <span>      <span class="va">good_rate</span> <span class="op">==</span> <span class="fl">0</span> <span class="op">~</span> <span class="fl">0.025</span>,</span>
 <span>      <span class="va">good_rate</span> <span class="op">==</span> <span class="fl">1</span> <span class="op">~</span> <span class="fl">0.975</span>,</span>
@@ -593,7 +600,7 @@ Gini
 </div>
 </div>
 <p>The traditional names are <strong>true positive rate</strong> (TPR) for the proportion of bads above the cutoff and <strong>false positive rate</strong> (FPR) for the proportion of goods above it. The ROC curve simply plots TPR against FPR while the cutoff moves.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">roc_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">roc</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">good_rate</span>, <span class="va">bad_rate</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_polygon.html">geom_polygon</a></span><span class="op">(</span></span>
 <span>    data <span class="op">=</span> <span class="va">roc_area</span>,</span>
@@ -602,7 +609,8 @@ Gini
 <span>    alpha <span class="op">=</span> <span class="fl">0.14</span>,</span>
 <span>    inherit.aes <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"#9E9E9E"</span>, linetype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_abline</a></span><span class="op">(</span>slope <span class="op">=</span> <span class="fl">1</span>, intercept <span class="op">=</span> <span class="fl">0</span>, color <span class="op">=</span> <span class="st">"#9E9E9E"</span>,</span>
+<span>    linetype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_path</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.9</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2.2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_text.html">geom_text</a></span><span class="op">(</span></span>
@@ -629,7 +637,11 @@ Gini
 <span>      <span class="st">"The same ranking, threshold by threshold — AUC = %.4f"</span>,</span>
 <span>      <span class="va">roc_auc</span></span>
 <span>    <span class="op">)</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"TPR is the share of bads above the cutoff; FPR is the share of goods above it"</span>,</span>
+<span>    subtitle <span class="op">=</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span></span>
+<span>        <span class="st">"TPR is the share of bads above the cutoff; FPR is the "</span>,</span>
+<span>        <span class="st">"share of goods above it"</span></span>
+<span>      <span class="op">)</span>,</span>
 <span>    x <span class="op">=</span> <span class="st">"Goods above the cutoff (FPR)"</span>,</span>
 <span>    y <span class="op">=</span> <span class="st">"Bads above the cutoff (TPR)"</span></span>
 <span>  <span class="op">)</span> <span class="op">+</span></span>
@@ -639,8 +651,8 @@ Gini
 <span></span>
 <span><span class="va">roc_plot</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
-<div>
-<figure class="figure"><p><img src="index_files/figure-html/plot-roc-curve-1.svg" class="img-fluid figure-img" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure"><p><img src="index_files/figure-html/plot-roc-curve-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:100.0%"></p>
 </figure>
 </div>
 </div>

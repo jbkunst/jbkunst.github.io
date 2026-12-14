@@ -2,7 +2,7 @@ format:
   html:
     css: [../assets/css/blog.css]
     code-copy: hover
-    code-overflow: wrap
+    code-overflow: scroll
     code-tools: false
     code-block-border-left: true
     code-link: true

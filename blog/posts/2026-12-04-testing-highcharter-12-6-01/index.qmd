@@ -147,21 +147,27 @@ tooltip_table <- JS("function () {
   var rows = chart.series.map(function (series) {
     var i = series.getColumn('x').indexOf(x);
     if (i < 0) return '';
-    var value = Highcharts.numberFormat(series.getColumn('y')[i], 0);
+    var value = Highcharts.numberFormat(
+      series.getColumn('y')[i], 0
+    );
     return '<tr><td>' + series.name + '</td>' +
-      '<td style=\"text-align:right;padding-left:12px\">' + value + '</td></tr>';
+      '<td style=\"text-align:right;padding-left:12px\">' +
+      value + '</td></tr>';
   }).join('');
   return '<b>' + this.series.xAxis.categories[x] +
     ' · orders</b><table>' + rows + '</table>';
 }")
 
-# Stack the panels on small screens while preserving the same axes and data.
+# Stack the panels on small screens while preserving the same axes
+# and data.
 mobile_axes <- highchart() |>
-  hc_gridAxis(nrow = 4, ncol = 1, xAxis = x_options, yAxis = y_options)
+  hc_gridAxis(nrow = 4, ncol = 1, xAxis = x_options,
+    yAxis = y_options)
 
 hc <- hc |>
   hc_chart(marginTop = 35, events = list(render = render_labels)) |>
-  hc_tooltip(shared = FALSE, useHTML = TRUE, formatter = tooltip_table) |>
+  hc_tooltip(shared = FALSE, useHTML = TRUE,
+    formatter = tooltip_table) |>
   hc_responsive(rules = list(list(
     condition = list(maxWidth = 600),
     chartOptions = list(
@@ -218,14 +224,14 @@ diamond_sample <- diamonds |>
   slice_sample(n = 100) |>
   ungroup()
 
-# Ordered factor levels keep the same row and column order throughout.
+# Ordered factor levels keep the same row and column order
+# throughout.
 diamond_panels <- diamond_sample |>
   count(color, cut, name = "diamonds") |>
   mutate(
     axis = row_number() - 1L,
     label = paste(cut, color, sep = " / ")
   )
-
 ```
 
 Now the grid has nine panels. The first row uses axes 0, 1, and 2; the next
@@ -257,7 +263,8 @@ diamond_chart <- highchart() |>
     xAxis = diamond_x_axes, yAxis = diamond_y_options
   ) |>
   hc_title(text = "Diamond price by carat") |>
-  hc_subtitle(text = "Columns: cut | Rows: color | X: carats | Y: US dollars") |>
+  hc_subtitle(text =
+    "Columns: cut | Rows: color | X: carats | Y: US dollars") |>
   hc_legend(
     enabled = TRUE,
     title = list(text = "Clarity"),
@@ -286,8 +293,10 @@ diamond_groups <- diamond_sample |>
   group_split()
 
 clarity_levels <- levels(diamond_sample$clarity)
-# Clarity is ordered, so use a sequential palette from lower to higher grades.
-clarity_colors <- grDevices::hcl.colors(length(clarity_levels), "viridis")
+# Clarity is ordered, so use a sequential palette from lower to
+# higher grades.
+clarity_colors <- grDevices::hcl.colors(length(clarity_levels),
+  "viridis")
 
 for (i in seq_along(diamond_groups)) {
   for (j in seq_along(clarity_levels)) {
@@ -301,8 +310,10 @@ for (i in seq_along(diamond_groups)) {
         type = "scatter",
         name = clarity_levels[j],
         id = paste0("clarity-", j, "-", i),
-        # One legend entry controls the matching series in all nine panels.
-        linkedTo = if (i == 1) NULL else paste0("clarity-", j, "-1"),
+        # One legend entry controls the matching series in all nine
+        # panels.
+        linkedTo = if (i == 1) NULL else paste0("clarity-", j,
+          "-1"),
         showInLegend = i == 1,
         legendIndex = j,
         xAxis = diamond_panels$axis[i],
@@ -317,7 +328,8 @@ for (i in seq_along(diamond_groups)) {
   }
 }
 
-# Reflow the same nine panels into a single column on narrow screens.
+# Reflow the same nine panels into a single column on narrow
+# screens.
 diamond_mobile_axes <- highchart() |>
   hc_gridAxis(
     nrow = 9, ncol = 1,
@@ -325,7 +337,8 @@ diamond_mobile_axes <- highchart() |>
   )
 
 diamond_chart <- diamond_chart |>
-  # Reserve the full widget height when the mobile layout stacks all nine panels.
+  # Reserve the full widget height when the mobile layout stacks all
+  # nine panels.
   hc_chart(events = list(render = JS("function () {
     this.renderTo.style.height = this.chartHeight + 'px';
   }"))) |>

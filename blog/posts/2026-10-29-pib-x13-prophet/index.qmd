@@ -67,7 +67,8 @@ pib <- bcchr::get_series(
   transmute(date = as.Date(date), value = as.numeric(value)) |>
   arrange(date)
 
-# Ambos modelos necesitan los mismos trimestres, sin huecos ni valores faltantes.
+# Ambos modelos necesitan los mismos trimestres, sin huecos ni
+# valores faltantes.
 stopifnot(
   identical(pib$date, seq.Date(
     as.Date("1996-01-01"), as.Date("2026-04-01"), by = "3 months"
@@ -109,7 +110,8 @@ y descomposición SEATS.
 
 modelo_x13 <- seas(
   ts(log(pib$value), start = c(1996, 1), frequency = 4),
-  # El logaritmo ya está aplicado; X-13 no debe transformar otra vez.
+  # El logaritmo ya está aplicado; X-13 no debe transformar otra
+  # vez.
   transform.function = "none",
   outlier.types = c("ao", "ls")
 )
@@ -144,7 +146,8 @@ modelo_prophet <- prophet(
   yearly.seasonality = 2,
   weekly.seasonality = FALSE,
   daily.seasonality = FALSE,
-  # Solo comparamos componentes históricos; no calculamos intervalos.
+  # Solo comparamos componentes históricos; no calculamos
+  # intervalos.
   uncertainty.samples = 0
 )
 
@@ -167,7 +170,8 @@ componentes <- bind_rows(
     date = pib$date,
     modelo = "X-13 / SEATS",
     tendencia = as.numeric(seasonal::trend(modelo_x13)),
-    estacionalidad = as.numeric(series(modelo_x13, "seats.seasonal")),
+    estacionalidad = as.numeric(series(modelo_x13,
+      "seats.seasonal")),
     restante = as.numeric(seasonal::irregular(modelo_x13))
   ),
   tibble::tibble(
@@ -200,12 +204,14 @@ componentes |>
     )
   ) |>
   ggplot(aes(date, valor, colour = modelo)) +
-  # Una transparencia leve permite distinguir las curvas superpuestas.
+  # Una transparencia leve permite distinguir las curvas
+  # superpuestas.
   geom_line(linewidth = 0.7, alpha = 0.75) +
   scale_colour_manual(values = c(
     "X-13 / SEATS" = "#0072B2", "Prophet" = "#D55E00"
   )) +
-  # Cada componente necesita su escala para que se vean sus variaciones.
+  # Cada componente necesita su escala para que se vean sus
+  # variaciones.
   facet_wrap(vars(componente), ncol = 1, scales = "free_y") +
   labs(x = NULL, y = "Componente en logaritmos", colour = NULL)
 ```
@@ -239,9 +245,11 @@ comparacion <- pib |>
     x13 = exp(as.numeric(seasonal::final(modelo_x13))),
     prophet = exp(log(value) - ajuste_prophet$yearly)
   ) |>
-  pivot_longer(c(x13, prophet), names_to = "modelo", values_to = "pib")
+  pivot_longer(c(x13, prophet), names_to = "modelo",
+    values_to = "pib")
 
-grafico_ajuste <- ggplot(comparacion, aes(date, pib, colour = modelo)) +
+grafico_ajuste <- ggplot(comparacion, aes(date, pib,
+  colour = modelo)) +
   geom_line(linewidth = 0.7, alpha = 0.75) +
   scale_colour_manual(
     values = c(x13 = "#0072B2", prophet = "#D55E00"),
@@ -250,7 +258,8 @@ grafico_ajuste <- ggplot(comparacion, aes(date, pib, colour = modelo)) +
   ) +
   labs(
     title = "PIB desestacionalizado con X-13 y Prophet",
-    x = NULL, y = "Miles de millones de pesos encadenados", colour = NULL
+    x = NULL, y = "Miles de millones de pesos encadenados",
+      colour = NULL
   )
 
 grafico_ajuste
@@ -264,11 +273,13 @@ La historia completa muestra el recorrido del PIB. Ahora acerquémonos a los
 #| column: page
 
 # La ventana depende del último dato, no de la fecha de ejecución.
-inicio_reciente <- seq.Date(max(comparacion$date), by = "-10 years", length.out = 2)[2]
+inicio_reciente <- seq.Date(max(comparacion$date), by = "-10 years",
+  length.out = 2)[2]
 comparacion_reciente <- comparacion |>
   filter(date > inicio_reciente)
 
-# Reemplazamos los datos y conservamos las capas y colores del gráfico completo.
+# Reemplazamos los datos y conservamos las capas y colores del
+# gráfico completo.
 grafico_ajuste_reciente <- grafico_ajuste + comparacion_reciente +
   labs(subtitle = "Últimos diez años disponibles")
 

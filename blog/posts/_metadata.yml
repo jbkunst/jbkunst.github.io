@@ -6,10 +6,10 @@ format:
     code-tools: false
     toc-location: right
     toc-depth: 2
-execute:
-  fig-format: svg
-  fig-align: center
+    fig-format: svg
+    fig-align: center
 
 knitr:
   opts_chunk:
+    fig.align: center
     out.width: "100%"

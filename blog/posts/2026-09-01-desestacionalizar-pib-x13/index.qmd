@@ -165,13 +165,15 @@ invisible(checkX13())
 options(bcchr.verbose = FALSE)
 
 codigo_pib <- "F032.PIB.FLU.R.CLP.EP18.Z.Z.0.T"
-codigo_pib_desestacionalizado_bcch <- "F032.PIB.FLU.R.CLP.EP18.Z.Z.1.T"
+codigo_pib_desestacionalizado_bcch <-
+  "F032.PIB.FLU.R.CLP.EP18.Z.Z.1.T"
 fecha_corte <- as.Date("2026-06-30")
 
 # TRUE permite estudiar una descomposición aditiva en logaritmos.
 usar_log <- TRUE
 
-# Convierte una tabla con date y series en columnas al formato largo de ggplot.
+# Convierte una tabla con date y series en columnas al formato largo
+# de ggplot.
 series_a_formato_largo <- function(datos) {
   pivot_longer(
     datos,
@@ -280,7 +282,8 @@ pib_modelo_ts <- stats::ts(
   pib_modelo_valor,
   start = c(
     as.integer(format(pib_original$date[[1]], "%Y")),
-    (as.integer(format(pib_original$date[[1]], "%m")) - 1L) %/% 3L + 1L
+    (as.integer(format(pib_original$date[[1]],
+      "%m")) - 1L) %/% 3L + 1L
   ),
   frequency = 4
 )
@@ -314,7 +317,11 @@ ggplot(
   facet_wrap(vars(serie),
     ncol = 1, scales = "free_y") +
   labs(title = "PIB antes y después de aplicar logaritmos",
-    subtitle = "El logaritmo comprime las variaciones y puede estabilizar su varianza",
+    subtitle =
+      paste0(
+        "El logaritmo comprime las variaciones y puede ",
+        "estabilizar su varianza"
+      ),
     x = NULL, y = NULL)
 ```
 
@@ -462,7 +469,11 @@ ggplot(
   ) +
   scale_y_continuous(expand = expansion(mult = c(0.05, 0.24))) +
   labs(title = "PIB observado y outliers detectados por X-13",
-    subtitle = "Los puntos localizan AO y LS; las etiquetas no prueban causalidad",
+    subtitle =
+      paste0(
+        "Los puntos localizan AO y LS; las etiquetas no prueban ",
+        "causalidad"
+      ),
     x = NULL, y = escala_modelo)
 ```
 
@@ -573,7 +584,11 @@ ggplot(
   facet_wrap(vars(serie),
     ncol = 2, scales = "free_y") +
   labs(title = "Variables de la matriz X del regARIMA",
-    subtitle = "LS = cambio permanente; AO = pulso 0/1; calendario = contraste",
+    subtitle =
+      paste0(
+        "LS = cambio permanente; AO = pulso 0/1; calendario = ",
+        "contraste"
+      ),
     x = NULL, y = "Valor de X")
 ```
 
@@ -610,7 +625,11 @@ beta_por_variable <- setNames(
 beta <- unname(beta_por_variable[nombres_matriz_x])
 
 if (anyNA(beta)) {
-  stop("No fue posible alinear los coeficientes con las columnas de X.")
+  stop(
+    paste0(
+      "No fue posible alinear los coeficientes con las columnas ",
+      "de X."
+    ))
 }
 
 names(beta) <- colnames(matriz_x)
@@ -637,7 +656,8 @@ efectos_regarima <- series(
     end = stats::end(pib_modelo_ts)
   )
 
-efecto_x_beta_reconstruido <- as.numeric(as.matrix(matriz_x) %*% beta)
+efecto_x_beta_reconstruido <- as.numeric(as.matrix(matriz_x) %*%
+  beta)
 efecto_x_beta_x13 <- as.numeric(efectos_regarima[, "Total.Reg"])
 
 if (!isTRUE(all.equal(
@@ -645,7 +665,11 @@ if (!isTRUE(all.equal(
   efecto_x_beta_x13,
   tolerance = 1e-8
 ))) {
-  stop("El efecto X beta reconstruido no coincide con el informado por X-13.")
+  stop(
+    paste0(
+      "El efecto X beta reconstruido no coincide con el informado ",
+      "por X-13."
+    ))
 }
 
 comprobacion_x_beta <- tibble(
@@ -677,7 +701,8 @@ efectos_por_regresor <- sweep(
   FUN = "*"
 )
 
-colnames(efectos_por_regresor) <- make.names(colnames(efectos_por_regresor))
+colnames(efectos_por_regresor) <- make.names(colnames(
+  efectos_por_regresor))
 
 componentes_efecto_regresion <- efectos_por_regresor |>
   as.data.frame() |>
@@ -720,7 +745,8 @@ if (!isTRUE(all.equal(
   efecto_x_beta_x13,
   tolerance = 1e-8
 ))) {
-  stop("La suma C(t) + L(t) + A(t) no coincide con el efecto total.")
+  stop(
+    "La suma C(t) + L(t) + A(t) no coincide con el efecto total.")
 }
 
 efecto_regresion_total <- efecto_regresion_total |>
@@ -806,13 +832,15 @@ pib_linealizado
 preajuste_regarima_ancho <- tibble(
   date = pib_original$date,
   `Original usada por X-13` = as.numeric(original(modelo)),
-  `Efectos de regresión` = as.numeric(efectos_regarima[, "Total.Reg"]),
+  `Efectos de regresión` = as.numeric(efectos_regarima[,
+    "Total.Reg"]),
   `Linealizada = Original - efectos de regresión` = as.numeric(
     pib_linealizado
   )
 )
 
-preajuste_regarima <- series_a_formato_largo(preajuste_regarima_ancho) |>
+preajuste_regarima <- series_a_formato_largo(
+  preajuste_regarima_ancho) |>
   mutate(
     serie = factor(
       serie,
@@ -851,9 +879,14 @@ ggplot(
   geom_line(linewidth = 0.6) +
   facet_wrap(vars(serie), ncol = 1, scales = "free_y") +
   labs(title = "Preajuste regARIMA antes de SEATS",
-    subtitle = "Escalas verticales independientes; el efecto de regresión aparece abajo",
+    subtitle =
+      paste0(
+        "Escalas verticales independientes; el efecto de ",
+        "regresión aparece abajo"
+      ),
     x = NULL, y = escala_modelo,
-    caption = "La línea cero se muestra solo para los efectos de regresión")
+    caption =
+      "La línea cero se muestra solo para los efectos de regresión")
 ```
 
 Los paneles tienen la misma altura, pero usan escalas verticales independientes.
@@ -896,7 +929,8 @@ ggplot(
 ) +
   geom_line(linewidth = 0.7) +
   labs(title = "log(PIB) observado y serie linealizada",
-    subtitle = "La linealización retira X beta, no la estacionalidad",
+    subtitle =
+      "La linealización retira X beta, no la estacionalidad",
     x = NULL, y = escala_modelo, colour = NULL, linetype = NULL)
 ```
 
@@ -972,8 +1006,10 @@ dentro de regARIMA; esta secuencia solo sirve para leer el resultado.
 
 residuos_regarima <- residuals(modelo)
 
-# La diferenciación ARIMA puede dejar sin innovación el primer trimestre. Los
-# índices ts permiten alinear las 121 innovaciones con los 122 datos originales.
+# La diferenciación ARIMA puede dejar sin innovación el primer
+# trimestre. Los
+# índices ts permiten alinear las 121 innovaciones con los 122 datos
+# originales.
 residuos_df <- tibble(
   date = pib_original$date,
   periodo = as.numeric(stats::time(pib_modelo_ts))
@@ -1010,7 +1046,8 @@ ggplot(
   geom_hline(yintercept = 0, colour = "grey60") +
   geom_line(linewidth = 0.6) +
   labs(title = "Innovaciones del modelo regARIMA",
-    subtitle = "Deben fluctuar alrededor de cero sin patrones persistentes",
+    subtitle =
+      "Deben fluctuar alrededor de cero sin patrones persistentes",
     x = NULL, y = "Innovación")
 ```
 
@@ -1029,7 +1066,11 @@ acf_innovaciones <- stats::acf(
 autoplot(acf_innovaciones) +
   labs(
     title = "Autocorrelación de las innovaciones regARIMA",
-    subtitle = "Las barras deberían permanecer dentro de las bandas de confianza",
+    subtitle =
+      paste0(
+        "Las barras deberían permanecer dentro de las bandas de ",
+        "confianza"
+      ),
     x = "Rezago",
     y = "Autocorrelación"
   )
@@ -1164,7 +1205,11 @@ ggplot(
 ) +
   geom_line(linewidth = 0.7) +
   labs(title = "PIB observado y desestacionalizado",
-    subtitle = "Se retira la estacionalidad; los AO y LS se conservan por defecto",
+    subtitle =
+      paste0(
+        "Se retira la estacionalidad; los AO y LS se conservan ",
+        "por defecto"
+      ),
     x = NULL, y = escala_modelo, colour = NULL, linetype = NULL)
 ```
 
@@ -1259,7 +1304,8 @@ ggplot(
   facet_wrap(vars(serie),
     ncol = 2, scales = "free_y") +
   labs(title = "Descomposición aditiva del PIB",
-    subtitle = paste(escala_modelo, "· escalas verticales independientes"),
+    subtitle = paste(escala_modelo,
+      "· escalas verticales independientes"),
     x = NULL, y = NULL)
 ```
 
@@ -1368,8 +1414,13 @@ ggplot(
   geom_hline(yintercept = 0, colour = "grey60") +
   geom_line(linewidth = 0.65) +
   labs(title = "Variación trimestral con y sin ajuste estacional",
-    subtitle = "La serie original mezcla el movimiento económico con efectos recurrentes",
-    x = NULL, y = "Variación trimestral (%)", colour = NULL, linetype = NULL)
+    subtitle =
+      paste0(
+        "La serie original mezcla el movimiento económico con ",
+        "efectos recurrentes"
+      ),
+    x = NULL, y = "Variación trimestral (%)", colour = NULL,
+      linetype = NULL)
 ```
 
 ```{r}
@@ -1391,7 +1442,11 @@ ggplot(
   ) +
   geom_point(size = 0.8) +
   labs(title = "Diferencia producida por el ajuste estacional",
-    subtitle = "Cada segmento parte de cero; la diferencia no representa un error",
+    subtitle =
+      paste0(
+        "Cada segmento parte de cero; la diferencia no representa ",
+        "un error"
+      ),
     x = NULL, y = "Diferencia (puntos porcentuales)")
 ```
 
@@ -1408,7 +1463,8 @@ resumen_ajuste <- variacion_trimestral |>
       variacion_desestacionalizada_pct,
       na.rm = TRUE
     ),
-    diferencia_absoluta_media_pp = mean(abs(efecto_ajuste_pp), na.rm = TRUE)
+    diferencia_absoluta_media_pp = mean(abs(efecto_ajuste_pp),
+      na.rm = TRUE)
   )
 resumen_ajuste
 ```
@@ -1472,7 +1528,8 @@ comparacion_bcch <- tibble(
       nivel_bcch / lag(nivel_bcch) - 1
     ),
     diferencia_nivel_pct = 100 * (nivel_estimado / nivel_bcch - 1),
-    diferencia_variacion_pp = variacion_estimada_pct - variacion_bcch_pct
+    diferencia_variacion_pp = variacion_estimada_pct -
+      variacion_bcch_pct
   )
 
 comparacion_bcch
@@ -1533,7 +1590,11 @@ ggplot(
   )) +
   labs(
     title = "Dos estimaciones del PIB desestacionalizado",
-    subtitle = "La cercanía es informativa; las especificaciones no se suponen idénticas",
+    subtitle =
+      paste0(
+        "La cercanía es informativa; las especificaciones no se ",
+        "suponen idénticas"
+      ),
     x = NULL,
     y = NULL,
     colour = NULL,
@@ -1555,7 +1616,8 @@ ggplot(
   geom_line(linewidth = 0.65) +
   labs(
     title = "Diferencia entre las series desestacionalizadas",
-    subtitle = "Ajuste estimado con X-13 respecto de la serie oficial",
+    subtitle =
+      "Ajuste estimado con X-13 respecto de la serie oficial",
     x = NULL,
     y = "Diferencia (%)"
   )
@@ -1572,7 +1634,8 @@ valor verdadero ni como un conjunto de prueba.
 
 resumen_comparacion_bcch <- comparacion_bcch |>
   summarise(
-    observaciones_nivel = sum(complete.cases(nivel_estimado, nivel_bcch)),
+    observaciones_nivel = sum(complete.cases(nivel_estimado,
+      nivel_bcch)),
     observaciones_variacion = sum(complete.cases(
       variacion_estimada_pct,
       variacion_bcch_pct
@@ -1719,12 +1782,14 @@ arima_paso_a_paso_ancho <- arima_paso_a_paso |>
   transmute(
     date,
     `"1. Serie linealizada:"~z[t]` = linealizada,
-    `"2. Primera diferencia regular:"~(1-B)*z[t]` = diferencia_regular,
+    `"2. Primera diferencia regular:"~(1-B)*z[t]` =
+      diferencia_regular,
     `"3. Primera diferencia regular y estacional:"~(1-B)*(1-B^4)*z[t]` =
       diferencia_regular_estacional
   )
 
-arima_paso_a_paso_largo <- series_a_formato_largo(arima_paso_a_paso_ancho)
+arima_paso_a_paso_largo <- series_a_formato_largo(
+  arima_paso_a_paso_ancho)
 
 ggplot(
   arima_paso_a_paso_largo,
@@ -1733,8 +1798,13 @@ ggplot(
   geom_line(linewidth = 0.6) +
   facet_wrap(vars(serie),
     ncol = 1, scales = "free_y", labeller = label_parsed) +
-  labs(title = "Cómo las diferencias transforman la serie linealizada",
-    subtitle = "Cada panel agrega una diferencia; las escalas verticales son independientes",
+  labs(title =
+    "Cómo las diferencias transforman la serie linealizada",
+    subtitle =
+      paste0(
+        "Cada panel agrega una diferencia; las escalas verticales ",
+        "son independientes"
+      ),
     x = NULL, y = NULL)
 ```
 
@@ -1926,7 +1996,11 @@ ggplot() +
     "Pronóstico regARIMA" = "#D55E00"
   )) +
   labs(title = "log(PIB) observado y pronóstico regARIMA",
-    subtitle = "Últimos quince años observados y doce trimestres pronosticados",
+    subtitle =
+      paste0(
+        "Últimos quince años observados y doce trimestres ",
+        "pronosticados"
+      ),
     x = NULL, y = escala_modelo, colour = NULL)
 ```
 

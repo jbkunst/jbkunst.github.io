@@ -75,7 +75,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-5e0df532ede4f19d9f61169c40201643.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
     "search-matching-documents-text": "matching documents",
@@ -261,7 +261,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"darkorange"</span>,<span class="st">"darkorchid"</span>,<span class="st">"cyan4"</span><span class="op">)</span></span>
 <span><span class="va">post_font_family</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html">theme_get</a></span><span class="op">(</span><span class="op">)</span><span class="op">$</span><span class="va">text</span><span class="op">$</span><span class="va">family</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -326,7 +326,8 @@ window.Quarto = {
 <span>    <span class="co"># additional parameters</span></span>
 <span>    label_key <span class="op">=</span> <span class="va">name</span>,</span>
 <span>    keep_scales <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>    label_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray40"</span>, label.r <span class="op">=</span> <span class="fl">0</span>, fill <span class="op">=</span> <span class="st">"gray95"</span><span class="op">)</span>,</span>
+<span>    label_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray40"</span>, label.r <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>      fill <span class="op">=</span> <span class="st">"gray95"</span><span class="op">)</span>,</span>
 <span>    <span class="co"># can change previous parameters</span></span>
 <span>    unhighlighted_params <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>size <span class="op">=</span> <span class="fl">1.5</span>, color <span class="op">=</span> <span class="st">"darkorchid"</span><span class="op">)</span></span>
 <span>    <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -400,7 +401,8 @@ window.Quarto = {
 <span>    <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggforce.data-imaginist.com/reference/geom_mark_circle.html">geom_mark_circle</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span></span>
-<span>      filter <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/coalesce.html">coalesce</a></span><span class="op">(</span><span class="va">bill_length_mm</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">bill_length_mm</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>      filter <span class="op">=</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/coalesce.html">coalesce</a></span><span class="op">(</span><span class="va">bill_length_mm</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">==</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">bill_length_mm</span>,</span>
+<span>        na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
 <span>      label <span class="op">=</span> <span class="cn">NULL</span>, </span>
 <span>      description <span class="op">=</span> <span class="st">"A rare penguin!"</span></span>
 <span>      <span class="op">)</span>,</span>
@@ -563,7 +565,8 @@ window.Quarto = {
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/martin-borkovec/ggparty">ggparty</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">penguinct</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/partykit/man/ctree.html">ctree</a></span><span class="op">(</span></span>
-<span>  <span class="va">species</span> <span class="op">~</span> <span class="va">bill_length_mm</span> <span class="op">+</span> <span class="va">bill_depth_mm</span> <span class="op">+</span> <span class="va">flipper_length_mm</span> <span class="op">+</span> <span class="va">body_mass_g</span> <span class="op">+</span> <span class="va">sex</span>,</span>
+<span>  <span class="va">species</span> <span class="op">~</span> <span class="va">bill_length_mm</span> <span class="op">+</span> <span class="va">bill_depth_mm</span> <span class="op">+</span> <span class="va">flipper_length_mm</span> <span class="op">+</span></span>
+<span>    <span class="va">body_mass_g</span> <span class="op">+</span> <span class="va">sex</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">penguins</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
@@ -575,8 +578,8 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<div class="cell my-4 page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/ggparty/man/ggparty.html">ggparty</a></span><span class="op">(</span><span class="va">penguinct</span><span class="op">)</span> <span class="op">+</span></span>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb21"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">penguin_tree_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/ggparty/man/ggparty.html">ggparty</a></span><span class="op">(</span><span class="va">penguinct</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/ggparty/man/geom_edge.html">geom_edge</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray80"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Opaque labels hide the branches behind the split values.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/ggparty/man/geom_edge_label.html">geom_edge_label</a></span><span class="op">(</span></span>
@@ -614,9 +617,11 @@ window.Quarto = {
 <span>    label.col <span class="op">=</span> <span class="cn">NA</span>, <span class="co"># no box</span></span>
 <span>    nudge_y <span class="op">=</span> <span class="fl">0.01</span></span>
 <span>    <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/ggparty-tree-plot-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/ggparty-tree-plot-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -654,7 +659,7 @@ window.Quarto = {
 </section><section id="ggparty-parttree" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="ggparty-parttree">
 <code>{ggparty}</code> + <code>{parttree}</code>
 </h2>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <details class="code-fold"><summary>Code</summary><div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb23"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">dpred_node</span> <span class="op">&lt;-</span> <span class="va">penguins</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html">select</a></span><span class="op">(</span><span class="va">species</span>, <span class="va">bill_length_mm</span>, <span class="va">bill_depth_mm</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span></span>
@@ -695,8 +700,8 @@ window.Quarto = {
 <span>    <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div class="cell my-4 page-columns page-full">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">ggp</span> <span class="op">+</span></span>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb26"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">penguin_regions_tree_plot</span> <span class="op">&lt;-</span> <span class="va">ggp</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/ggparty/man/geom_edge.html">geom_edge</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"gray80"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="co"># Opaque labels hide the branches behind the split values.</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/ggparty/man/geom_edge_label.html">geom_edge_label</a></span><span class="op">(</span></span>
@@ -732,7 +737,8 @@ window.Quarto = {
 <span>      </span>
 <span>      <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html">geom_rect</a></span><span class="op">(</span></span>
 <span>        data <span class="op">=</span> <span class="va">dparttree</span>, </span>
-<span>        <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">xmin</span>, xmax <span class="op">=</span> <span class="va">xmax</span>, ymin <span class="op">=</span> <span class="va">ymin</span>, ymax <span class="op">=</span> <span class="va">ymax</span>, fill <span class="op">=</span> <span class="va">species</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="va">xmin</span>, xmax <span class="op">=</span> <span class="va">xmax</span>, ymin <span class="op">=</span> <span class="va">ymin</span>, ymax <span class="op">=</span> <span class="va">ymax</span>,</span>
+<span>          fill <span class="op">=</span> <span class="va">species</span><span class="op">)</span>,</span>
 <span>        alpha <span class="op">=</span> <span class="fl">0.5</span>, </span>
 <span>        color <span class="op">=</span> <span class="st">"gray40"</span>,</span>
 <span>        <span class="op">)</span>,</span>
@@ -758,9 +764,11 @@ window.Quarto = {
 <span>    label.col <span class="op">=</span> <span class="cn">NA</span>, <span class="co"># no box</span></span>
 <span>    nudge_y <span class="op">=</span> <span class="fl">0.01</span></span>
 <span>    <span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell my-4 page-columns page-full" data-layout-align="center">
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/ggparty-parttree-comparison-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/ggparty-parttree-comparison-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -785,7 +793,11 @@ window.Quarto = {
 <span>    <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html">plot_annotation</a></span><span class="op">(</span></span>
 <span>    title <span class="op">=</span> <span class="st">"Some ggplot2 objects"</span>,</span>
-<span>    subtitle <span class="op">=</span> <span class="st">"The plot (a) shows one aspect, while (b) presents additional data."</span>,</span>
+<span>    subtitle <span class="op">=</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span></span>
+<span>        <span class="st">"The plot (a) shows one aspect, while (b) presents "</span>,</span>
+<span>        <span class="st">"additional data."</span></span>
+<span>      <span class="op">)</span>,</span>
 <span>    tag_levels <span class="op">=</span> <span class="st">"a"</span>,</span>
 <span>    tag_prefix <span class="op">=</span> <span class="st">"("</span>,</span>
 <span>    tag_suffix <span class="op">=</span> <span class="st">")"</span></span>

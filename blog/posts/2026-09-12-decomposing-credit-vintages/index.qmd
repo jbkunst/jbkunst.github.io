@@ -118,7 +118,11 @@ library(ggplot2)
 library(lubridate)
 library(tidyr)
 
-data_url <- "https://sabanners001.blob.core.windows.net/statistics/public/loan_dataset_investor.xlsx"
+data_url <-
+  paste0(
+    "https://sabanners001.blob.core.windows.net/statistics/public/",
+    "loan_dataset_investor.xlsx"
+  )
 country_name <- "Estonia"
 data_dir <- "blog/posts/2026-09-12-decomposing-credit-vintages/data"
 data_file <- file.path(data_dir, "bondora-apc-data.rds")
@@ -227,7 +231,8 @@ max_start_age <- max_age - horizon_months + 1L
 
 loans <- loans_raw |>
   mutate(
-    # Excel stores this field as a serial date in the current workbook.
+    # Excel stores this field as a serial date in the current
+    # workbook.
     loan_date = if (inherits(loan_issued_at, "Date")) {
       loan_issued_at
     } else {
@@ -413,10 +418,15 @@ portfolio_rd3m
 ggplot(portfolio_rd3m, aes(period, rd3m)) +
   geom_line(linewidth = 0.9, alpha = 0.8) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "Rolling three-month portfolio default risk",
-    subtitle = "Each point covers the starting month and the following two months",
+    subtitle =
+      paste0(
+        "Each point covers the starting month and the following ",
+        "two months"
+      ),
     x = "Window start",
     y = "RD3M"
   )
@@ -522,10 +532,12 @@ age_rd3m
 
 ggplot(age_rd3m, aes(age, rd3m)) +
   geom_line(linewidth = 0.9, alpha = 0.8) +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "Three-month default risk by starting age",
-    subtitle = "All origination cohorts and calendar periods pooled",
+    subtitle =
+      "All origination cohorts and calendar periods pooled",
     x = "Starting age (months)",
     y = "RD3M"
   )
@@ -551,7 +563,8 @@ cohort_rd3m
 ggplot(cohort_rd3m, aes(cohort, rd3m)) +
   geom_line(linewidth = 0.9, alpha = 0.8) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "Three-month default risk by origination cohort",
     subtitle = "All starting ages and calendar periods pooled",
@@ -653,11 +666,13 @@ explain for that starting age.
 
 apc_decomposition <- apc_decomposition |>
   mutate(
-    cohort_effect = weighted.mean(residual_after_age, loans_at_risk),
+    cohort_effect = weighted.mean(residual_after_age,
+      loans_at_risk),
     .by = cohort
   ) |>
   mutate(
-    residual_after_cohort = y_logit - mu - age_effect - cohort_effect
+    residual_after_cohort = y_logit - mu - age_effect -
+      cohort_effect
   )
 ```
 
@@ -671,11 +686,13 @@ age profile has already been allocated.
 
 apc_decomposition <- apc_decomposition |>
   mutate(
-    period_effect = weighted.mean(residual_after_cohort, loans_at_risk),
+    period_effect = weighted.mean(residual_after_cohort,
+      loans_at_risk),
     .by = period
   ) |>
   mutate(
-    residual_after_period = y_logit - mu - age_effect - cohort_effect -
+    residual_after_period = y_logit - mu - age_effect -
+      cohort_effect -
       period_effect
   )
 ```
@@ -808,10 +825,12 @@ apc_decomposition <- apc_decomposition |>
     contribution_age = risk_after_age - risk_base,
     contribution_cohort = risk_after_cohort - risk_after_age,
     contribution_period = risk_after_period - risk_after_cohort,
-    # The final display residual closes the gap to the unadjusted cell RD3M.
+    # The final display residual closes the gap to the unadjusted
+    # cell RD3M.
     contribution_residual = rd3m - risk_after_period,
     reconstructed_rd3m = risk_base + contribution_age +
-      contribution_cohort + contribution_period + contribution_residual
+      contribution_cohort + contribution_period +
+        contribution_residual
   )
 ```
 
@@ -839,13 +858,17 @@ portfolio_apc <- apc_decomposition |>
   summarise(
     base = weighted.mean(risk_base, loans_at_risk),
     age_component = weighted.mean(contribution_age, loans_at_risk),
-    cohort_component = weighted.mean(contribution_cohort, loans_at_risk),
-    period_component = weighted.mean(contribution_period, loans_at_risk),
-    residual_component = weighted.mean(contribution_residual, loans_at_risk),
+    cohort_component = weighted.mean(contribution_cohort,
+      loans_at_risk),
+    period_component = weighted.mean(contribution_period,
+      loans_at_risk),
+    residual_component = weighted.mean(contribution_residual,
+      loans_at_risk),
     .by = period
   ) |>
   mutate(
-    fitted_rd3m = base + age_component + cohort_component + period_component,
+    fitted_rd3m = base + age_component + cohort_component +
+      period_component,
     reconstructed_rd3m = fitted_rd3m + residual_component
   ) |>
   left_join(
@@ -896,7 +919,8 @@ ggplot(portfolio_apc, aes(period)) +
     )
   ) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "Observed and APC-fitted portfolio risk",
     subtitle = "The remaining gap is the portfolio-level residual",
@@ -950,7 +974,8 @@ ggplot(
   aes(period, contribution, fill = component)
 ) +
   geom_hline(yintercept = 0, linewidth = 0.3, colour = "#808080") +
-  # Reverse the default stack so Base is always added first from zero.
+  # Reverse the default stack so Base is always added first from
+  # zero.
   geom_col(
     width = 25,
     alpha = 0.85,
@@ -966,10 +991,15 @@ ggplot(
   ) +
   scale_fill_manual(values = component_colours) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "What drives rolling three-month portfolio risk?",
-    subtitle = "Base is added first; the other components move RD3M above or below it",
+    subtitle =
+      paste0(
+        "Base is added first; the other components move RD3M ",
+        "above or below it"
+      ),
     x = "Window start",
     y = "Contribution to RD3M",
     fill = NULL
@@ -997,7 +1027,8 @@ ggplot(
   facet_wrap(vars(component), ncol = 3) +
   scale_fill_manual(values = component_colours) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "How each APC component changes through time",
     subtitle = "All panels use the same RD3M contribution scale",

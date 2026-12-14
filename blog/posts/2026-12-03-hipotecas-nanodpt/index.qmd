@@ -107,8 +107,10 @@ mortgages <- read_csv(
     enriched_order = orden_enriquecido
   ) |>
   mutate(
-    split = recode(split, entrenamiento = "training", prueba = "test"),
-    target = factor(target, levels = c(0, 1), labels = c("no_arrears", "arrears"))
+    split = recode(split, entrenamiento = "training",
+      prueba = "test"),
+    target = factor(target, levels = c(0, 1),
+      labels = c("no_arrears", "arrears"))
   )
 
 glimpse(mortgages)
@@ -210,7 +212,8 @@ weights <- read_rds(
 weight_structure <- tibble(
   component = names(weights),
   dimensions = map_chr(weights, function(parameter) {
-    shape <- if (is.null(dim(parameter))) length(parameter) else dim(parameter)
+    shape <- if (is.null(dim(parameter))) length(
+      parameter) else dim(parameter)
     paste(shape, collapse = " x ")
   }),
   parameters = map_int(weights, length)
@@ -336,7 +339,11 @@ make_context <- function(
 ) {
   if (length(n) != 1L || !is.numeric(n) || !is.finite(n) ||
       n < 1 || n != floor(n) || n > nrow(data)) {
-    stop("n must be an integer between 1 and the number of available loans.")
+    stop(
+      paste0(
+        "n must be an integer between 1 and the number of ",
+        "available loans."
+      ))
   }
 
   stopifnot(
@@ -348,14 +355,16 @@ make_context <- function(
 
   if (length(target_rate) != 1L || !is.numeric(target_rate) ||
       (!is.na(target_rate) &&
-         (!is.finite(target_rate) || target_rate < 0 || target_rate > 1))) {
+         (!is.finite(target_rate) || target_rate < 0 ||
+           target_rate > 1))) {
     stop("target_rate must be NA or a proportion between 0 and 1.")
   }
 
   # Colab selections retain their original rows and order.
   if (selection == "colab_training") {
     context <- data |> slice_head(n = n)
-  } else if (selection %in% c("colab_random", "colab_target_1_25pct")) {
+  } else if (selection %in% c("colab_random",
+    "colab_target_1_25pct")) {
     column <- if (selection == "colab_random") {
       "random_order"
     } else {
@@ -380,14 +389,21 @@ make_context <- function(
       n_positive <- round(n * target_rate)
       n_negative <- n - n_positive
 
-      if (n_positive > nrow(positives) || n_negative > nrow(negatives)) {
-        stop("There are not enough loans in each class for this sample size and target rate.")
+      if (n_positive > nrow(positives) || n_negative > nrow(
+        negatives)) {
+        stop(
+          paste0(
+            "There are not enough loans in each class for this ",
+            "sample size and target rate."
+          ))
       }
 
       context <- withr::with_seed(seed, {
         bind_rows(
-          positives |> slice_sample(prop = 1) |> slice_head(n = n_positive),
-          negatives |> slice_sample(prop = 1) |> slice_head(n = n_negative)
+          positives |> slice_sample(prop = 1) |> slice_head(n =
+            n_positive),
+          negatives |> slice_sample(prop = 1) |> slice_head(n =
+            n_negative)
         )
       })
     }
@@ -395,7 +411,8 @@ make_context <- function(
     stop("Unknown selection.")
   }
 
-  # Keep only the identifier, response, and selected predictors in the context.
+  # Keep only the identifier, response, and selected predictors in
+  # the context.
   context |>
     select(loan_id, target, all_of(features))
 }
@@ -440,7 +457,8 @@ sample_configs <- crossing(
     seed = 1L,
     selection = "seed",
     context_id = paste(
-      feature_set, n, coalesce(as.character(target_rate), "natural"),
+      feature_set, n, coalesce(as.character(target_rate),
+        "natural"),
       seed, sep = "_"
     )
   )
@@ -453,7 +471,8 @@ colab_configs <- bind_rows(
   ) |>
     mutate(
       n = 1024,
-      target_rate = if_else(selection == "colab_random", NA_real_, 0.25)
+      target_rate = if_else(selection == "colab_random", NA_real_,
+        0.25)
     ),
   tibble(
     feature_set = names(feature_sets),
@@ -470,7 +489,8 @@ colab_configs <- bind_rows(
 data_configs <- bind_rows(colab_configs, sample_configs) |>
   mutate(
     n_features = map_int(feature_set, ~ length(feature_sets[[.x]])),
-    sampling = if_else(is.na(target_rate), "Random", "Target 1: 25 %"),
+    sampling = if_else(is.na(target_rate), "Random",
+      "Target 1: 25 %"),
     source = if_else(selection == "seed", "Seed 1", "Colab")
   )
 ```
@@ -657,7 +677,8 @@ Definimos una función por algoritmo. Cada una recibe un contexto que ya contien
 ```{r}
 #| label: predict-with-nanodpt
 
-predict_with_nanodpt <- function(context, queries, pretrained_weights = weights) {
+predict_with_nanodpt <- function(context, queries,
+  pretrained_weights = weights) {
   context_x <- context |>
     select(-loan_id, -target) |>
     as.matrix()
@@ -668,7 +689,8 @@ predict_with_nanodpt <- function(context, queries, pretrained_weights = weights)
   context_y <- as.integer(context$target == "arrears")
 
   start <- proc.time()[["elapsed"]]
-  score <- nanodpt_predict(context_x, context_y, query_x, pretrained_weights)
+  score <- nanodpt_predict(context_x, context_y, query_x,
+    pretrained_weights)
 
   list(
     score = score,
@@ -715,7 +737,8 @@ fit_logistic <- function(context, queries) {
 
   centers <- training_x |> summarise(across(everything(), mean))
   scales <- training_x |>
-    summarise(across(everything(), ~ sqrt(mean((.x - mean(.x))^2)))) |>
+    summarise(across(everything(),
+      ~ sqrt(mean((.x - mean(.x))^2)))) |>
     mutate(across(everything(), ~ if_else(.x == 0, 1, .x)))
 
   training_x <- training_x |>
@@ -730,7 +753,8 @@ fit_logistic <- function(context, queries) {
       ~ (.x - centers[[cur_column()]]) / scales[[cur_column()]]
     ))
 
-  # Each class receives the same total weight within the selected sample.
+  # Each class receives the same total weight within the selected
+  # sample.
   sample_weights <- context |>
     add_count(target, name = "class_n") |>
     mutate(weight = n() / (2 * class_n)) |>
@@ -739,7 +763,8 @@ fit_logistic <- function(context, queries) {
   sample_lambda <- 1 / sum(sample_weights)
   case_weights <- hardhat::importance_weights(sample_weights)
 
-  specification <- logistic_reg(penalty = sample_lambda, mixture = 0) |>
+  specification <- logistic_reg(penalty = sample_lambda,
+    mixture = 0) |>
     set_engine(
       "glmnet",
       standardize = FALSE,
@@ -782,7 +807,8 @@ models <- list(
   XGBoost = fit_xgboost
 )
 
-# The NanoDPT limit belongs to the evaluation plan, not the data configuration.
+# The NanoDPT limit belongs to the evaluation plan, not the data
+# configuration.
 sample_plan <- crossing(
   context_id = sample_configs$context_id,
   model = names(models)
@@ -792,9 +818,11 @@ sample_plan <- crossing(
     by = "context_id"
   ) |>
   filter(model != "NanoDPT" | n <= 4096) |>
-  transmute(context_id, model, id = paste(model, context_id, sep = "_"))
+  transmute(context_id, model, id = paste(model, context_id,
+    sep = "_"))
 
-# For the original selections, reproduce the seven published model evaluations.
+# For the original selections, reproduce the seven published model
+# evaluations.
 colab_plan <- bind_rows(
   colab_configs |>
     filter(n == 1024) |>
@@ -803,18 +831,21 @@ colab_plan <- bind_rows(
       model = "NanoDPT",
       id = paste(
         "nano", feature_set,
-        if_else(selection == "colab_random", "random_sample", "target_1_25pct_sample"),
+        if_else(selection == "colab_random", "random_sample",
+          "target_1_25pct_sample"),
         sep = "_"
       )
     ),
   crossing(
-    colab_configs |> filter(n == 40000) |> select(context_id, feature_set),
+    colab_configs |> filter(n == 40000) |> select(context_id,
+      feature_set),
     model = c("XGBoost", "Logistic")
   ) |>
     filter(model == "XGBoost" | feature_set == "all_features") |>
     transmute(
       context_id, model,
-      id = if_else(model == "Logistic", "logistic", paste("xgb", feature_set, sep = "_"))
+      id = if_else(model == "Logistic", "logistic", paste("xgb",
+        feature_set, sep = "_"))
     )
 )
 
@@ -838,8 +869,10 @@ El AUC mide la capacidad de ordenamiento: un AUC de 0,80 significa que el score 
 
 evaluations <- pmap_dfr(
   data_configs |>
-    select(context_id, feature_set, n, target_rate, seed, selection),
-  function(context_id, feature_set, n, target_rate, seed, selection) {
+    select(context_id, feature_set, n, target_rate, seed,
+      selection),
+  function(context_id, feature_set, n, target_rate, seed,
+    selection) {
     context <- make_context(
       training,
       n = n,
@@ -865,7 +898,8 @@ evaluations <- pmap_dfr(
         model = model,
         positives = sum(context$target == "arrears"),
         observed_rate = mean(context$target == "arrears"),
-        auc = roc_auc_vec(test$target, score, event_level = "second"),
+        auc = roc_auc_vec(test$target, score,
+          event_level = "second"),
         auc_current = roc_auc_vec(
           test$target[test$current], score[test$current],
           event_level = "second"
@@ -892,7 +926,8 @@ Cada panel fija las variables y la selección del target; cada línea correspond
 plot_data <- results |>
   filter(experiment == "Sample size comparison") |>
   mutate(
-    total_minutes = (coalesce(fit_seconds, 0) + predict_seconds) / 60,
+    total_minutes = (coalesce(fit_seconds,
+      0) + predict_seconds) / 60,
     feature_set = recode(
       feature_set,
       origination_features = "16 origination features",
@@ -913,16 +948,19 @@ plot_data <- results |>
 auc_plot <- ggplot(plot_data, aes(n, auc, colour = model)) +
   geom_line() +
   geom_point(size = 2) +
-  # Exclude the palest yellow to keep lines visible on the light background.
+  # Exclude the palest yellow to keep lines visible on the light
+  # background.
   scale_colour_viridis_d(end = 0.85) +
-  # Panel widths follow the available range on the logarithmic x axis.
+  # Panel widths follow the available range on the logarithmic x
+  # axis.
   facet_grid(
     rows = vars(feature_set), cols = vars(sampling),
     scales = "free_x", space = "free_x"
   ) +
   scale_x_log10(
     breaks = sample_sizes,
-    labels = scales::label_number(big.mark = ",", decimal.mark = ".")
+    labels = scales::label_number(big.mark = ",",
+      decimal.mark = ".")
   ) +
   labs(x = "Loans used as examples", y = "AUC", colour = NULL) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
@@ -949,7 +987,8 @@ Mostramos el costo en **minutos**, en una figura separada. Sumamos ajuste y pred
 #| fig-cap: Tiempo de ajuste más predicción en minutos, medido secuencialmente para las mismas configuraciones de la figura de AUC.
 #| fig-alt: Cuatro paneles muestran el costo en minutos. El costo de NanoDPT aumenta con el contexto; los modelos tradicionales usan una fracción de minuto.
 
-time_plot <- ggplot(plot_data, aes(n, total_minutes, colour = model)) +
+time_plot <- ggplot(plot_data, aes(n, total_minutes,
+  colour = model)) +
   geom_line() +
   geom_point(size = 2) +
   scale_colour_viridis_d(end = 0.85) +
@@ -959,9 +998,11 @@ time_plot <- ggplot(plot_data, aes(n, total_minutes, colour = model)) +
   ) +
   scale_x_log10(
     breaks = sample_sizes,
-    labels = scales::label_number(big.mark = ",", decimal.mark = ".")
+    labels = scales::label_number(big.mark = ",",
+      decimal.mark = ".")
   ) +
-  labs(x = "Loans used as examples", y = "Fit + prediction (minutes)", colour = NULL) +
+  labs(x = "Loans used as examples",
+    y = "Fit + prediction (minutes)", colour = NULL) +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 time_plot
@@ -988,7 +1029,8 @@ historical_rule <- tibble(
   sampling = "—",
   source = "Colab",
   experiment = "Colab replication",
-  auc = roc_auc_vec(test$target, test$months_past_due, event_level = "second"),
+  auc = roc_auc_vec(test$target, test$months_past_due,
+    event_level = "second"),
   auc_current = roc_auc_vec(
     test$target[test$current], test$months_past_due[test$current],
     event_level = "second"
@@ -998,7 +1040,10 @@ historical_rule <- tibble(
 all_results <- bind_rows(results, historical_rule) |>
   left_join(
     read_csv(
-      "blog/posts/2026-12-03-hipotecas-nanodpt/referencia_colab.csv",
+      paste0(
+        "blog/posts/2026-12-03-hipotecas-nanodpt/",
+        "referencia_colab.csv"
+      ),
       show_col_types = FALSE
     ) |> rename(id = model),
     by = "id"
@@ -1013,7 +1058,8 @@ all_results <- bind_rows(results, historical_rule) |>
 results_table <- all_results |>
   filter(experiment == "Colab replication") |>
   transmute(
-    configuration = paste(model, feature_set, sampling, sep = " · "),
+    configuration = paste(model, feature_set, sampling,
+      sep = " · "),
     n,
     colab_auc,
     auc_r = auc,
@@ -1035,8 +1081,10 @@ auc_table <- reactable(
     format = colFormat(digits = 3, locales = "en-US")
   ),
   columns = list(
-    configuration = colDef(name = "Configuration", minWidth = 270, align = "left"),
-    n = colDef(name = "N", format = colFormat(digits = 0, separators = TRUE, locales = "en-US")),
+    configuration = colDef(name = "Configuration", minWidth = 270,
+      align = "left"),
+    n = colDef(name = "N", format = colFormat(digits = 0,
+      separators = TRUE, locales = "en-US")),
     colab_auc = colDef(name = "Colab"),
     auc_r = colDef(name = "R"),
     delta_auc = colDef(name = "R − Colab"),
@@ -1045,10 +1093,14 @@ auc_table <- reactable(
     delta_auc_current = colDef(name = "R − Colab")
   ),
   columnGroups = list(
-    colGroup(name = "All test loans", columns = c("colab_auc", "auc_r", "delta_auc")),
-    colGroup(name = "Current in March", columns = c("colab_auc_current", "auc_r_current", "delta_auc_current"))
+    colGroup(name = "All test loans", columns = c("colab_auc",
+      "auc_r", "delta_auc")),
+    colGroup(name = "Current in March",
+      columns = c("colab_auc_current", "auc_r_current",
+      "delta_auc_current"))
   ),
-  theme = reactableTheme(style = list(fontFamily = "inherit", fontSize = "0.85rem")),
+  theme = reactableTheme(style = list(fontFamily = "inherit",
+    fontSize = "0.85rem")),
   language = reactableLang(sortLabel = "Sort by {name}")
 )
 ```

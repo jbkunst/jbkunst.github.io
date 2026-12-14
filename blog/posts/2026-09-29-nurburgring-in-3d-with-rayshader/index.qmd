@@ -200,13 +200,18 @@ the ground distance represented by every remaining cell.
 
 library(rayshader)
 
-# Limit the working surface while keeping the full elevation matrix in the cache.
+# Limit the working surface while keeping the full elevation matrix
+# in the cache.
 interactive_max_dim <- 600
 
-# Downsample the working mesh, retaining the full matrix in the local cache.
-interactive_step <- max(1L, ceiling(max(dim(elevation)) / interactive_max_dim))
-interactive_rows <- seq.int(1L, nrow(elevation), by = interactive_step)
-interactive_cols <- seq.int(1L, ncol(elevation), by = interactive_step)
+# Downsample the working mesh, retaining the full matrix in the
+# local cache.
+interactive_step <- max(1L,
+  ceiling(max(dim(elevation)) / interactive_max_dim))
+interactive_rows <- seq.int(1L, nrow(elevation),
+  by = interactive_step)
+interactive_cols <- seq.int(1L, ncol(elevation),
+  by = interactive_step)
 elevation_interactive <- elevation[
   interactive_rows,
   interactive_cols,
@@ -221,7 +226,8 @@ zscale <- interactive_resolution_m / vertical_exaggeration
 
 c(
   original_grid = paste(dim(elevation), collapse = " × "),
-  working_grid = paste(dim(elevation_interactive), collapse = " × "),
+  working_grid = paste(dim(elevation_interactive),
+    collapse = " × "),
   keep_every_nth_cell = interactive_step,
   working_resolution_m = round(interactive_resolution_m, 1)
 )
@@ -242,7 +248,8 @@ imagery or pretending that the colours describe actual land cover.
 #| label: colour-terrain-heights
 #| fig-alt: "An organic green and earth-coloured texture following the slopes around the Nürburgring."
 
-# These colours suggest forest, earth and exposed terrain without claiming to be
+# These colours suggest forest, earth and exposed terrain without
+# claiming to be
 # a satellite or vegetation map.
 organic_palette <- grDevices::colorRampPalette(c(
   "#47714D",
@@ -347,7 +354,8 @@ track_line_overlay <- rayshader::generate_line_overlay(
 )
 
 terrain_texture <- terrain_with_casing |>
-  rayshader::add_overlay(track_line_overlay, rescale_original = TRUE)
+  rayshader::add_overlay(track_line_overlay,
+    rescale_original = TRUE)
 
 rayshader::plot_map(terrain_texture)
 ```
@@ -372,7 +380,8 @@ versions.
 ```{r}
 #| label: choose-camera-view
 
-# A small clockwise rotation lets the rectangular terrain fill the wide frame.
+# A small clockwise rotation lets the rectangular terrain fill the
+# wide frame.
 camera_theta <- 330
 camera_phi <- 42
 camera_zoom <- 0.65
@@ -386,7 +395,8 @@ camera_fov <- 35
 #| code-summary: "Build the interactive scene"
 #| fig-alt: "Interactive oblique 3D terrain around the Nürburgring, with a light-grey circuit traced over an organic green and earth-coloured surface."
 
-# This helper recreates the same terrain for the widget and both image exports.
+# This helper recreates the same terrain for the widget and both
+# image exports.
 draw_terrain_scene <- function() {
   terrain_texture |>
     rayshader::plot_3d(

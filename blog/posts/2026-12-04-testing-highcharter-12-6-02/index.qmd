@@ -82,18 +82,23 @@ crosshairs, and `"zoom"` shares horizontal ranges and reset buttons.
 common <- highchart() |>
   hc_chart(zooming = list(type = "x")) |>
   hc_xAxis(
-    title = list(text = "Observation"), crosshair = TRUE, tickInterval = 5
+    title = list(text = "Observation"), crosshair = TRUE,
+      tickInterval = 5
   ) |>
   hc_legend(enabled = FALSE) |>
-  # Keep external tooltips above the article's margin and chart containers.
+  # Keep external tooltips above the article's margin and chart
+  # containers.
   hc_tooltip(
     shared = TRUE, table = TRUE, valueDecimals = 3,
     outside = TRUE, style = list(zIndex = 10000)
   ) |>
   hc_plotOptions(series = list(
-    # Disabling regular markers alone still allows a marker on hover.
-    marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
-    states = list(hover = list(halo = list(size = 0), lineWidthPlus = 0))
+    # Disabling regular markers alone still allows a marker on
+    # hover.
+    marker = list(enabled = FALSE,
+      states = list(hover = list(enabled = FALSE))),
+    states = list(hover = list(halo = list(size = 0),
+      lineWidthPlus = 0))
   )) |>
   hc_connect("ar1", sync = c("hover", "zoom")) |>
   hc_size(height = 250)
@@ -137,7 +142,8 @@ innovation_chart <- common |>
     type = "line", name = "Innovation", id = "innovation"
   )
 
-# Use the known initial value so the first difference exists at observation 1.
+# Use the known initial value so the first difference exists at
+# observation 1.
 series_data <- series_data |>
   mutate(change = level - lag(level, default = initial_value))
 
@@ -262,7 +268,8 @@ base <- highchart() |>
   hc_plotOptions(
     series = list(
       animation = FALSE,
-      marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE)))
+      marker = list(enabled = FALSE,
+        states = list(hover = list(enabled = FALSE)))
     )
   ) |>
   hc_legend(enabled = TRUE) |>
@@ -315,8 +322,10 @@ pie <- highchart() |>
   hc_add_series(
     name = "Deaths",
     data = list(
-      list(id = "men", name = "Men", y = total_men, color = "#6467CC"),
-      list(id = "women", name = "Women", y = total_women, color = "#D55E00")
+      list(id = "men", name = "Men", y = total_men,
+        color = "#6467CC"),
+      list(id = "women", name = "Women", y = total_women,
+        color = "#D55E00")
     )
   ) |>
   hc_plotOptions(
@@ -358,7 +367,8 @@ only in that pie; selection is not synchronized.
 #| column: screen-inset
 #| classes: my-4
 
-# Keep the widgets together; the shared group handles their interactions.
+# Keep the widgets together; the shared group handles their
+# interactions.
 htmltools::div(
   class = "grid gap-3",
   htmltools::div(class = "g-col-12 g-col-md-6", levels),

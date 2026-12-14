@@ -42,7 +42,9 @@ values <- c(0.25, 1.5, 3.75)
 sprintf("%s: mean = %.2f", label, mean(values))
 ```
 
-## Prepare once
+## Examples
+
+### Prepare once
 
 ```{r}
 #| label: prepare-layout-examples
@@ -56,10 +58,12 @@ library(palmerpenguins)
 birds <- penguins |>
   filter(is.finite(bill_length_mm), is.finite(bill_depth_mm))
 
-# Keep the species colors consistent across the two plotting systems.
+# Keep species colors consistent across both plotting systems.
 species_colors <- c("#00838F", "#D84315", "#6A1B9A")
 
-p <- ggplot(birds, aes(bill_length_mm, bill_depth_mm, color = species)) +
+p <- ggplot(
+  birds, aes(bill_length_mm, bill_depth_mm, color = species)
+) +
   geom_point(alpha = .65) +
   scale_color_manual(values = species_colors) +
   labs(
@@ -78,8 +82,9 @@ hc <- hchart(
   hc_yAxis(title = list(text = "Bill depth (mm)")) |>
   hc_legend(align = "center", verticalAlign = "bottom") |>
   hc_size(height = 500) |>
-  # Match the default ggplot2 canvas (7:5), including at narrower widths.
-  hc_chart(height = "71.43%", events = list(render = JS("function () {
+  # Match the default ggplot2 canvas (7:5), also at narrower widths.
+  hc_chart(
+    height = "71.43%", events = list(render = JS("function () {
     var height = Math.round(this.chartWidth * 5 / 7);
     this.renderTo.style.height = height + 'px';
     if (Math.abs(this.chartHeight - height) > 1) {
@@ -88,7 +93,7 @@ hc <- hchart(
   }")))
 ```
 
-## Body
+### Body
 
 Start with the ordinary text width. Try a tooltip and toggle a species.
 
@@ -110,7 +115,7 @@ hc
 p
 ```
 
-## Page
+### Page
 
 Give the [Pokémon treemap](https://jkunst.com/highcharter/articles/drilldown.html#pokemon-types)
 more room with `column: page`. Click a type, then use the breadcrumbs to return.
@@ -148,7 +153,7 @@ pokemon_chart <- hchart(
 pokemon_chart
 ```
 
-## Screen inset
+### Screen inset
 
 The [annotation example from Highcharter](https://jkunst.com/highcharter/articles/data-helpers.html#annotation-labels)
 uses the elevation profile of stage 8 of the 2017 Tour de France.
@@ -163,7 +168,10 @@ Each row gives distance in kilometres and elevation in metres.
 #| label: prepare-stage-profile
 
 stage <- readr::read_csv(
-  "blog/posts/2000-01-01-quarto-post-example/data/tour-2017-stage-8.csv",
+  paste0(
+    "blog/posts/2000-01-01-quarto-post-example/data/",
+    "tour-2017-stage-8.csv"
+  ),
   show_col_types = FALSE
 )
 
@@ -205,8 +213,12 @@ stage_chart <- hchart(
 ) |>
   hc_title(text = "Tour de France 2017 · Stage 8") |>
   hc_subtitle(text = "Towns, summits and climbs along the route") |>
-  hc_xAxis(title = list(text = "Distance (km)"), min = 0, max = 187.8) |>
-  hc_yAxis(title = list(text = "Elevation (m)"), min = 0, max = 1400) |>
+  hc_xAxis(
+    title = list(text = "Distance (km)"), min = 0, max = 187.8
+  ) |>
+  hc_yAxis(
+    title = list(text = "Elevation (m)"), min = 0, max = 1400
+  ) |>
   hc_legend(enabled = FALSE) |>
   hc_plotOptions(series = list(marker = list(enabled = FALSE))) |>
   hc_tooltip(
@@ -233,7 +245,7 @@ stage_chart <- hchart(
       style = list(fontSize = "11px")
     )
   ) |>
-  # Keep annotation spacing on small screens by scrolling inside the widget.
+  # Preserve annotation spacing with scrolling inside the widget.
   hc_chart(scrollablePlotArea = list(minWidth = 1100)) |>
   hc_size(height = 420)
 ```
@@ -246,7 +258,7 @@ stage_chart <- hchart(
 stage_chart
 ```
 
-## Margin
+### Margin
 
 The time-series method in [hchart Function](https://jkunst.com/highcharter/articles/hchart.html#time-series)
 also works in a small margin. Here `LakeHuron` becomes a sparkline.
@@ -262,7 +274,10 @@ hchart(LakeHuron, name = "Lake level") |>
   hc_legend(enabled = FALSE) |>
   hc_plotOptions(series = list(
     lineWidth = .8,
-    marker = list(enabled = FALSE, states = list(hover = list(enabled = FALSE))),
+    marker = list(
+      enabled = FALSE,
+      states = list(hover = list(enabled = FALSE))
+    ),
     states = list(hover = list(lineWidthPlus = 0))
   )) |>
   hc_size(height = 150)
@@ -282,7 +297,7 @@ For comparison, keep the static figure in the body and move only its caption.
 p
 ```
 
-## Two columns
+### Two columns
 
 Use the illustrative grid from [Chart types](https://jkunst.com/highcharter/articles/chart-types.html#gridded-measurements)
 for a ggplot2–Highcharter comparison. These are synthetic values, not terrain data.
@@ -292,7 +307,9 @@ for a ggplot2–Highcharter comparison. These are synthetic values, not terrain 
 
 cells <- expand.grid(x = 0:5, y = 0:5) |>
   mutate(value = sin(x) + cos(y))
-heat_colors <- c("#000004", "#56106E", "#BB3754", "#F98C0A", "#FCFFA4")
+heat_colors <- c(
+  "#000004", "#56106E", "#BB3754", "#F98C0A", "#FCFFA4"
+)
 ```
 
 ::: {layout="[50,50]"}
@@ -312,7 +329,9 @@ ggplot(cells, aes(x, y, fill = value)) +
 #| classes: my-4
 
 hchart(cells, "heatmap") |>
-  hc_colorAxis(min = -2, max = 2, stops = color_stops(colors = heat_colors)) |>
+  hc_colorAxis(
+    min = -2, max = 2, stops = color_stops(colors = heat_colors)
+  ) |>
   hc_xAxis(title = list(text = "")) |>
   hc_yAxis(title = list(text = "")) |>
   hc_size(height = 300)
@@ -320,7 +339,7 @@ hchart(cells, "heatmap") |>
 
 :::
 
-## A map
+### A map
 
 The [Maps article](https://jkunst.com/highcharter/articles/maps.html) highlights
 mountain roads in Japan. Try the highlighted prefectures and zoom controls.
@@ -362,7 +381,10 @@ japan_chart <- hcmap(
     dataClasses = list(list(from = 1, to = 1, color = "#D84315"))
   ) |>
   hc_mapNavigation(enabled = TRUE, enableMouseWheelZoom = FALSE) |>
-  hc_tooltip(headerFormat = "", pointFormat = "<b>{point.name}</b><br>{point.road}") |>
+  hc_tooltip(
+    headerFormat = "",
+    pointFormat = "<b>{point.name}</b><br>{point.road}"
+  ) |>
   hc_size(height = 360)
 ```
 
@@ -373,6 +395,96 @@ japan_chart <- hcmap(
 
 japan_chart
 ```
+
+## Native column widths
+
+These colored blocks show the actual space assigned by Quarto in this
+article, following the [official Article Layout examples](https://quarto.org/docs/authoring/article-layout.html).
+Their edges make the differences easier to see than a chart with its own
+internal margins. Keep an eye on the text column as you compare them.
+
+### Body, page and screen
+
+::: {#width-body .column-body .bg-primary-subtle .border .border-primary-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-body</div>
+:::
+
+::: {#width-body-outset .column-body-outset .bg-primary-subtle .border .border-primary-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-body-outset</div>
+:::
+
+::: {#width-page-inset .column-page-inset .bg-primary-subtle .border .border-primary-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-page-inset</div>
+:::
+
+::: {#width-page .column-page .bg-primary-subtle .border .border-primary-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-page</div>
+:::
+
+::: {#width-screen-inset .column-screen-inset .bg-primary-subtle .border .border-primary-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-screen-inset</div>
+:::
+
+::: {#width-screen .column-screen .bg-primary-subtle .border .border-primary-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-screen</div>
+:::
+
+The blocks use the native grid, including the space reserved for this
+post's TOC. A wider region does not necessarily share the text column's
+center. Resize the window to see how the regions change.
+
+### Right and left extensions
+
+The suffix identifies the side that extends beyond the text.
+
+::: {#width-body-outset-right .column-body-outset-right .bg-success-subtle .border .border-success-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-body-outset-right</div>
+:::
+
+::: {#width-page-inset-right .column-page-inset-right .bg-success-subtle .border .border-success-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-page-inset-right</div>
+:::
+
+::: {#width-page-right .column-page-right .bg-success-subtle .border .border-success-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-page-right</div>
+:::
+
+::: {#width-screen-inset-right .column-screen-inset-right .bg-success-subtle .border .border-success-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-screen-inset-right</div>
+:::
+
+::: {#width-screen-right .column-screen-right .bg-success-subtle .border .border-success-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-screen-right</div>
+:::
+
+::: {#width-body-outset-left .column-body-outset-left .bg-warning-subtle .border .border-warning-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-body-outset-left</div>
+:::
+
+::: {#width-page-inset-left .column-page-inset-left .bg-warning-subtle .border .border-warning-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-page-inset-left</div>
+:::
+
+::: {#width-page-left .column-page-left .bg-warning-subtle .border .border-warning-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-page-left</div>
+:::
+
+::: {#width-screen-inset-left .column-screen-inset-left .bg-warning-subtle .border .border-warning-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-screen-inset-left</div>
+:::
+
+::: {#width-screen-left .column-screen-left .bg-warning-subtle .border .border-warning-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-screen-left</div>
+:::
+
+### Margin
+
+This paragraph stays in the body. The colored note occupies the margin,
+using the same region available to margin figures and notes.
+
+::: {#width-margin .column-margin .bg-info-subtle .border .border-info-subtle .px-2 .py-1 .my-2}
+<div class="small font-monospace">.column-margin</div>
+:::
 
 ## Options to try
 

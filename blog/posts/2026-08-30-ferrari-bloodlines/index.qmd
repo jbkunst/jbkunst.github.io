@@ -47,7 +47,10 @@ library(tidyverse)
 library(highcharter)
 
 ferrari_data_url <- paste0(
-  "https://api.github.com/repos/jbkunst/motorsport-legends/contents/",
+  paste0(
+    "https://api.github.com/repos/jbkunst/motorsport-legends/",
+    "contents/"
+  ),
   "data/cars/ferrari_past_models_enriched.csv"
 )
 
@@ -80,7 +83,8 @@ coverage <- ferrari |>
     lineage = sum(!is.na(lineage)),
     predecessor = sum(!is.na(predecessor))
   ) |>
-  pivot_longer(everything(), names_to = "field", values_to = "models") |>
+  pivot_longer(everything(), names_to = "field",
+    values_to = "models") |>
   mutate(
     field = recode(
       field,
@@ -115,7 +119,11 @@ ggplot(family_summary, aes(n, main_family)) +
   geom_point(size = 3.2) +
   labs(
     title = "Eleven ways through Ferrari history",
-    subtitle = "The current taxonomy is useful, but some families still contain very different stories.",
+    subtitle =
+      paste0(
+        "The current taxonomy is useful, but some families still ",
+        "contain very different stories."
+      ),
     x = "Models",
     y = NULL
   )
@@ -209,16 +217,32 @@ tooltip_html <- JS(
   "function () {",
   "  const c = this.point.custom || {};",
   "  const end = c.end ? '–' + c.end : ' · end year pending';",
-  "  const image = c.image ? '<img src=\"' + c.image + '\" alt=\"\" style=\"display:block;width:260px;height:146px;object-fit:cover;margin:-12px -14px 12px\">' : '';",
+  paste0(
+    "  const image = c.image ? '<img src=\"' + c.image + '\" ",
+    "alt=\"\" style=\"display:block;width:260px;height:146px;",
+    "object-fit:cover;margin:-12px -14px 12px\">' : '';"
+  ),
   "  return '<div style=\"padding:12px 14px;min-width:220px\">' +",
   "    image +",
-  "    '<div style=\"font-size:16px;font-weight:600;color:#28120f\">' + this.point.name + '</div>' +",
-  "    '<div style=\"margin:2px 0 10px;color:#8f1d23\">' + c.start + end + '</div>' +",
+  paste0(
+    "    '<div style=\"font-size:16px;font-weight:600;",
+    "color:#28120f\">' + this.point.name + '</div>' +"
+  ),
+  paste0(
+    "    '<div style=\"margin:2px 0 10px;color:#8f1d23\">' + ",
+    "c.start + end + '</div>' +"
+  ),
   "    '<div><b>Family</b> · ' + c.family + '</div>' +",
   "    '<div><b>Lineage</b> · ' + c.lineage + '</div>' +",
-  "    '<div><b>Engine</b> · ' + (c.engine || 'pending') + ' · ' + (c.layout || 'pending') + '</div>' +",
+  paste0(
+    "    '<div><b>Engine</b> · ' + (c.engine || 'pending') + ' · ",
+    "' + (c.layout || 'pending') + '</div>' +"
+  ),
   "    '<div><b>Previous</b> · ' + c.predecessor + '</div>' +",
-  "    '<div><b>Relation</b> · ' + c.relationship.replaceAll('_', ' ') + '</div>' +",
+  paste0(
+    "    '<div><b>Relation</b> · ' + ",
+    "c.relationship.replaceAll('_', ' ') + '</div>' +"
+  ),
   "  '</div>';",
   "}"
 )
@@ -234,10 +258,15 @@ highchart() |>
   hc_title(
     text = "Ferrari bloodlines",
     align = "left",
-    style = list(color = "#28120f", fontSize = "28px", fontWeight = "300")
+    style = list(color = "#28120f", fontSize = "28px",
+      fontWeight = "300")
   ) |>
   hc_subtitle(
-    text = "Production periods are bars. Unfinished research remains visible as points.",
+    text =
+      paste0(
+        "Production periods are bars. Unfinished research remains ",
+        "visible as points."
+      ),
     align = "left",
     style = list(color = "#765f56", fontSize = "14px")
   ) |>
@@ -253,7 +282,8 @@ highchart() |>
     categories = family_levels,
     title = list(text = ""),
     gridLineColor = "#ded7ca",
-    labels = list(style = list(color = "#4a3731", fontSize = "12px"))
+    labels = list(style = list(color = "#4a3731",
+      fontSize = "12px"))
   ) |>
   hc_plotOptions(
     series = list(

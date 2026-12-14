@@ -74,7 +74,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-60b8c767a6ffe9e30a5e3e7d2faf65d8.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+<link href="../../../site_libs/bootstrap/bootstrap-5e0df532ede4f19d9f61169c40201643.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No se han encontrado resultados",
     "search-matching-documents-text": "documentos encontrados",
@@ -168,14 +168,14 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <section id="volvamos-al-pib" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="volvamos-al-pib">Volvamos al PIB</h2>
 <p>Usamos la misma serie del Banco Central: PIB trimestral en volumen encadenado, referencia 2018, desde 1996 hasta el segundo trimestre de 2026. Conservamos el corte del artículo anterior; las cifras históricas pueden revisarse.</p>
 <p>La descarga usa <code>bcchr</code>, disponible en <a href="https://github.com/jbkunst/bcchr">GitHub</a>, y la credencial <code>BCCH_TOKEN</code> configurada en <code>.Renviron</code>, igual que en el primer artículo.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/facebook/prophet">prophet</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://www.seasonal.website">seasonal</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyr.tidyverse.org">tidyr</a></span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">pib</span> <span class="op">&lt;-</span> <span class="fu">bcchr</span><span class="fu">::</span><span class="fu"><a href="https://jkunst.com/bcchr/reference/get_series.html">get_series</a></span><span class="op">(</span></span>
 <span>  <span class="st">"F032.PIB.FLU.R.CLP.EP18.Z.Z.0.T"</span>,</span>
 <span>  from <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="st">"1996-01-01"</span><span class="op">)</span>,</span>
@@ -184,7 +184,8 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html">transmute</a></span><span class="op">(</span>date <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span>, value <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html">arrange</a></span><span class="op">(</span><span class="va">date</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Ambos modelos necesitan los mismos trimestres, sin huecos ni valores faltantes.</span></span>
+<span><span class="co"># Ambos modelos necesitan los mismos trimestres, sin huecos ni</span></span>
+<span><span class="co"># valores faltantes.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html">identical</a></span><span class="op">(</span><span class="va">pib</span><span class="op">$</span><span class="va">date</span>, <span class="fu"><a href="https://rdrr.io/r/base/seq.Date.html">seq.Date</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="st">"1996-01-01"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html">as.Date</a></span><span class="op">(</span><span class="st">"2026-04-01"</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"3 months"</span></span>
@@ -202,12 +203,12 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 2 2025-04-01 53310.
 3 2025-07-01 51876.
 4 2025-10-01 57247.
-5 2026-01-01 53040.
-6 2026-04-01 53211.</code></pre>
+5 2026-01-01 53012.
+6 2026-04-01 53324.</code></pre>
 </div>
 </div>
 <p>Cada fila es un trimestre y <code>value</code> está en miles de millones de pesos encadenados. Primero miremos la serie, antes de pedirle nada a los modelos.</p>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">pib</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">date</span>, y <span class="op">=</span> <span class="va">value</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span></span>
@@ -216,8 +217,8 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span>    y <span class="op">=</span> <span class="st">"Miles de millones de pesos encadenados"</span></span>
 <span>  <span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/observar-pib-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/observar-pib-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -225,16 +226,17 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <p>El nivel cambia mucho en treinta años. Trabajaremos con <code>log(value)</code> para expresar el patrón estacional de manera proporcional al tamaño de la economía.</p>
 </section><section id="ajustemos-los-dos-modelos" class="level2"><h2 class="anchored" data-anchor-id="ajustemos-los-dos-modelos">Ajustemos los dos modelos</h2>
 <p>En X-13 conservamos la especificación del ejercicio anterior: logaritmos, detección de valores atípicos puntuales (<code>AO</code>) y cambios de nivel (<code>LS</code>), y descomposición SEATS.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">modelo_x13</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/seas.html">seas</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">pib</span><span class="op">$</span><span class="va">value</span><span class="op">)</span>, start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1996</span>, <span class="fl">1</span><span class="op">)</span>, frequency <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>,</span>
-<span>  <span class="co"># El logaritmo ya está aplicado; X-13 no debe transformar otra vez.</span></span>
+<span>  <span class="co"># El logaritmo ya está aplicado; X-13 no debe transformar otra</span></span>
+<span>  <span class="co"># vez.</span></span>
 <span>  transform.function <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  outlier.types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ao"</span>, <span class="st">"ls"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p>Prophet combina una tendencia por tramos con una estacionalidad anual. Como tenemos datos trimestrales, usamos una curva anual sencilla, con dos armónicos de Fourier, y desactivamos los patrones semanales y diarios. No agregamos feriados ni regresores: queremos empezar mirando sus componentes básicos. Evaluaremos el modelo solo en las fechas trimestrales observadas, sin interpretar lo que ocurra entre ellas.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">entrada</span> <span class="op">&lt;-</span> <span class="va">pib</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html">transmute</a></span><span class="op">(</span></span>
 <span>    ds <span class="op">=</span> <span class="va">date</span>,</span>
@@ -254,14 +256,15 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 6 1997-04-01  9.99</code></pre>
 </div>
 </div>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">modelo_prophet</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/prophet/man/prophet.html">prophet</a></span><span class="op">(</span></span>
 <span>  <span class="va">entrada</span>,</span>
 <span>  <span class="co"># Un orden bajo porque solo observamos cuatro fechas al año.</span></span>
 <span>  yearly.seasonality <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  weekly.seasonality <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  daily.seasonality <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  <span class="co"># Solo comparamos componentes históricos; no calculamos intervalos.</span></span>
+<span>  <span class="co"># Solo comparamos componentes históricos; no calculamos</span></span>
+<span>  <span class="co"># intervalos.</span></span>
 <span>  uncertainty.samples <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -270,13 +273,14 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 </section><section id="miremos-los-componentes" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="miremos-los-componentes">Miremos los componentes</h2>
 <p>En Prophet, <code>trend</code> es la tendencia, <code>yearly</code> es el componente anual y <code>yhat</code> es el ajuste completo. Lo que queda sin explicar es <code>y - yhat</code>.</p>
 <p>En X-13 extraemos la tendencia-ciclo, el estacional y el irregular de SEATS. Los ponemos en tres paneles, en la misma escala logarítmica para ambos modelos.</p>
-<div class="cell">
+<div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">componentes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/bind_rows.html">bind_rows</a></span><span class="op">(</span></span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
 <span>    date <span class="op">=</span> <span class="va">pib</span><span class="op">$</span><span class="va">date</span>,</span>
 <span>    modelo <span class="op">=</span> <span class="st">"X-13 / SEATS"</span>,</span>
 <span>    tendencia <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">seasonal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/final.html">trend</a></span><span class="op">(</span><span class="va">modelo_x13</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    estacionalidad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/series.html">series</a></span><span class="op">(</span><span class="va">modelo_x13</span>, <span class="st">"seats.seasonal"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>    estacionalidad <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/series.html">series</a></span><span class="op">(</span><span class="va">modelo_x13</span>,</span>
+<span>      <span class="st">"seats.seasonal"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    restante <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">seasonal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/final.html">irregular</a></span><span class="op">(</span><span class="va">modelo_x13</span><span class="op">)</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span></span>
@@ -293,15 +297,15 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <pre><code># A tibble: 6 × 5
   date       modelo       tendencia estacionalidad  restante
   &lt;date&gt;     &lt;chr&gt;            &lt;dbl&gt;          &lt;dbl&gt;     &lt;dbl&gt;
-1 1996-01-01 X-13 / SEATS      9.90        0.00875 -0.000424
-2 1996-04-01 X-13 / SEATS      9.92        0.00573  0.000872
+1 1996-01-01 X-13 / SEATS      9.90        0.00871 -0.000430
+2 1996-04-01 X-13 / SEATS      9.92        0.00573  0.000878
 3 1996-07-01 X-13 / SEATS      9.93       -0.0467   0.000427
-4 1996-10-01 X-13 / SEATS      9.94        0.0325  -0.00418 
-5 1997-01-01 X-13 / SEATS      9.96        0.00842  0.00264 
-6 1997-04-01 X-13 / SEATS      9.98        0.00535 -0.00213 </code></pre>
+4 1996-10-01 X-13 / SEATS      9.94        0.0325  -0.00421 
+5 1997-01-01 X-13 / SEATS      9.96        0.00839  0.00267 
+6 1997-04-01 X-13 / SEATS      9.98        0.00535 -0.00214 </code></pre>
 </div>
 </div>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">componentes</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">tendencia</span>, <span class="va">estacionalidad</span>, <span class="va">restante</span><span class="op">)</span>,</span>
@@ -315,17 +319,19 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span>    <span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">valor</span>, colour <span class="op">=</span> <span class="va">modelo</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># Una transparencia leve permite distinguir las curvas superpuestas.</span></span>
+<span>  <span class="co"># Una transparencia leve permite distinguir las curvas</span></span>
+<span>  <span class="co"># superpuestas.</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span>, alpha <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span></span>
 <span>    <span class="st">"X-13 / SEATS"</span> <span class="op">=</span> <span class="st">"#0072B2"</span>, <span class="st">"Prophet"</span> <span class="op">=</span> <span class="st">"#D55E00"</span></span>
 <span>  <span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="co"># Cada componente necesita su escala para que se vean sus variaciones.</span></span>
+<span>  <span class="co"># Cada componente necesita su escala para que se vean sus</span></span>
+<span>  <span class="co"># variaciones.</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html">facet_wrap</a></span><span class="op">(</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/vars.html">vars</a></span><span class="op">(</span><span class="va">componente</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">1</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Componente en logaritmos"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/comparar-componentes-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/comparar-componentes-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
@@ -334,7 +340,7 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <p>El último panel requiere cuidado: el irregular de SEATS y el error de ajuste de Prophet no son la misma cosa. X-13 hace antes un preajuste regARIMA de calendario y valores atípicos; esos efectos no están incluidos en los tres componentes de SEATS que mostramos. Prophet no tiene ese preajuste en este ejemplo, de modo que esos movimientos pueden quedar en su tendencia o en su error. No interpretaríamos un panel más tranquilo como prueba de un modelo mejor.</p>
 </section><section id="las-dos-curvas-desestacionalizadas" class="level2 page-columns page-full"><h2 class="anchored" data-anchor-id="las-dos-curvas-desestacionalizadas">Las dos curvas desestacionalizadas</h2>
 <p>Para X-13 usamos directamente <code><a href="https://rdrr.io/pkg/seasonal/man/final.html">final()</a></code>. Para Prophet restamos <code>yearly</code> al logaritmo observado y volvemos a niveles. Así conservamos la tendencia y el error: desestacionalizar no equivale a quedarnos solo con <code>trend</code>.</p>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">comparacion</span> <span class="op">&lt;-</span> <span class="va">pib</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html">transmute</a></span><span class="op">(</span></span>
 <span>    <span class="va">date</span>,</span>
@@ -342,9 +348,11 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span>    x13 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="fu">seasonal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/seasonal/man/final.html">final</a></span><span class="op">(</span><span class="va">modelo_x13</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    prophet <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span> <span class="op">-</span> <span class="va">ajuste_prophet</span><span class="op">$</span><span class="va">yearly</span><span class="op">)</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x13</span>, <span class="va">prophet</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"modelo"</span>, values_to <span class="op">=</span> <span class="st">"pib"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://tidyr.tidyverse.org/reference/pivot_longer.html">pivot_longer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">x13</span>, <span class="va">prophet</span><span class="op">)</span>, names_to <span class="op">=</span> <span class="st">"modelo"</span>,</span>
+<span>    values_to <span class="op">=</span> <span class="st">"pib"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">grafico_ajuste</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">comparacion</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">pib</span>, colour <span class="op">=</span> <span class="va">modelo</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span><span class="va">grafico_ajuste</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">comparacion</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">date</span>, <span class="va">pib</span>,</span>
+<span>  colour <span class="op">=</span> <span class="va">modelo</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>linewidth <span class="op">=</span> <span class="fl">0.7</span>, alpha <span class="op">=</span> <span class="fl">0.75</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span></span>
 <span>    values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>x13 <span class="op">=</span> <span class="st">"#0072B2"</span>, prophet <span class="op">=</span> <span class="st">"#D55E00"</span><span class="op">)</span>,</span>
@@ -353,32 +361,35 @@ gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
 <span>  <span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span></span>
 <span>    title <span class="op">=</span> <span class="st">"PIB desestacionalizado con X-13 y Prophet"</span>,</span>
-<span>    x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Miles de millones de pesos encadenados"</span>, colour <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>    x <span class="op">=</span> <span class="cn">NULL</span>, y <span class="op">=</span> <span class="st">"Miles de millones de pesos encadenados"</span>,</span>
+<span>      colour <span class="op">=</span> <span class="cn">NULL</span></span>
 <span>  <span class="op">)</span></span>
 <span></span>
 <span><span class="va">grafico_ajuste</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/comparar-series-desestacionalizadas-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/comparar-series-desestacionalizadas-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>
 </div>
 <p>La historia completa muestra el recorrido del PIB. Ahora acerquémonos a los últimos diez años disponibles para distinguir mejor las dos curvas.</p>
-<div class="cell page-columns page-full">
+<div class="cell page-columns page-full" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="co"># La ventana depende del último dato, no de la fecha de ejecución.</span></span>
-<span><span class="va">inicio_reciente</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.Date.html">seq.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">comparacion</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"-10 years"</span>, length.out <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="va">inicio_reciente</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.Date.html">seq.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html">max</a></span><span class="op">(</span><span class="va">comparacion</span><span class="op">$</span><span class="va">date</span><span class="op">)</span>, by <span class="op">=</span> <span class="st">"-10 years"</span>,</span>
+<span>  length.out <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
 <span><span class="va">comparacion_reciente</span> <span class="op">&lt;-</span> <span class="va">comparacion</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">date</span> <span class="op">&gt;</span> <span class="va">inicio_reciente</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Reemplazamos los datos y conservamos las capas y colores del gráfico completo.</span></span>
+<span><span class="co"># Reemplazamos los datos y conservamos las capas y colores del</span></span>
+<span><span class="co"># gráfico completo.</span></span>
 <span><span class="va">grafico_ajuste_reciente</span> <span class="op">&lt;-</span> <span class="va">grafico_ajuste</span> <span class="op">+</span> <span class="va">comparacion_reciente</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>subtitle <span class="op">=</span> <span class="st">"Últimos diez años disponibles"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">grafico_ajuste_reciente</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display page-columns page-full">
-<div class="page-columns page-full">
-<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/comparar-ajuste-ultimos-diez-anos-1.svg" class="img-fluid figure-img column-page" style="width:100.0%"></p>
+<div class="quarto-figure quarto-figure-center page-columns page-full">
+<figure class="figure page-columns page-full"><p class="page-columns page-full"><img src="index_files/figure-html/comparar-ajuste-ultimos-diez-anos-1.svg" class="img-fluid quarto-figure quarto-figure-center figure-img column-page" style="width:100.0%"></p>
 </figure>
 </div>
 </div>

@@ -55,7 +55,8 @@ incomes <- tibble::tibble(
   concentrated = c(rep(0, 9), 100)
 )
 
-# Rescaling Scenario B preserves its relative inequality and gives total 100.
+# Rescaling Scenario B preserves its relative inequality and gives
+# total 100.
 incomes <- incomes |>
   mutate(scenario_b = scenario_b / sum(scenario_b) * 100)
 
@@ -94,12 +95,15 @@ incomes. Equal incomes contribute zero; a larger gap contributes more.
 #| label: calculate-income-pairs
 
 income_long <- incomes |>
-  pivot_longer(-person, names_to = "scenario", values_to = "income") |>
+  pivot_longer(-person, names_to = "scenario",
+    values_to = "income") |>
   mutate(scenario = factor(
-    scenario, levels = names(scenario_names), labels = unname(scenario_names)
+    scenario, levels = names(scenario_names),
+      labels = unname(scenario_names)
   ))
 
-# Compare people within each scenario; keep only one direction of every pair.
+# Compare people within each scenario; keep only one direction of
+# every pair.
 pairs <- income_long |>
   rename(person_i = person, income_i = income) |>
   inner_join(
@@ -127,7 +131,8 @@ pairs |>
     person_j = factor(person_j, levels = LETTERS[1:10])
   ) |>
   ggplot(aes(person_j, person_i)) +
-  geom_tile(aes(fill = difference), colour = "#F8F9FA", linewidth = 0.7) +
+  geom_tile(aes(fill = difference), colour = "#F8F9FA",
+    linewidth = 0.7) +
   geom_text(
     aes(label = round(difference, 1), colour = difference >= 60),
     size = 2.8,
@@ -145,7 +150,8 @@ pairs |>
       legend.title.position = "top"
     )
   )) +
-  scale_colour_manual(values = c("FALSE" = "#263238", "TRUE" = "#FFFFFF")) +
+  scale_colour_manual(values = c("FALSE" = "#263238",
+    "TRUE" = "#FFFFFF")) +
   # Two rows keep the pair labels legible across all four scenarios.
   facet_wrap(~scenario, ncol = 2) +
   coord_equal() +
@@ -192,9 +198,11 @@ gini_summary <- pairs |>
   arrange(scenario)
 
 gini_summary |>
-  select(scenario, pair_count, difference_sum, mean_income, total_income, gini) |>
+  select(scenario, pair_count, difference_sum, mean_income,
+    total_income, gini) |>
   knitr::kable(
-    col.names = c("Scenario", "Pairs", "Sum of gaps", "Mean income", "Total income", "Gini"),
+    col.names = c("Scenario", "Pairs", "Sum of gaps", "Mean income",
+      "Total income", "Gini"),
     digits = 3,
     align = c("l", rep("r", 5))
   )
@@ -274,7 +282,8 @@ lorenz <- income_long |>
   ungroup() |>
   select(scenario, population_share, income_share) |>
   bind_rows(tibble::tibble(
-    scenario = factor(unname(scenario_names), levels = unname(scenario_names)),
+    scenario = factor(unname(scenario_names),
+      levels = unname(scenario_names)),
     population_share = 0,
     income_share = 0
   )) |>
@@ -289,11 +298,13 @@ lorenz_plot <- ggplot(
   lorenz,
   aes(population_share, income_share, colour = scenario)
 ) +
-  geom_abline(slope = 1, intercept = 0, colour = "#9E9E9E", linetype = 2) +
+  geom_abline(slope = 1, intercept = 0, colour = "#9E9E9E",
+    linetype = 2) +
   geom_line(linewidth = 1, lineend = "round", linejoin = "round") +
   geom_point(size = 1.7) +
   scale_colour_manual(values = scenario_colours) +
-  # Two rows prevent the four scenario labels from overflowing the square plot.
+  # Two rows prevent the four scenario labels from overflowing the
+  # square plot.
   guides(colour = guide_legend(nrow = 2, byrow = TRUE)) +
   scale_x_continuous(
     breaks = seq(0, 1, 0.25), labels = scales::label_percent(),
@@ -303,11 +314,13 @@ lorenz_plot <- ggplot(
     breaks = seq(0, 1, 0.25), labels = scales::label_percent(),
     expand = expansion(mult = 0.025)
   ) +
-  # A small margin keeps the zero-income curve and endpoint markers unclipped.
+  # A small margin keeps the zero-income curve and endpoint markers
+  # unclipped.
   coord_equal(xlim = c(0, 1), ylim = c(0, 1)) +
   labs(
     title = "Same average income, four different distributions",
-    subtitle = "The diagonal means everyone receives an equal share",
+    subtitle =
+      "The diagonal means everyone receives an equal share",
     x = "Cumulative share of people (poorest to richest)",
     y = "Cumulative share of income",
     colour = NULL

@@ -73,7 +73,11 @@ library(ggplot2)
 library(lubridate)
 library(tidyr)
 
-data_url <- "https://sabanners001.blob.core.windows.net/statistics/public/loan_dataset_investor.xlsx"
+data_url <-
+  paste0(
+    "https://sabanners001.blob.core.windows.net/statistics/public/",
+    "loan_dataset_investor.xlsx"
+  )
 country_name <- "Estonia"
 data_dir <- "blog/posts/2026-09-12-decomposing-credit-vintages/data"
 data_file <- file.path(data_dir, "bondora-apc-data.rds")
@@ -105,7 +109,8 @@ if (!file.exists(data_file)) {
 
   column_index <- match(needed_columns, header)
 
-  if (anyNA(column_index)) stop("Missing Bondora fields: ", paste(needed_columns[is.na(column_index)], collapse = ", "))
+  if (anyNA(column_index)) stop("Missing Bondora fields: ",
+    paste(needed_columns[is.na(column_index)], collapse = ", "))
 
   loans_raw <- openxlsx::read.xlsx(
     raw_file,
@@ -174,12 +179,14 @@ max_age <- 36L
 
 loans <- loans_raw |>
   mutate(
-    # Excel stores this field as a serial date in the current workbook.
+    # Excel stores this field as a serial date in the current
+    # workbook.
     loan_date = as.Date(loan_issued_at, origin = "1899-12-30"),
     cohort = floor_date(loan_date, unit = "month"),
     months_on_book = as.integer(months_on_book),
     is_default = as.logical(is_default),
-    # Use Bondora's MOB convention directly: a defaulted loan defaults at this age.
+    # Use Bondora's MOB convention directly: a defaulted loan
+    # defaults at this age.
     default_age = if_else(is_default, months_on_book, NA_integer_),
     observed_age = pmin(months_on_book, max_age)
   ) |>
@@ -303,10 +310,15 @@ ggplot(portfolio_rd_1m, aes(period, rd_1m)) +
     alpha = 0.8
   ) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "One-month portfolio default risk",
-    subtitle = "All loans at risk within the first 36 months after origination",
+    subtitle =
+      paste0(
+        "All loans at risk within the first 36 months after ",
+        "origination"
+      ),
     x = "Calendar period",
     y = "RD1M"
   )
@@ -467,7 +479,8 @@ vintage_triangle <- vintage_cumulative |>
   select(cohort, age, cumulative_default_rate) |>
   mutate(
     cohort = format(cohort, "%Y-%m"),
-    cumulative_default_rate = scales::percent(cumulative_default_rate, accuracy = 0.1)
+    cumulative_default_rate = scales::percent(
+      cumulative_default_rate, accuracy = 0.1)
   ) |>
   pivot_wider(
     names_from = age,
@@ -660,7 +673,8 @@ annual_vintages <- loan_months |>
 
 p_vintages <- annual_vintages |>
   mutate(cohort_year = factor(cohort_year)) |>
-  ggplot(aes(age, cumulative_default_rate, colour = cohort_year, group = cohort_year)) +
+  ggplot(aes(age, cumulative_default_rate, colour = cohort_year,
+    group = cohort_year)) +
   geom_line(
     linewidth = 0.9,
     alpha = 0.8
@@ -692,7 +706,8 @@ monthly_vintages <- vintage_cumulative |>
   )
 
 monthly_vintages |>
-  ggplot(aes(age, cumulative_default_rate, colour = cohort_month, group = cohort)) +
+  ggplot(aes(age, cumulative_default_rate, colour = cohort_month,
+    group = cohort)) +
   geom_line() +
   facet_wrap(vars(cohort_year)) +
   scale_colour_viridis_d(begin = 0.15, end = 0.85) +
@@ -733,10 +748,12 @@ ggplot(age_hazard, aes(age, hazard)) +
     linewidth = 0.9,
     alpha = 0.8
   ) +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "Default hazard by loan age",
-    subtitle = "Raw age profile before separating cohort and period",
+    subtitle =
+      "Raw age profile before separating cohort and period",
     x = "Age (months)",
     y = "Monthly default hazard"
   )
@@ -811,7 +828,8 @@ after the mean.
 
 apc_decomposition <- apc_decomposition |>
   mutate(
-    age_effect = weighted.mean(residual_after_mean, surviving_loans),
+    age_effect = weighted.mean(residual_after_mean,
+      surviving_loans),
     .by = age
   ) |>
   mutate(
@@ -831,11 +849,13 @@ origination cohorts.
 
 apc_decomposition <- apc_decomposition |>
   mutate(
-    cohort_effect = weighted.mean(residual_after_age, surviving_loans),
+    cohort_effect = weighted.mean(residual_after_age,
+      surviving_loans),
     .by = cohort
   ) |>
   mutate(
-    residual_after_cohort = y_logit - mu - age_effect - cohort_effect
+    residual_after_cohort = y_logit - mu - age_effect -
+      cohort_effect
   )
 ```
 
@@ -850,11 +870,13 @@ removed.
 
 apc_decomposition <- apc_decomposition |>
   mutate(
-    period_effect = weighted.mean(residual_after_cohort, surviving_loans),
+    period_effect = weighted.mean(residual_after_cohort,
+      surviving_loans),
     .by = period
   ) |>
   mutate(
-    residual_after_period = y_logit - mu - age_effect - cohort_effect - period_effect
+    residual_after_period = y_logit - mu - age_effect -
+      cohort_effect - period_effect
   )
 ```
 
@@ -919,7 +941,8 @@ apc_decomposition |>
     linewidth = 0.9,
     alpha = 0.8
   ) +
-  scale_y_continuous(labels = scales::label_number(accuracy = 0.01, suffix = "x")) +
+  scale_y_continuous(labels = scales::label_number(accuracy = 0.01,
+    suffix = "x")) +
   labs(
     title = "AGE effect",
     subtitle = "1x means average odds; above 1x means higher odds",
@@ -941,7 +964,8 @@ apc_decomposition |>
     alpha = 0.8
   ) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_number(accuracy = 0.01, suffix = "x")) +
+  scale_y_continuous(labels = scales::label_number(accuracy = 0.01,
+    suffix = "x")) +
   labs(
     title = "COHORT effect",
     subtitle = "Relative odds after AGE is removed",
@@ -963,7 +987,8 @@ apc_decomposition |>
     alpha = 0.8
   ) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_number(accuracy = 0.01, suffix = "x")) +
+  scale_y_continuous(labels = scales::label_number(accuracy = 0.01,
+    suffix = "x")) +
   labs(
     title = "PERIOD effect",
     subtitle = "Relative odds after AGE and COHORT are removed",
@@ -994,7 +1019,8 @@ apc_decomposition <- apc_decomposition |>
     contribution_age = risk_after_age - risk_base,
     contribution_cohort = risk_after_cohort - risk_after_age,
     contribution_period = risk_after_period - risk_after_cohort,
-    # Keep the raw-hazard difference as the final display residual on the risk scale.
+    # Keep the raw-hazard difference as the final display residual
+    # on the risk scale.
     contribution_residual = hazard - risk_after_period
   )
 ```
@@ -1013,14 +1039,19 @@ month, using the same number of surviving loans as weights.
 portfolio_apc <- apc_decomposition |>
   summarise(
     base = weighted.mean(risk_base, surviving_loans),
-    age_component = weighted.mean(contribution_age, surviving_loans),
-    cohort_component = weighted.mean(contribution_cohort, surviving_loans),
-    period_component = weighted.mean(contribution_period, surviving_loans),
-    residual_component = weighted.mean(contribution_residual, surviving_loans),
+    age_component = weighted.mean(contribution_age,
+      surviving_loans),
+    cohort_component = weighted.mean(contribution_cohort,
+      surviving_loans),
+    period_component = weighted.mean(contribution_period,
+      surviving_loans),
+    residual_component = weighted.mean(contribution_residual,
+      surviving_loans),
     .by = period
   ) |>
   mutate(
-    fitted_rd_1m = base + age_component + cohort_component + period_component,
+    fitted_rd_1m = base + age_component + cohort_component +
+      period_component,
     reconstructed_rd_1m = fitted_rd_1m + residual_component
   ) |>
   left_join(
@@ -1043,7 +1074,8 @@ meet exactly because both use the same defaults and the same loans at risk.
 
 portfolio_apc |>
   summarise(
-    max_rd_1m_difference = max(abs(observed_rd_1m - reconstructed_rd_1m))
+    max_rd_1m_difference = max(abs(observed_rd_1m -
+      reconstructed_rd_1m))
   )
 ```
 
@@ -1111,10 +1143,12 @@ ggplot(portfolio_apc, aes(period)) +
     )
   ) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "Observed and APC-fitted portfolio risk",
-    subtitle = "The gap between both lines is the portfolio-level residual",
+    subtitle =
+      "The gap between both lines is the portfolio-level residual",
     x = "Calendar period",
     y = "RD1M",
     colour = NULL
@@ -1156,10 +1190,15 @@ ggplot(
   ) +
   scale_fill_manual(values = component_colours) +
   scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "What drives one-month portfolio risk?",
-    subtitle = "Positive components add to RD1M; negative components subtract from it",
+    subtitle =
+      paste0(
+        "Positive components add to RD1M; negative components ",
+        "subtract from it"
+      ),
     x = "Calendar period",
     y = "Contribution to RD1M",
     fill = NULL
@@ -1202,7 +1241,8 @@ ggplot(
   facet_wrap(vars(component), ncol = 3) +
   scale_fill_manual(values = component_colours) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 0.1)) +
+  scale_y_continuous(labels = scales::label_percent(accuracy =
+    0.1)) +
   labs(
     title = "How each APC component changes through time",
     subtitle = "All panels use the same RD1M contribution scale",

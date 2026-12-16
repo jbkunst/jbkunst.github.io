@@ -1,0 +1,496 @@
+---
+title: Chile en dos vistas, mapas y barras
+description: Creación neta de puestos de trabajo en un mapa y barras coordinados con Highcharter.
+author: Joshua Kunst
+date: 2026-12-16
+lang: es
+categories: [highcharter, data-visualization, minipost]
+image: images/preview.svg
+image-alt: Mapa de Chile y una selección de seis barras regionales de creación neta de junio de 2026, con colores divergentes sobre fondo azul oscuro.
+resources:
+  - images/preview.svg
+  - data/*.csv
+  - data/*.json
+  - data/README.md
+  - data/prepare-data.R
+---
+
+<script>document.body.style.setProperty("--blog-background", "#0D3A5E")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+if (!requireNamespace("highcharter", quietly = TRUE) ||
+    packageVersion("highcharter") < "0.12.6.1") {
+  stop('Install highcharter with pak::pak("jbkunst/highcharter").')
+}
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c(
+  "highcharter", "dplyr", "readr", "jsonlite"
+))
+set_plot_accent_color("#0D3A5E")
+```
+
+El INE publicó dos gráficos que combinan un mapa de Chile con barras
+regionales: creación neta de puestos de trabajo y permanencia laboral.
+Aquí replicaremos solo el de creación neta. Me gustó la combinación:
+el mapa ubica las regiones y las barras permiten comparar sus valores.
+Al pasar por una región se destacará también su barra, y viceversa.
+
+La idea se parece al ejemplo de [pies y barras del showcase de
+Highcharter](https://jkunst.com/highcharter/articles/showcase.html#himym-example):
+**cada versión es un solo gráfico de Highcharts**, dentro de un único
+widget de R, con dos series: un mapa (`map`) y barras horizontales
+(`xrange`). Son dos vistas de las mismas 16 observaciones. Primero
+replicaremos los colores por signo y luego probaremos una escala
+divergente que también represente la magnitud.
+[`hc_connect()`](https://jkunst.com/highcharter/reference/hc_connect.html)
+conecta widgets separados por sus valores de X; para relacionar una
+geometría con una barra usaremos el código de región.
+
+## Datos y mapa
+
+Los datos corresponden a **junio de 2026**, son provisionales y describen
+puestos de trabajo asalariados formales. La región es la de residencia de
+la persona trabajadora. La [publicación del INE][ine-news] informa una tasa
+nacional de creación neta de −0,5 puntos porcentuales: la diferencia entre
+las tasas de entrada y salida laboral, medidas a doce meses.
+
+Preparé un [CSV con las 16 regiones](data/rates-2026-06.csv) a partir
+de los datos del [visualizador de flujos laborales del INE][ine-product].
+También guardé el [mapa regional](data/regions-map.json) que usa ese
+visualizador. Incluye Ñuble y contiene los trazados SVG de las regiones;
+Highcharts puede dibujarlos directamente. La [preparación de ambos
+archivos](data/README.md) queda documentada junto a los datos.
+
+Uso Highcharter 0.12.6.1, disponible en
+[GitHub](https://github.com/jbkunst/highcharter). Si tienes una versión
+anterior, puedes instalarla con `pak::pak("jbkunst/highcharter")`.
+
+```{r}
+#| label: read-regional-data
+#| message: false
+
+library(highcharter)
+library(dplyr)
+library(readr)
+
+rates <- read_csv(
+  "blog/posts/2026-12-16-ine-highcharter/data/rates-2026-06.csv",
+  col_types = cols(region_code = col_character())
+) |>
+  arrange(north_order)
+
+regions <- jsonlite::fromJSON(
+  "blog/posts/2026-12-16-ine-highcharter/data/regions-map.json",
+  simplifyVector = FALSE
+)
+
+rates |>
+  select(region_code, region, net_creation) |>
+  slice_head(n = 4)
+```
+
+Cada fila es una región y `net_creation` está en puntos porcentuales.
+Conservamos la precisión del archivo del INE y redondeamos a un decimal
+al preparar la figura, como en la imagen original.
+El orden de norte a sur viene en `north_order`; ordenar por el código
+administrativo dejaría Arica y Ñuble al final.
+
+## Barras desde cero
+
+Una serie `bar` invierte los ejes del gráfico completo. Para combinar
+barras horizontales y un mapa sin invertirlo, usaré `xrange`: `x` es el
+inicio de la barra, `x2` su final e `y` la posición de la región. En una
+tasa negativa, el intervalo va desde la tasa hasta cero; en una positiva,
+desde cero hasta la tasa.
+
+```{r}
+#| label: prepare-net-creation
+
+negative <- "#D52518"
+positive <- "#0D3A5E"
+
+creation <- rates |>
+  transmute(
+    region_code,
+    name = region,
+    value = round(net_creation, 1),
+    color = if_else(value < 0, negative, positive),
+    x = pmin(0, value),
+    x2 = pmax(0, value),
+    # Highcharts indexes categories from zero.
+    y = row_number() - 1
+  )
+
+creation |>
+  select(name, value, x, x2, y) |>
+  slice_head(n = 4)
+```
+
+## Mapa y barras en un widget
+
+Reservamos la izquierda para el mapa con `mapView.padding` y desplazamos
+los ejes de las barras hacia la derecha. Dejamos el primer par de ejes
+oculto y usamos el segundo para `xrange`: sus índices son `xAxis = 1` e
+`yAxis = 1`. Así las coordenadas del mapa y los valores de las barras
+mantienen espacios independientes.
+
+```{r}
+#| label: arrange-map-and-axes
+
+options(highcharter.lang = list(
+  locale = "es-CL", decimalPoint = ",", thousandsSep = "."
+))
+
+value_axis <- list(
+  id = "bar-value", visible = TRUE,
+  left = "43%", width = "57%",
+  min = -2.3, max = 1.4,
+  startOnTick = FALSE, endOnTick = FALSE,
+  title = list(text = "pp."),
+  plotLines = list(list(
+    value = 0, color = "#7B8794", width = 1
+  ))
+)
+
+base_chart <- highchart(type = "map") |>
+  hc_chart(
+    margin = c(90, 35, 65, 15),
+    # Refit the map to its reserved area after a widget resize.
+    events = list(render = JS("function () {
+      const height = this.chartWidth <= 600 ? 1050 : 650;
+      this.renderTo.style.height = height + 'px';
+      if (this.chartHeight !== height) {
+        this.setSize(null, height, false);
+        return;
+      }
+      this.mapView.fitToBounds(undefined, undefined, false);
+      this.series.filter(s => s.type === 'map')
+        .forEach(s => s.redraw());
+    }"))
+  ) |>
+  # Padding order: top, right, bottom, left.
+  hc_mapView(padding = list(0, "78%", 0, 0)) |>
+  hc_xAxis(list(visible = FALSE), value_axis) |>
+  hc_yAxis(
+    list(visible = FALSE),
+    list(
+      id = "bar-region", visible = TRUE,
+      left = "43%", width = "57%", reversed = TRUE,
+      categories = rates$region, min = 0, max = 15,
+      tickInterval = 1, title = list(text = ""),
+      labels = list(style = list(width = "150px"))
+    )
+  ) |>
+  hc_subtitle(text = "Junio de 2026 · Cifras provisionales") |>
+  hc_credits(
+    enabled = TRUE, text = "Fuente: INE",
+    href = paste0(
+      "https://www.ine.gob.cl/estadisticas-por-tema/",
+      "mercado-laboral/flujos-laborales-con-rraa"
+    )
+  ) |>
+  hc_legend(enabled = FALSE) |>
+  hc_colorAxis(enabled = FALSE) |>
+  hc_size(height = 650)
+```
+
+En el teléfono prefiero poner el mapa arriba. La regla `responsive` cambia
+la distribución dentro del mismo widget, dejando espacio para leer los
+nombres de las 16 regiones. Allí ocultamos las etiquetas para que los
+valores de las barras pequeñas no se recorten. Para consultarlos, toca
+una región o una barra.
+
+```{r}
+#| label: arrange-mobile-chart
+
+base_chart <- base_chart |>
+  hc_responsive(rules = list(list(
+    condition = list(maxWidth = 600),
+    chartOptions = list(
+      chart = list(height = 1050, marginRight = 20),
+      mapView = list(padding = list(0, 0, "65%", 0)),
+      plotOptions = list(xrange = list(
+        dataLabels = list(enabled = FALSE)
+      )),
+      # Keep both axis pairs when applying the responsive update.
+      xAxis = list(
+        list(visible = FALSE),
+        list(
+          id = "bar-value", top = "40%", height = "60%",
+          left = "38%", width = "62%"
+        )
+      ),
+      yAxis = list(
+        list(visible = FALSE),
+        list(
+          id = "bar-region", top = "40%", height = "60%",
+          left = "38%", width = "62%",
+          labels = list(style = list(width = "115px"))
+        )
+      )
+    )
+  )))
+```
+
+Ahora agregamos las dos series. `joinBy` une cada trazado con su dato por
+`region_code`; ambas series reciben los mismos datos y colores.
+
+```{r}
+#| label: add-regional-series
+
+creation_chart <- base_chart |>
+  hc_title(text = "Creación neta de puestos de trabajo") |>
+  hc_add_series(
+    type = "map", name = "Creación neta",
+    mapData = regions, data = list_parse(creation),
+    joinBy = "region_code", colorAxis = FALSE,
+    borderWidth = 0.3,
+    dataLabels = list(enabled = FALSE)
+  ) |>
+  hc_add_series(
+    type = "xrange", name = "Creación neta",
+    data = list_parse(creation), xAxis = 1, yAxis = 1,
+    colorAxis = FALSE, borderWidth = 0,
+    pointPadding = 0.05, groupPadding = 0.08
+  ) |>
+  hc_tooltip(
+    headerFormat = "",
+    pointFormat = "<b>{point.name}</b><br>{point.value:.1f} pp."
+  )
+```
+
+Para destacar las dos representaciones de una región usamos sus eventos
+`mouseOver` y `mouseOut`. El código busca el mismo `region_code` en ambas
+series, refuerza su contorno y atenúa suavemente los demás puntos.
+La transición dura 200 ms y los puntos no seleccionados conservan el
+65% de opacidad. El rojo y el azul siguen indicando el signo de la tasa.
+Al salir, todo recupera gradualmente su aspecto inicial. No necesita Shiny.
+
+```{r}
+#| label: link-regional-highlights
+
+creation_chart <- creation_chart |>
+  hc_plotOptions(xrange = list(dataLabels = list(
+    enabled = TRUE, format = "{point.value:.1f}",
+    style = list(textOutline = "none", fontWeight = "normal")
+  ))) |>
+  hc_plotOptions(series = list(
+    animation = FALSE,
+    states = list(
+      # Keep both series visible; fade individual points instead.
+      inactive = list(opacity = 1),
+      normal = list(animation = list(duration = 200)),
+      hover = list(
+        brightness = 0.15, borderColor = "#0D3A5E",
+        borderWidth = 2.5, animation = list(duration = 200)
+      )
+    ),
+    point = list(events = list(
+      mouseOver = JS("function () {
+        const code = this.options.region_code;
+        this.series.chart.series.forEach(series => {
+          series.points.forEach(point => {
+            const match = point.options.region_code === code;
+            point.setState(match ? 'hover' : '');
+            point.graphic?.animate(
+              {opacity: match ? 1 : 0.65}, {duration: 200}
+            );
+            point.dataLabel?.animate(
+              {opacity: match ? 1 : 0.8}, {duration: 200}
+            );
+          });
+        });
+      }"),
+      mouseOut = JS("function () {
+        this.series.chart.series.forEach(series => {
+          series.points.forEach(point => {
+            point.setState('');
+            point.graphic?.animate({opacity: 1}, {duration: 200});
+            point.dataLabel?.animate({opacity: 1}, {duration: 200});
+          });
+        });
+      }")
+    ))
+  ))
+
+```
+
+```{r}
+#| label: show-net-creation
+#| echo: false
+#| column: page
+#| classes: my-4
+
+creation_chart
+```
+
+Ahí están las tres regiones con creación neta positiva: Tarapacá,
+Antofagasta y Atacama. Biobío tiene el valor más bajo, −2,0 pp. El azul y
+el rojo codifican el signo; la longitud de las barras permite comparar
+la magnitud. Prueba pasar por Atacama en el mapa o en su barra.
+
+## Color por magnitud
+
+Probemos ahora una escala divergente con
+[`colorAxis`](https://api.highcharts.com/highmaps/colorAxis). Desde cero,
+los valores negativos se vuelven más rojos y los positivos más azules.
+El cero queda en un tono claro. Usamos límites simétricos de −2 a 2 pp.
+para que ese punto neutro esté exactamente en el centro de la escala.
+
+Quitamos `color` de los datos para que no reemplace el color calculado
+por el eje. `colorKey = "value"` conecta ambas series con la tasa;
+en `xrange`, `y` sigue siendo solo la posición de la región.
+Reutilizamos la distribución y los eventos del primer gráfico.
+
+```{r}
+#| label: build-diverging-chart
+
+diverging_data <- creation |>
+  select(-color)
+
+# Equal limits on either side place zero at the middle stop.
+color_limit <- max(abs(diverging_data$value))
+
+diverging_chart <- creation_chart |>
+  hc_title(text = "Creación neta: escala divergente") |>
+  # Reserve space below the value axis for the color legend.
+  hc_chart(marginBottom = 125) |>
+  hc_series(
+    list(
+      type = "map", name = "Creación neta",
+      mapData = regions, data = list_parse(diverging_data),
+      joinBy = "region_code", borderWidth = 0.3,
+      dataLabels = list(enabled = FALSE)
+    ),
+    list(
+      type = "xrange", name = "Creación neta",
+      data = list_parse(diverging_data), xAxis = 1, yAxis = 1,
+      colorByPoint = FALSE, borderWidth = 0,
+      pointPadding = 0.05, groupPadding = 0.08
+    )
+  ) |>
+  hc_plotOptions(series = list(
+    colorAxis = 0, colorKey = "value", showInLegend = FALSE,
+    # Preserve the selected value's color during hover.
+    states = list(hover = list(brightness = 0))
+  )) |>
+  hc_colorAxis(
+    enabled = TRUE, min = -color_limit, max = color_limit,
+    startOnTick = FALSE, endOnTick = FALSE,
+    tickPositions = c(-color_limit, 0, color_limit),
+    stops = list(
+      list(0, negative),
+      list(0.5, "#F5F5F5"),
+      list(1, positive)
+    )
+  ) |>
+  hc_legend(
+    enabled = TRUE, align = "center", verticalAlign = "bottom",
+    layout = "horizontal", symbolWidth = 220, symbolHeight = 12,
+    title = list(text = "Creación neta (pp.)")
+  )
+```
+
+```{r}
+#| label: show-diverging-creation
+#| echo: false
+#| column: page
+#| classes: my-4
+
+diverging_chart
+```
+
+La ganancia está principalmente en el mapa: ahora diferencia la caída
+de Biobío (−2,0 pp.) de la de Aysén (−0,2 pp.). En las barras, el color
+refuerza una magnitud que ya muestra la longitud. La versión de dos
+colores conserva una lectura más directa del signo.
+
+## En resumen
+
+El resultado son **dos versiones del mismo indicador**. Cada una es
+**un único widget de Highcharter con dos series: mapa y barras**.
+
+- **Datos:** obtuvimos las tasas y el mapa de las 16 regiones desde el
+  visualizador del INE y guardamos copias locales.
+- **Composición:** combinamos una serie `map` con una `xrange` para
+  dibujar barras horizontales, con espacios independientes dentro del
+  gráfico.
+- **Interacción:** relacionamos ambas series mediante `region_code`.
+  Al pasar por una región o barra, se destacan las dos, con una
+  transición de **200 ms**; las demás conservan **65% de opacidad**.
+- **Color:** la primera versión distingue positivos y negativos. La
+  segunda usa `colorAxis` para representar también la magnitud, con
+  rojo–claro–azul y límites simétricos de **−2 a 2 pp.**
+- **Presentación:** usamos el azul del INE y adaptamos la distribución
+  al móvil.
+
+La escala divergente aporta especialmente al mapa, porque permite
+comparar la magnitud entre regiones.
+
+<!-- Se eliminó el gráfico de permanencia laboral para mantener el
+ejemplo concentrado en la creación neta. -->
+
+```{r}
+#| label: save-regional-preview
+#| include: false
+
+# Reuse all regions and actual rates, without small-card labels.
+# Lighter divergent colors keep contrast over the INE header blue.
+preview_palette <- grDevices::colorRamp(
+  c("#FF6B5C", "#B8C7D2", "#69C8FF")
+)
+
+preview_data <- creation |>
+  mutate(fill = grDevices::rgb(
+    preview_palette((value + color_limit) / (2 * color_limit)),
+    maxColorValue = 255
+  ))
+
+map_paths <- vapply(regions, function(region) {
+  fill <- preview_data$fill[
+    match(region$region_code, preview_data$region_code)
+  ]
+  sprintf('<path d="%s" fill="%s"/>', region$path, fill)
+}, character(1))
+
+# Six representative regions keep bars legible at card size.
+# Retain their north-to-south order and the original rate values.
+preview_bars <- preview_data |>
+  filter(region_code %in% c("15", "1", "3", "13", "8", "12"))
+
+bars <- sprintf(
+  '<rect x="%s" y="%s" width="%s" height="30" fill="%s"/>',
+  420 + pmin(preview_bars$value, 0) * 110,
+  48 + (seq_len(nrow(preview_bars)) - 1) * 54,
+  abs(preview_bars$value) * 110,
+  preview_bars$fill
+)
+
+# Keep the composition inside the crop of narrower listing cards.
+preview <- paste0(
+  '<svg xmlns="http://www.w3.org/2000/svg" ',
+  'viewBox="0 0 640 400">',
+  '<rect width="640" height="400" fill="#0D3A5E"/>',
+  '<g transform="translate(48 30) scale(.85)">',
+  '<g transform="rotate(-5 320 200)">',
+  '<g transform="translate(90 20) scale(.35)">',
+  paste(map_paths, collapse = ""), '</g>',
+  paste(bars, collapse = ""), '</g></g></svg>'
+)
+
+dir.create(
+  "blog/posts/2026-12-16-ine-highcharter/images",
+  showWarnings = FALSE
+)
+writeLines(
+  preview,
+  "blog/posts/2026-12-16-ine-highcharter/images/preview.svg"
+)
+```
+
+[ine-product]: https://www.ine.gob.cl/estadisticas-por-tema/mercado-laboral/flujos-laborales-con-rraa
+[ine-news]: https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/12/16/tasa-de-creaci%C3%B3n-neta-de-puestos-de-trabajo-de-junio-de-2026-se-situ%C3%B3-en--0-5-puntos-porcentuales

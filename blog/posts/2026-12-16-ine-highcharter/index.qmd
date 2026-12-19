@@ -23,7 +23,7 @@ resources:
 
 if (!requireNamespace("highcharter", quietly = TRUE) ||
     packageVersion("highcharter") < "0.12.6.1") {
-  stop('Install highcharter with pak::pak("jbkunst/highcharter").')
+  stop('Run pak::pak("jbkunst/highcharter@825bc43c").')
 }
 
 source("blog/_R/post_setup.R")
@@ -65,9 +65,9 @@ visualizador. Incluye Ñuble y contiene los trazados SVG de las regiones;
 Highcharts puede dibujarlos directamente. La [preparación de ambos
 archivos](data/README.md) queda documentada junto a los datos.
 
-Uso Highcharter 0.12.6.1, disponible en
-[GitHub](https://github.com/jbkunst/highcharter). Si tienes una versión
-anterior, puedes instalarla con `pak::pak("jbkunst/highcharter")`.
+Para usar la misma versión de Highcharter que en este ejemplo
+(0.12.6.1), instala el [commit del paquete](https://github.com/jbkunst/highcharter/commit/825bc43c)
+con `pak::pak("jbkunst/highcharter@825bc43c")`.
 
 ```{r}
 #| label: read-regional-data

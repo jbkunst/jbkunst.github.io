@@ -14,6 +14,12 @@ draft: true
 #| label: setup
 #| include: false
 
+if (!requireNamespace("highcharter", quietly = TRUE) ||
+    !"hc_themes" %in% getNamespaceExports("highcharter") ||
+    !"datawrapper" %in% highcharter::hc_themes()) {
+  stop('Install highcharter with pak::pak("jbkunst/highcharter").')
+}
+
 source("blog/_R/post_setup.R")
 install_missing_packages(c("highcharter", "tibble", "tidyr"))
 set_plot_accent_color("#6467CC")
@@ -21,7 +27,7 @@ set_plot_accent_color("#6467CC")
 
 I first noticed the inside Y-axis labels in [Datawrapper’s small-multiple line charts](https://www.datawrapper.de/blog/small-multiple-line-charts). Putting the numbers just above their gridlines leaves the plot without a separate gutter. It works in a single panel, too. The `datawrapper` preset brings that look to highcharter: a thin baseline, a quiet horizontal grid, and Roboto. Its palette is an adaptation, not an official Datawrapper palette.
 
-The examples use a [highcharter build](https://github.com/jbkunst/highcharter) that includes `datawrapper` in `hc_themes()`.
+If `datawrapper` is missing from `hc_themes()`, install the development version with `pak::pak("jbkunst/highcharter")` before running the examples.
 
 ## One series, two themes
 

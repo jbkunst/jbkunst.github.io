@@ -21,9 +21,8 @@ several charts on a page and explore them together.
 
 **highcharter 12.6.0** bundles **Highcharts JS 12.6.2** and is now on
 [CRAN](https://CRAN.R-project.org/package=highcharter)! The source package was
-published on December 13, 2026. At this update, the Windows and macOS binaries
-still list 0.9.5; to install 12.6.0 while those catch up, use
-`install.packages("highcharter", type = "source")`.
+published on December 13, 2026. Install it with
+`install.packages("highcharter")`.
 Here are the changes I most wanted to write about:
 
 - Arrange panels within a single chart with [`hc_gridAxis()`](#chart-grids).

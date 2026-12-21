@@ -154,7 +154,9 @@ rotation(TRUE)
 
 De frente, cada grupo tiene su propia media. El cambio promedio es de **61 mL en control y 137 mL en tratamiento**. Con las medias sin redondear, la diferencia es de unos **75 mL**. El pequeño desplazamiento horizontal permite distinguir los puntos dentro de cada grupo.
 
-Al girar, el eje horizontal muestra el FEV1 **basal**, medido antes del tratamiento. En ambos grupos, quienes partieron con un FEV1 más alto tendieron a registrar un cambio mayor. Ahora tiene sentido medir la distancia vertical de un punto a la recta de su grupo. Esa distancia es su **residuo**.
+Al girar el gráfico aparece una tercera variable: el **FEV1 basal**, medido antes del tratamiento. Sigue los puntos de un solo color. En ese grupo, quienes partieron con un FEV1 más alto tendieron a registrar un cambio mayor. El valor basal ayuda a explicar parte de la dispersión que veíamos *dentro* del grupo. La distancia vertical que queda entre cada punto y la recta de su grupo es su **residuo**.
+
+Ahora compara los dos colores. Los grupos partieron de casi el mismo FEV1 promedio (unos 1.381 mL), así que al compararlos a igual FEV1 basal seguimos viendo unos **75 mL** a favor del tratamiento. En la paradoja de Simpson, la comparación puede invertirse al tener en cuenta una tercera variable. Aquí la diferencia se mantiene y lo que cambia es la precisión con que la estimamos.
 
 ## El ajuste en R
 
@@ -204,7 +206,7 @@ group_only <- lm(change_ml ~ group, data = patients)
 round(c(group_only = sigma(group_only), adjusted = sigma(adjusted)))
 ```
 
-Los grupos parten de casi el mismo FEV1 promedio (unos 1.381 mL), por eso el ajuste apenas mueve la diferencia. Lo que sí cambia es la dispersión residual: baja de **43 a 11 mL**. En esta segunda vista puedes alternar entre modelos y pasar por un punto para leer sus dos valores.
+La desviación estándar de los residuos baja de **43 a 11 mL**. Con menos dispersión alrededor de las rectas, también baja el error estándar de la diferencia estimada entre tratamientos: pasa de **19,3 a 4,9 mL**. Ese último valor es el `std.error` de `groupTreatment` en la tabla de coeficientes. Alterna entre las dos vistas para ver de dónde viene esa ganancia de precisión.
 
 ```{r}
 #| label: explore-rotation

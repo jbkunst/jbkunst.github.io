@@ -154,7 +154,9 @@ rotation(TRUE)
 
 In the front view, each group has its own mean. The average change is **61 mL in the control group and 137 mL in the treatment group**. Using the unrounded means gives a difference of about **75 mL**. The points are spread out a little horizontally so we can see individual observations within each group.
 
-As the chart turns, the horizontal axis reveals **baseline FEV1**, measured before treatment. In both groups, people who started with a higher FEV1 tended to show a larger change. Now measure the vertical distance from a point to its group’s fitted line. That gap is its **residual**.
+As the chart turns, a third variable comes into view: **baseline FEV1**, measured before treatment. Follow the points of just one colour. People in that group who started with a higher FEV1 tended to show a larger change. Baseline FEV1 helps explain some of the spread we saw *within* the group. The vertical distance left between each point and its group’s fitted line is its **residual**.
+
+Now compare the two colours. The groups started at almost the same mean FEV1 (about 1,381 mL), so comparing them at the same baseline still gives a difference of about **75 mL** in favour of treatment. In Simpson’s paradox, a comparison can reverse when we account for a third variable. Here the difference holds; what changes is how precisely we can estimate it.
 
 ## Fitting the model in R
 
@@ -204,7 +206,7 @@ group_only <- lm(change_ml ~ group, data = patients)
 round(c(group_only = sigma(group_only), adjusted = sigma(adjusted)))
 ```
 
-The two groups started at almost the same mean FEV1 (about 1,381 mL), so adjusting for baseline barely moves the estimated treatment difference. What does change is the residual standard deviation: it drops from **43 to 11 mL**. Use the button below to switch between models, or hover over a point to read its baseline and change.
+The residual standard deviation drops from **43 to 11 mL**. With less scatter around the lines, the standard error of the estimated treatment difference also drops, from **19.3 to 4.9 mL**. That last number is the `std.error` for `groupTreatment` in the coefficient table. Switch between the views below to see where the gain in precision comes from.
 
 ```{r}
 #| label: explore-rotation

@@ -1,0 +1,259 @@
+---
+title: Medias ajustadas y FEV1 basal
+description: Un giro del gráfico muestra cómo cambia la comparación entre dos tratamientos al incorporar el FEV1 basal.
+author: Joshua Kunst
+date: 2026-12-20
+lang: es
+draft: true
+categories: [statistics, highcharter, minipost]
+image: images/preview.svg
+image-alt: Dos nubes de puntos alrededor de rectas paralelas ascendentes.
+resources:
+  - data/fev1-representacion.csv
+  - rotation.js
+---
+
+<script>document.body.style.setProperty("--blog-background", "#244663")</script>
+
+```{r}
+#| label: setup
+#| include: false
+
+source("blog/_R/post_setup.R")
+install_missing_packages(c(
+  "dplyr", "ggplot2", "highcharter", "htmlwidgets", "readr",
+  "svglite", "broom"
+))
+set_plot_accent_color("#244663")
+library(dplyr)
+options(pillar.print_max = 10)
+
+post_path <- "blog/posts/2026-12-20-fev1-ancova"
+csv_path <- file.path(post_path, "data/fev1-representacion.csv")
+patients <- readr::read_csv(csv_path, show_col_types = FALSE)
+adjusted <- lm(change_ml ~ group + baseline_ml, data = patients)
+group_only <- lm(change_ml ~ group, data = patients)
+```
+
+[**Español**]{lang=es aria-current=page} · [English](index.html){.link-body-emphasis .link-underline-opacity-0 .link-underline-opacity-100-hover lang=en hreflang=en data-noresolveinput=""}
+
+Me gustó esta [animación de Steve Mallett](https://www.linkedin.com/posts/mallettstats_biostatistics-medicalaffairs-msl-share-7537128522235125760-L9Tb/) para explicar las medias ajustadas en clase. Sigue un punto mientras gira el gráfico. Su altura siempre es la misma: el cambio en el volumen de aire que esa persona pudo espirar en el primer segundo (FEV1), medido en mililitros. Lo que cambia es con quién lo estamos comparando.
+
+```{r}
+#| label: build-rotation
+#| include: false
+
+library(highcharter)
+colors <- c(Control = "#7563A9", Treatment = "#B8510F")
+
+rotation <- function(automatic) {
+  chart <- highchart(height = 380) |>
+    hc_chart(
+      type = "scatter3d", animation = FALSE,
+      margin = c(55, 35, 72, 72),
+      options3d = list(
+        enabled = TRUE, alpha = 0, beta = 0, depth = 300,
+        viewDistance = 10000, fitToPlot = FALSE
+      )
+    ) |>
+    hc_xAxis(
+      min = -0.65, max = 1.65, tickPositions = c(0, 1),
+      categories = names(colors), title = list(text = NULL)
+    ) |>
+    hc_yAxis(
+      min = 0, max = 250, tickInterval = 50,
+      title = list(text = "Change in FEV1 (mL)")
+    ) |>
+    hc_zAxis(
+      min = 300, max = 2300,
+      tickPositions = c(500, 1000, 1500, 2000),
+      startOnTick = FALSE, endOnTick = FALSE,
+      visible = FALSE, title = list(text = NULL)
+    ) |>
+    hc_legend(enabled = TRUE, verticalAlign = "top") |>
+    hc_plotOptions(series = list(animation = FALSE)) |>
+    hc_tooltip(pointFormat = paste0(
+      "Baseline: {point.z} mL<br>Change: {point.y} mL"
+    ))
+
+  # Trace the twelve edges in data coordinates so the box and
+  # patients share the same projection throughout the turn.
+  corners <- expand.grid(
+    x = c(-0.20, 1.20), y = c(0, 225), z = c(450, 2200)
+  )
+  path <- c(1, 2, 4, 3, 1, 5, 6, 8, 7, 5, 6, 2, 4, 8, 7, 3)
+  chart <- hc_add_series(
+    chart, type = "scatter3d", id = "depth-frame",
+    data = list_parse(corners[path, ]), color = "#536D80",
+    lineWidth = 1.3, marker = list(enabled = FALSE),
+    visible = FALSE, showInLegend = FALSE,
+    enableMouseTracking = FALSE,
+    accessibility = list(enabled = FALSE)
+  )
+
+  for (i in seq_along(colors)) {
+    arm <- names(colors)[i]
+    rows <- filter(patients, group == arm)
+    center <- i - 1
+    points <- transmute(
+      rows, x = center + display_offset, y = change_ml,
+      z = baseline_ml
+    )
+    chart <- hc_add_series(
+      chart, type = "scatter3d", name = arm, color = colors[[i]],
+      data = list_parse(points), marker = list(radius = 5),
+      events = list(legendItemClick = htmlwidgets::JS(
+        "function () { return false; }"
+      ))
+    )
+
+    # At either end of the turn, draw the corresponding model.
+    endpoints <- data.frame(
+      group = arm, baseline_ml = range(rows$baseline_ml)
+    )
+    for (view in c("raw", "adjusted")) {
+      line <- if (view == "raw") {
+        data.frame(
+          x = center + c(-0.23, 0.23), y = mean(rows$change_ml),
+          z = mean(rows$baseline_ml)
+        )
+      } else {
+        data.frame(
+          x = center, y = predict(adjusted, endpoints),
+          z = endpoints$baseline_ml
+        )
+      }
+      chart <- hc_add_series(
+        chart, type = "scatter3d", id = paste(view, i),
+        data = list_parse(line), color = colors[[i]],
+        marker = list(enabled = FALSE), lineWidth = 3,
+        visible = view == "raw", showInLegend = FALSE,
+        enableMouseTracking = FALSE
+      )
+    }
+  }
+  script <- readLines(file.path(post_path, "rotation.js"),
+                      encoding = "UTF-8")
+  effects <- c(coef(group_only)[2], coef(adjusted)[2])
+  htmlwidgets::onRender(
+    chart, paste(script, collapse = "\n"),
+    data = list(automatic = automatic, effects = unname(effects))
+  )
+}
+```
+
+```{r}
+#| label: play-rotation
+#| echo: false
+#| classes: my-4
+
+rotation(TRUE)
+```
+
+## La comparación a igual FEV1 basal
+
+De frente, cada grupo tiene su propia media. El cambio promedio es de **61 mL en control y 137 mL en tratamiento**. Con las medias sin redondear, la diferencia es de unos **75 mL**. El pequeño desplazamiento horizontal permite distinguir los puntos dentro de cada grupo.
+
+Al girar, el eje horizontal muestra el FEV1 **basal**, medido antes del tratamiento. En ambos grupos, quienes partieron con un FEV1 más alto tendieron a registrar un cambio mayor. Ahora tiene sentido medir la distancia vertical de un punto a la recta de su grupo. Esa distancia es su **residuo**.
+
+## El ajuste en R
+
+Cada fila del [CSV](data/fev1-representacion.csv) representa uno de los veinte puntos de la animación. Estimé las coordenadas leyendo las marcas de los ejes y redondeé el basal a 5 mL y el cambio a 1 mL. Son valores de referencia para reproducir la figura en clase.
+
+```{r}
+#| label: read-patients
+
+library(dplyr)
+library(readr)
+
+post_path <- "blog/posts/2026-12-20-fev1-ancova"
+patients <- read_csv(
+  file.path(post_path, "data/fev1-representacion.csv"),
+  show_col_types = FALSE
+)
+patients
+```
+
+Ajustemos una ANCOVA con una pendiente común para ambos grupos. La columna `estimate` nos dice cómo dibujar las dos rectas.
+
+```{r}
+#| label: inspect-adjusted-coefficients
+
+adjusted <- lm(change_ml ~ group + baseline_ml, data = patients)
+broom::tidy(adjusted)
+```
+
+`groupTreatment` es la separación vertical: a igual FEV1 basal, el cambio predicho es **75,2 mL mayor** en tratamiento que en control. `baseline_ml` es la pendiente: dentro de cada grupo, por cada 100 mL más de FEV1 basal, el cambio predicho aumenta **9,2 mL**. El intercepto sitúa la recta de control en un basal de 0 mL, fuera del rango observado. Leamos ambas rectas en un punto que sí está dentro del rango: 1.500 mL.
+
+```{r}
+#| label: compare-predicted-changes
+
+at_1500 <- tibble(group = c("Control", "Treatment"),
+                  baseline_ml = 1500)
+at_1500 |>
+  mutate(predicted_change_ml = round(predict(adjusted, at_1500), 1))
+```
+
+Las dos predicciones recuperan la diferencia del coeficiente de tratamiento. Como las rectas son paralelas, esa diferencia es la misma en cualquier basal compartido. Si elegimos el basal promedio de la muestra, las alturas de las rectas son las *medias ajustadas* en ese valor de referencia.
+
+```{r}
+#| label: compare-residual-spread
+
+group_only <- lm(change_ml ~ group, data = patients)
+# Residual standard deviations retain the units of the response.
+round(c(group_only = sigma(group_only), adjusted = sigma(adjusted)))
+```
+
+Los grupos parten de casi el mismo FEV1 promedio (unos 1.381 mL), por eso el ajuste apenas mueve la diferencia. Lo que sí cambia es la dispersión residual: baja de **43 a 11 mL**. En esta segunda vista puedes alternar entre modelos y pasar por un punto para leer sus dos valores.
+
+```{r}
+#| label: explore-rotation
+#| echo: false
+#| classes: my-4
+
+rotation(FALSE)
+```
+
+<details id="codigo-del-grafico">
+<summary>Ver el código del gráfico con botón</summary>
+
+Con los datos y los modelos anteriores, esta función construye el gráfico. La llamada final, `rotation(FALSE)`, activa el giro manual.
+
+```{r}
+#| label: show-manual-rotation
+#| ref.label: !expr c("build-rotation", "explore-rotation")
+#| eval: false
+#| echo: true
+#| include: true
+```
+
+El [archivo `rotation.js`](rotation.js) que lee la función crea el botón y anima el giro. Para reproducir el ejemplo, guárdalo junto al archivo del post.
+
+```{r}
+#| label: show-rotation-script
+#| echo: false
+#| output: asis
+
+script <- readLines(file.path(post_path, "rotation.js"),
+                    encoding = "UTF-8")
+cat("```javascript", script, "```", sep = "\n")
+```
+
+</details>
+
+```{r}
+#| label: save-preview
+#| include: false
+
+library(ggplot2)
+preview <- ggplot(
+  patients, aes(baseline_ml, change_ml, color = group)
+) +
+  geom_line(aes(y = fitted(adjusted)), linewidth = 1.4) +
+  geom_point(size = 3) +
+  scale_color_manual(values = c("#CAB9FF", "#FFB275")) +
+  theme_void() +
+  theme(legend.position = "none")
+ggsave(file.path(post_path, "images/preview.svg"), preview,
+       width = 5, height = 3, bg = "#244663")
+```

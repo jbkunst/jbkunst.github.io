@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="author" content="Joshua Kunst">
+<meta name="description" content="Un giro del gráfico muestra cómo cambia la comparación entre dos tratamientos al incorporar el FEV1 basal.">
+<title>Medias ajustadas y FEV1 basal – Joshua Kunst</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+<script src="../../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../../site_libs/bootstrap/bootstrap-5e0df532ede4f19d9f61169c40201643.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light"><script id="quarto-search-options" type="application/json">{
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script><script async="" src="https://www.googletagmanager.com/gtag/js?id=G-ECZ9XLT78C"></script><script type="text/javascript">
+
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-ECZ9XLT78C', { 'anonymize_ip': true});
+</script><style>html{ scroll-behavior: smooth; }</style>
+<script src="../../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="../../../site_libs/jquery-3.5.1/jquery.min.js"></script><script src="../../../site_libs/proj4js-2.3.15/proj4.js"></script><link href="../../../site_libs/highcharts-12.6.2/highcharts/custom/tooltip.css" rel="stylesheet">
+<script src="../../../site_libs/highcharts-12.6.2/highcharter-bundle.js"></script><script src="../../../site_libs/highcharts-12.6.2/highcharts/custom/reset.js"></script><script src="../../../site_libs/highcharts-12.6.2/highcharts/custom/highcharter-widget.js"></script><script src="../../../site_libs/highchart-binding-0.12.6.1/highchart.js"></script><link href="../../../site_libs/highcharter-font-ibm-plex-sans-5.3.0.1/font.css" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/css/navbar.css">
+<link rel="stylesheet" href="../../../assets/css/blog.css">
+</head>
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner"><nav class="navbar navbar-expand " data-bs-theme="dark" aria-label="Sitio web"><div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../../index.html">
+    <span class="navbar-title">jk</span>
+    </a>
+  </div>
+          <ul class="navbar-nav navbar-nav-scroll ms-auto">
+<li class="nav-item">
+    <a class="nav-link" href="../../../projects/index.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../../blog/index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+</ul>
+<div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav></header><!-- content --><header id="title-block-header" class="quarto-title-block default page-columns page-full"><div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">Medias ajustadas y FEV1 basal</h1>
+                  <div>
+        <div class="description">
+          Un giro del gráfico muestra cómo cambia la comparación entre dos tratamientos al incorporar el FEV1 basal.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">statistics</div>
+                <div class="quarto-category">highcharter</div>
+                <div class="quarto-category">minipost</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">Autor/a</div>
+      <div class="quarto-title-meta-contents">
+               <p>Joshua Kunst </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">Fecha de publicación</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">diciembre 20, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1"><script>document.body.style.setProperty("--blog-background", "#244663")</script><p><span lang="es" aria-current="page"><strong>Español</strong></span> · <a href="../../../blog/posts/2026-12-20-fev1-ancova/index.html" class="link-body-emphasis link-underline-opacity-0 link-underline-opacity-100-hover" lang="en" hreflang="en">English</a></p>
+<p>Me gustó esta <a href="https://www.linkedin.com/posts/mallettstats_biostatistics-medicalaffairs-msl-share-7537128522235125760-L9Tb/">animación de Steve Mallett</a> para explicar las medias ajustadas en clase. Sigue un punto mientras gira el gráfico. Su altura siempre es la misma: el cambio en el volumen de aire que esa persona pudo espirar en el primer segundo (FEV1), medido en mililitros. Lo que cambia es con quién lo estamos comparando.</p>
+<div class="cell my-4" data-layout-align="center">
+<div class="cell-output-display">
+<div id="htmlwidget-46efb9ee20c9ac1ef4d7" style="width:100%;height:380px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-46efb9ee20c9ac1ef4d7">{"x":{"hc_opts":{"chart":{"reflow":true,"height":380.0,"type":"scatter3d","animation":false,"margin":[55.0,35.0,72.0,72.0],"options3d":{"enabled":true,"alpha":0.0,"beta":0.0,"depth":300.0,"viewDistance":10000.0,"fitToPlot":false}},"title":{"text":null},"yAxis":{"title":{"text":"Change in FEV1 (mL)"},"min":0.0,"max":250.0,"tickInterval":50.0},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"animation":false},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"xAxis":{"min":-0.65,"max":1.65,"tickPositions":[0.0,1.0],"categories":["Control","Treatment"],"title":{"text":null}},"zAxis":{"min":300.0,"max":2300.0,"tickPositions":[500.0,1000.0,1500.0,2000.0],"startOnTick":false,"endOnTick":false,"visible":false,"title":{"text":null}},"legend":{"enabled":true,"verticalAlign":"top"},"tooltip":{"pointFormat":"Baseline: {point.z} mL<br>Change: {point.y} mL"},"series":[{"data":[{"x":-0.2,"y":0.0,"z":450.0},{"x":1.2,"y":0.0,"z":450.0},{"x":1.2,"y":225.0,"z":450.0},{"x":-0.2,"y":225.0,"z":450.0},{"x":-0.2,"y":0.0,"z":450.0},{"x":-0.2,"y":0.0,"z":2200.0},{"x":1.2,"y":0.0,"z":2200.0},{"x":1.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":0.0,"z":2200.0},{"x":1.2,"y":0.0,"z":2200.0},{"x":1.2,"y":0.0,"z":450.0},{"x":1.2,"y":225.0,"z":450.0},{"x":1.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":225.0,"z":450.0}],"type":"scatter3d","id":"depth-frame","color":"#536D80","lineWidth":1.3,"marker":{"enabled":false},"visible":false,"showInLegend":false,"enableMouseTracking":false,"accessibility":{"enabled":false}},{"data":[{"x":-0.071,"y":15.0,"z":680.0},{"x":-0.139,"y":17.0,"z":840.0},{"x":0.008,"y":40.0,"z":1170.0},{"x":0.16,"y":60.0,"z":1320.0},{"x":0.113,"y":53.0,"z":1365.0},{"x":-0.084,"y":64.0,"z":1530.0},{"x":-0.021,"y":79.0,"z":1540.0},{"x":-0.189,"y":78.0,"z":1710.0},{"x":0.105,"y":109.0,"z":1815.0},{"x":-0.185,"y":98.0,"z":1840.0}],"type":"scatter3d","name":"Control","color":"#7563A9","marker":{"radius":5.0},"events":{"legendItemClick":"function () { return false; }"}},{"data":[{"x":-0.23,"y":61.3,"z":1381.0},{"x":0.23,"y":61.3,"z":1381.0}],"type":"scatter3d","id":"raw 1","color":"#7563A9","marker":{"enabled":false},"lineWidth":3.0,"visible":true,"showInLegend":false,"enableMouseTracking":false},{"data":[{"x":0.0,"y":-3.248547413402143,"z":680.0},{"x":0.0,"y":103.5650260524273,"z":1840.0}],"type":"scatter3d","id":"adjusted 1","color":"#7563A9","marker":{"enabled":false},"lineWidth":3.0,"visible":false,"showInLegend":false,"enableMouseTracking":false},{"data":[{"x":1.013,"y":46.0,"z":480.0},{"x":0.954,"y":87.0,"z":925.0},{"x":0.874,"y":96.0,"z":1055.0},{"x":1.189,"y":105.0,"z":1065.0},{"x":0.908,"y":135.0,"z":1270.0},{"x":1.176,"y":166.0,"z":1585.0},{"x":1.122,"y":184.0,"z":1670.0},{"x":1.038,"y":148.0,"z":1700.0},{"x":0.895,"y":185.0,"z":1900.0},{"x":1.097,"y":213.0,"z":2155.0}],"type":"scatter3d","name":"Treatment","color":"#B8510F","marker":{"radius":5.0},"events":{"legendItemClick":"function () { return false; }"}},{"data":[{"x":0.77,"y":136.5,"z":1380.5},{"x":1.23,"y":136.5,"z":1380.5}],"type":"scatter3d","id":"raw 2","color":"#B8510F","marker":{"enabled":false},"lineWidth":3.0,"visible":true,"showInLegend":false,"enableMouseTracking":false},{"data":[{"x":1.0,"y":53.58135956381081,"z":480.0},{"x":1.0,"y":207.8164764217974,"z":2155.0}],"type":"scatter3d","id":"adjusted 2","color":"#B8510F","marker":{"enabled":false},"lineWidth":3.0,"visible":false,"showInLegend":false,"enableMouseTracking":false}]},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#244663","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"300"}},"subtitle":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.series.1.events.legendItemClick","hc_opts.series.4.events.legendItemClick"],"jsHooks":{"render":[{"code":"function (el, x, settings) {\n  const automatic = settings.automatic;\n  const chart = Highcharts.charts.find(c => c && el.contains(c.renderTo));\n  const spanish = document.documentElement.lang.startsWith('es');\n  const labels = spanish ? {\n    adjusted: 'FEV1 basal (mL) | Diferencia ajustada',\n    raw: 'Grupo de tratamiento | Diferencia de medias',\n    pause: 'Pausar', play: 'Reproducir',\n    groups: 'Ver medias por grupo', baseline: 'Ver ajuste por basal',\n    depth: 'Profundidad (eje Z): FEV1 basal en mL'\n  } : {\n    adjusted: 'Baseline FEV1 (mL) | Adjusted difference',\n    raw: 'Treatment group | Difference in means',\n    pause: 'Pause', play: 'Play',\n    groups: 'Show group means', baseline: 'Adjust for baseline',\n    depth: 'Depth (Z axis): baseline FEV1 in mL'\n  };\n  if (spanish) {\n    chart.xAxis[0].setCategories(['Control', 'Tratamiento'], false);\n    chart.yAxis[0].setTitle({text: 'Cambio en FEV1 (mL)'}, false);\n    chart.series.find(s => s.name === 'Treatment')\n      .update({name: 'Tratamiento'}, false);\n    chart.update({tooltip: {\n      pointFormat: 'Basal: {point.z} mL<br>Cambio: {point.y} mL'\n    }}, false);\n  }\n  // Keep this axis's native title, ticks and labels in screen\n  // coordinates. The grid and series still use the 3D projection.\n  chart.yAxis[0].axis3D.fix3dPosition = position => position;\n  chart.yAxis[0].isDirty = true;\n  chart.redraw(false);\n  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;\n  let adjusted = false;\n  let timer = null;\n  let moving = false;\n\n  const controls = document.createElement('div');\n  controls.className = 'text-center';\n  const status = document.createElement('p');\n  const button = document.createElement('button');\n  button.type = 'button';\n  button.className = 'btn btn-light btn-sm text-dark border';\n  controls.append(status, button);\n  el.after(controls);\n\n  function label() {\n    const effect = Math.round(settings.effects[adjusted ? 1 : 0]);\n    status.textContent = (adjusted ? labels.adjusted : labels.raw) +\n      ' +' + effect + ' mL';\n    button.textContent = automatic\n      ? (timer ? labels.pause : labels.play)\n      : (adjusted ? labels.groups : labels.baseline);\n  }\n\n  function turn() {\n    if (moving || !el.isConnected) return;\n    moving = true;\n    const start = adjusted ? 90 : 0;\n    adjusted = !adjusted;\n    const end = adjusted ? 90 : 0;\n    const options = chart.options.chart.options3d;\n    // Match the depth of the point cloud to the available width.\n    options.depth = chart.plotWidth * 0.88;\n    for (const axis of [chart.xAxis[0], chart.zAxis[0]]) {\n      axis.update({visible: false}, false);\n    }\n    const lines = chart.series.filter(s => s.options.id &&\n      /^(raw|adjusted) /.test(s.options.id));\n    const prefix = adjusted ? 'adjusted ' : 'raw ';\n    const fadeLines = automatic && !reducedMotion;\n    lines.forEach(s => s.setVisible(fadeLines, false));\n    const box = chart.get('depth-frame');\n    if (!reducedMotion) {\n      box.setVisible(true, false);\n      status.textContent = labels.depth;\n    }\n    const then = performance.now();\n    function frame(now) {\n      if (!el.isConnected) return;\n      const t = reducedMotion ? 1 : Math.min(1, (now - then) / 1500);\n      const progress = (1 - Math.cos(Math.PI * t)) / 2;\n      options.beta = start + (end - start) * progress;\n      // Tilt gently in mid-turn and settle flat at both ends.\n      options.alpha = 8 * 4 * progress * (1 - progress);\n      if (t === 1) {\n        box.setVisible(false, false);\n        const axis = adjusted ? chart.zAxis[0] : chart.xAxis[0];\n        axis.update({visible: true}, false);\n        lines.forEach(s => s.setVisible(s.options.id.startsWith(prefix), false));\n        moving = false;\n        label();\n      }\n      chart.redraw(false);\n      if (fadeLines) {\n        // Fade out over the first third and back in over the last.\n        for (const line of lines) {\n          const phase = line.options.id.startsWith(prefix) ? 1 - t : t;\n          const opacity = (1 + Math.cos(Math.PI * Math.min(1, 3 * phase))) / 2;\n          line.graph?.attr({opacity});\n        }\n      }\n      if (box.visible && box.graph) {\n        box.graph.attr({opacity: 0.65 * Math.sin(Math.PI * t)});\n      }\n      if (t < 1) requestAnimationFrame(frame);\n    }\n    requestAnimationFrame(frame);\n  }\n\n  function play() {\n    timer = setInterval(turn, 5000);\n    label();\n  }\n  button.onclick = () => {\n    if (!automatic) return turn();\n    if (!timer) return play();\n    clearInterval(timer);\n    timer = null;\n    label();\n  };\n  if (automatic && !reducedMotion) play();\n  label();\n  Highcharts.addEvent(chart, 'beforeRedraw', () => {\n    chart.options.chart.options3d.depth = chart.plotWidth * 0.88;\n  });\n  Highcharts.addEvent(chart, 'destroy', () => {\n    clearInterval(timer);\n    controls.remove();\n  });\n}","data":{"automatic":true,"effects":[75.2,75.24604033339045]}}]}}</script>
+</div>
+</div>
+<section id="la-comparación-a-igual-fev1-basal" class="level2"><h2 class="anchored" data-anchor-id="la-comparación-a-igual-fev1-basal">La comparación a igual FEV1 basal</h2>
+<p>De frente, cada grupo tiene su propia media. El cambio promedio es de <strong>61 mL en control y 137 mL en tratamiento</strong>. Con las medias sin redondear, la diferencia es de unos <strong>75 mL</strong>. El pequeño desplazamiento horizontal permite distinguir los puntos dentro de cada grupo.</p>
+<p>Al girar el gráfico aparece una tercera variable: el <strong>FEV1 basal</strong>, medido antes del tratamiento. Sigue los puntos de un solo color. En ese grupo, quienes partieron con un FEV1 más alto tendieron a registrar un cambio mayor. El valor basal ayuda a explicar parte de la dispersión que veíamos <em>dentro</em> del grupo. La distancia vertical que queda entre cada punto y la recta de su grupo es su <strong>residuo</strong>.</p>
+<p>Ahora compara los dos colores. Los grupos partieron de casi el mismo FEV1 promedio (unos 1.381 mL), así que al compararlos a igual FEV1 basal seguimos viendo unos <strong>75 mL</strong> a favor del tratamiento. En la paradoja de Simpson, la comparación puede invertirse al tener en cuenta una tercera variable. Aquí la diferencia se mantiene y lo que cambia es la precisión con que la estimamos.</p>
+</section><section id="el-ajuste-en-r" class="level2"><h2 class="anchored" data-anchor-id="el-ajuste-en-r">El ajuste en R</h2>
+<p>Cada fila del <a href="data/fev1-representacion.csv">CSV</a> representa uno de los veinte puntos de la animación. Estimé las coordenadas leyendo las marcas de los ejes y redondeé el basal a 5 mL y el cambio a 1 mL. Son valores de referencia para reproducir la figura en clase.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://readr.tidyverse.org">readr</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">post_path</span> <span class="op">&lt;-</span> <span class="st">"blog/posts/2026-12-20-fev1-ancova"</span></span>
+<span><span class="va">patients</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://readr.tidyverse.org/reference/read_delim.html">read_csv</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">post_path</span>, <span class="st">"data/fev1-representacion.csv"</span><span class="op">)</span>,</span>
+<span>  show_col_types <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">patients</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 20 x 4
+   group   baseline_ml change_ml display_offset
+   &lt;chr&gt;         &lt;dbl&gt;     &lt;dbl&gt;          &lt;dbl&gt;
+ 1 Control         680        15         -0.071
+ 2 Control         840        17         -0.139
+ 3 Control        1170        40          0.008
+ 4 Control        1320        60          0.16 
+ 5 Control        1365        53          0.113
+ 6 Control        1530        64         -0.084
+ 7 Control        1540        79         -0.021
+ 8 Control        1710        78         -0.189
+ 9 Control        1815       109          0.105
+10 Control        1840        98         -0.185
+# i 10 more rows</code></pre>
+</div>
+</div>
+<p>Ajustemos una ANCOVA con una pendiente común para ambos grupos. La columna <code>estimate</code> nos dice cómo dibujar las dos rectas.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">adjusted</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">change_ml</span> <span class="op">~</span> <span class="va">group</span> <span class="op">+</span> <span class="va">baseline_ml</span>, data <span class="op">=</span> <span class="va">patients</span><span class="op">)</span></span>
+<span><span class="fu">broom</span><span class="fu">::</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html">tidy</a></span><span class="op">(</span><span class="va">adjusted</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 x 5
+  term           estimate std.error statistic  p.value
+  &lt;chr&gt;             &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 (Intercept)    -65.9      8.58        -7.68 6.35e- 7
+2 groupTreatment  75.2      4.90        15.4  2.14e-11
+3 baseline_ml      0.0921   0.00568     16.2  9.02e-12</code></pre>
+</div>
+</div>
+<p><code>groupTreatment</code> es la separación vertical: a igual FEV1 basal, el cambio predicho es <strong>75,2 mL mayor</strong> en tratamiento que en control. <code>baseline_ml</code> es la pendiente: dentro de cada grupo, por cada 100 mL más de FEV1 basal, el cambio predicho aumenta <strong>9,2 mL</strong>. El intercepto sitúa la recta de control en un basal de 0 mL, fuera del rango observado. Leamos ambas rectas en un punto que sí está dentro del rango: 1.500 mL.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">at_1500</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/tibble.html">tibble</a></span><span class="op">(</span>group <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Control"</span>, <span class="st">"Treatment"</span><span class="op">)</span>,</span>
+<span>                  baseline_ml <span class="op">=</span> <span class="fl">1500</span><span class="op">)</span></span>
+<span><span class="va">at_1500</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html">mutate</a></span><span class="op">(</span>predicted_change_ml <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">adjusted</span>, <span class="va">at_1500</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 x 3
+  group     baseline_ml predicted_change_ml
+  &lt;chr&gt;           &lt;dbl&gt;               &lt;dbl&gt;
+1 Control          1500                72.3
+2 Treatment        1500               148. </code></pre>
+</div>
+</div>
+<p>Las dos predicciones recuperan la diferencia del coeficiente de tratamiento. Como las rectas son paralelas, esa diferencia es la misma en cualquier basal compartido. Si elegimos el basal promedio de la muestra, las alturas de las rectas son las <em>medias ajustadas</em> en ese valor de referencia.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">group_only</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html">lm</a></span><span class="op">(</span><span class="va">change_ml</span> <span class="op">~</span> <span class="va">group</span>, data <span class="op">=</span> <span class="va">patients</span><span class="op">)</span></span>
+<span><span class="co"># Residual standard deviations retain the units of the response.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>group_only <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sigma.html">sigma</a></span><span class="op">(</span><span class="va">group_only</span><span class="op">)</span>, adjusted <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/sigma.html">sigma</a></span><span class="op">(</span><span class="va">adjusted</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>group_only   adjusted 
+        43         11 </code></pre>
+</div>
+</div>
+<p>La desviación estándar de los residuos baja de <strong>43 a 11 mL</strong>. Con menos dispersión alrededor de las rectas, también baja el error estándar de la diferencia estimada entre tratamientos: pasa de <strong>19,3 a 4,9 mL</strong>. Ese último valor es el <code>std.error</code> de <code>groupTreatment</code> en la tabla de coeficientes. Alterna entre las dos vistas para ver de dónde viene esa ganancia de precisión.</p>
+<div class="cell my-4" data-layout-align="center">
+<div class="cell-output-display">
+<div id="htmlwidget-9da54f99da25545bd2fc" style="width:100%;height:380px;" class="highchart html-widget"></div>
+<script type="application/json" data-for="htmlwidget-9da54f99da25545bd2fc">{"x":{"hc_opts":{"chart":{"reflow":true,"height":380.0,"type":"scatter3d","animation":false,"margin":[55.0,35.0,72.0,72.0],"options3d":{"enabled":true,"alpha":0.0,"beta":0.0,"depth":300.0,"viewDistance":10000.0,"fitToPlot":false}},"title":{"text":null},"yAxis":{"title":{"text":"Change in FEV1 (mL)"},"min":0.0,"max":250.0,"tickInterval":50.0},"credits":{"enabled":false},"exporting":{"enabled":false},"boost":{"enabled":false},"plotOptions":{"series":{"label":{"enabled":false},"turboThreshold":0.0,"animation":false},"treemap":{"layoutAlgorithm":"squarified","levels":[{"level":1,"colorByPoint":true}]},"sunburst":{"levels":[{"level":1,"colorByPoint":true}]}},"xAxis":{"min":-0.65,"max":1.65,"tickPositions":[0.0,1.0],"categories":["Control","Treatment"],"title":{"text":null}},"zAxis":{"min":300.0,"max":2300.0,"tickPositions":[500.0,1000.0,1500.0,2000.0],"startOnTick":false,"endOnTick":false,"visible":false,"title":{"text":null}},"legend":{"enabled":true,"verticalAlign":"top"},"tooltip":{"pointFormat":"Baseline: {point.z} mL<br>Change: {point.y} mL"},"series":[{"data":[{"x":-0.2,"y":0.0,"z":450.0},{"x":1.2,"y":0.0,"z":450.0},{"x":1.2,"y":225.0,"z":450.0},{"x":-0.2,"y":225.0,"z":450.0},{"x":-0.2,"y":0.0,"z":450.0},{"x":-0.2,"y":0.0,"z":2200.0},{"x":1.2,"y":0.0,"z":2200.0},{"x":1.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":0.0,"z":2200.0},{"x":1.2,"y":0.0,"z":2200.0},{"x":1.2,"y":0.0,"z":450.0},{"x":1.2,"y":225.0,"z":450.0},{"x":1.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":225.0,"z":2200.0},{"x":-0.2,"y":225.0,"z":450.0}],"type":"scatter3d","id":"depth-frame","color":"#536D80","lineWidth":1.3,"marker":{"enabled":false},"visible":false,"showInLegend":false,"enableMouseTracking":false,"accessibility":{"enabled":false}},{"data":[{"x":-0.071,"y":15.0,"z":680.0},{"x":-0.139,"y":17.0,"z":840.0},{"x":0.008,"y":40.0,"z":1170.0},{"x":0.16,"y":60.0,"z":1320.0},{"x":0.113,"y":53.0,"z":1365.0},{"x":-0.084,"y":64.0,"z":1530.0},{"x":-0.021,"y":79.0,"z":1540.0},{"x":-0.189,"y":78.0,"z":1710.0},{"x":0.105,"y":109.0,"z":1815.0},{"x":-0.185,"y":98.0,"z":1840.0}],"type":"scatter3d","name":"Control","color":"#7563A9","marker":{"radius":5.0},"events":{"legendItemClick":"function () { return false; }"}},{"data":[{"x":-0.23,"y":61.3,"z":1381.0},{"x":0.23,"y":61.3,"z":1381.0}],"type":"scatter3d","id":"raw 1","color":"#7563A9","marker":{"enabled":false},"lineWidth":3.0,"visible":true,"showInLegend":false,"enableMouseTracking":false},{"data":[{"x":0.0,"y":-3.248547413402143,"z":680.0},{"x":0.0,"y":103.5650260524273,"z":1840.0}],"type":"scatter3d","id":"adjusted 1","color":"#7563A9","marker":{"enabled":false},"lineWidth":3.0,"visible":false,"showInLegend":false,"enableMouseTracking":false},{"data":[{"x":1.013,"y":46.0,"z":480.0},{"x":0.954,"y":87.0,"z":925.0},{"x":0.874,"y":96.0,"z":1055.0},{"x":1.189,"y":105.0,"z":1065.0},{"x":0.908,"y":135.0,"z":1270.0},{"x":1.176,"y":166.0,"z":1585.0},{"x":1.122,"y":184.0,"z":1670.0},{"x":1.038,"y":148.0,"z":1700.0},{"x":0.895,"y":185.0,"z":1900.0},{"x":1.097,"y":213.0,"z":2155.0}],"type":"scatter3d","name":"Treatment","color":"#B8510F","marker":{"radius":5.0},"events":{"legendItemClick":"function () { return false; }"}},{"data":[{"x":0.77,"y":136.5,"z":1380.5},{"x":1.23,"y":136.5,"z":1380.5}],"type":"scatter3d","id":"raw 2","color":"#B8510F","marker":{"enabled":false},"lineWidth":3.0,"visible":true,"showInLegend":false,"enableMouseTracking":false},{"data":[{"x":1.0,"y":53.58135956381081,"z":480.0},{"x":1.0,"y":207.8164764217974,"z":2155.0}],"type":"scatter3d","id":"adjusted 2","color":"#B8510F","marker":{"enabled":false},"lineWidth":3.0,"visible":false,"showInLegend":false,"enableMouseTracking":false}]},"theme":{"symbols":["circle","circle","circle","circle","circle"],"colors":["#244663","#d35400","#2980b9","#2ecc71","#f1c40f","#2c3e50","#7f8c8d"],"chart":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","color":"#666666"},"backgroundColor":"#F8F9FA"},"title":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\"","fontWeight":"300"}},"subtitle":{"align":"left","style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}},"legend":{"itemStyle":{"fontWeight":"normal","color":"#5F6873"},"align":"right","verticalAlign":"bottom"},"xAxis":{"gridLineWidth":1,"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"yAxis":{"gridLineColor":"#F3F3F3","lineColor":"#F3F3F3","minorGridLineColor":"#F3F3F3","tickColor":"#F3F3F3","tickWidth":1},"plotOptions":{"series":{"dataLabels":{"style":{"fontWeight":"normal"}}},"line":{"marker":{"enabled":false}},"spline":{"marker":{"enabled":false}},"area":{"marker":{"enabled":false}},"areaspline":{"marker":{"enabled":false}},"arearange":{"marker":{"enabled":false}},"bubble":{"maxSize":"10%"}},"tooltip":{"className":"highcharter-regular-tooltip"},"credits":{"style":{"fontFamily":"\"IBM Plex Sans\", sans-serif, \"Apple Color Emoji\", \"Segoe UI Emoji\", \"Segoe UI Symbol\""}}},"conf_opts":{"lang":{"locale":"en"}},"type":"chart"},"evals":["hc_opts.series.1.events.legendItemClick","hc_opts.series.4.events.legendItemClick"],"jsHooks":{"render":[{"code":"function (el, x, settings) {\n  const automatic = settings.automatic;\n  const chart = Highcharts.charts.find(c => c && el.contains(c.renderTo));\n  const spanish = document.documentElement.lang.startsWith('es');\n  const labels = spanish ? {\n    adjusted: 'FEV1 basal (mL) | Diferencia ajustada',\n    raw: 'Grupo de tratamiento | Diferencia de medias',\n    pause: 'Pausar', play: 'Reproducir',\n    groups: 'Ver medias por grupo', baseline: 'Ver ajuste por basal',\n    depth: 'Profundidad (eje Z): FEV1 basal en mL'\n  } : {\n    adjusted: 'Baseline FEV1 (mL) | Adjusted difference',\n    raw: 'Treatment group | Difference in means',\n    pause: 'Pause', play: 'Play',\n    groups: 'Show group means', baseline: 'Adjust for baseline',\n    depth: 'Depth (Z axis): baseline FEV1 in mL'\n  };\n  if (spanish) {\n    chart.xAxis[0].setCategories(['Control', 'Tratamiento'], false);\n    chart.yAxis[0].setTitle({text: 'Cambio en FEV1 (mL)'}, false);\n    chart.series.find(s => s.name === 'Treatment')\n      .update({name: 'Tratamiento'}, false);\n    chart.update({tooltip: {\n      pointFormat: 'Basal: {point.z} mL<br>Cambio: {point.y} mL'\n    }}, false);\n  }\n  // Keep this axis's native title, ticks and labels in screen\n  // coordinates. The grid and series still use the 3D projection.\n  chart.yAxis[0].axis3D.fix3dPosition = position => position;\n  chart.yAxis[0].isDirty = true;\n  chart.redraw(false);\n  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;\n  let adjusted = false;\n  let timer = null;\n  let moving = false;\n\n  const controls = document.createElement('div');\n  controls.className = 'text-center';\n  const status = document.createElement('p');\n  const button = document.createElement('button');\n  button.type = 'button';\n  button.className = 'btn btn-light btn-sm text-dark border';\n  controls.append(status, button);\n  el.after(controls);\n\n  function label() {\n    const effect = Math.round(settings.effects[adjusted ? 1 : 0]);\n    status.textContent = (adjusted ? labels.adjusted : labels.raw) +\n      ' +' + effect + ' mL';\n    button.textContent = automatic\n      ? (timer ? labels.pause : labels.play)\n      : (adjusted ? labels.groups : labels.baseline);\n  }\n\n  function turn() {\n    if (moving || !el.isConnected) return;\n    moving = true;\n    const start = adjusted ? 90 : 0;\n    adjusted = !adjusted;\n    const end = adjusted ? 90 : 0;\n    const options = chart.options.chart.options3d;\n    // Match the depth of the point cloud to the available width.\n    options.depth = chart.plotWidth * 0.88;\n    for (const axis of [chart.xAxis[0], chart.zAxis[0]]) {\n      axis.update({visible: false}, false);\n    }\n    const lines = chart.series.filter(s => s.options.id &&\n      /^(raw|adjusted) /.test(s.options.id));\n    const prefix = adjusted ? 'adjusted ' : 'raw ';\n    const fadeLines = automatic && !reducedMotion;\n    lines.forEach(s => s.setVisible(fadeLines, false));\n    const box = chart.get('depth-frame');\n    if (!reducedMotion) {\n      box.setVisible(true, false);\n      status.textContent = labels.depth;\n    }\n    const then = performance.now();\n    function frame(now) {\n      if (!el.isConnected) return;\n      const t = reducedMotion ? 1 : Math.min(1, (now - then) / 1500);\n      const progress = (1 - Math.cos(Math.PI * t)) / 2;\n      options.beta = start + (end - start) * progress;\n      // Tilt gently in mid-turn and settle flat at both ends.\n      options.alpha = 8 * 4 * progress * (1 - progress);\n      if (t === 1) {\n        box.setVisible(false, false);\n        const axis = adjusted ? chart.zAxis[0] : chart.xAxis[0];\n        axis.update({visible: true}, false);\n        lines.forEach(s => s.setVisible(s.options.id.startsWith(prefix), false));\n        moving = false;\n        label();\n      }\n      chart.redraw(false);\n      if (fadeLines) {\n        // Fade out over the first third and back in over the last.\n        for (const line of lines) {\n          const phase = line.options.id.startsWith(prefix) ? 1 - t : t;\n          const opacity = (1 + Math.cos(Math.PI * Math.min(1, 3 * phase))) / 2;\n          line.graph?.attr({opacity});\n        }\n      }\n      if (box.visible && box.graph) {\n        box.graph.attr({opacity: 0.65 * Math.sin(Math.PI * t)});\n      }\n      if (t < 1) requestAnimationFrame(frame);\n    }\n    requestAnimationFrame(frame);\n  }\n\n  function play() {\n    timer = setInterval(turn, 5000);\n    label();\n  }\n  button.onclick = () => {\n    if (!automatic) return turn();\n    if (!timer) return play();\n    clearInterval(timer);\n    timer = null;\n    label();\n  };\n  if (automatic && !reducedMotion) play();\n  label();\n  Highcharts.addEvent(chart, 'beforeRedraw', () => {\n    chart.options.chart.options3d.depth = chart.plotWidth * 0.88;\n  });\n  Highcharts.addEvent(chart, 'destroy', () => {\n    clearInterval(timer);\n    controls.remove();\n  });\n}","data":{"automatic":false,"effects":[75.2,75.24604033339045]}}]}}</script>
+</div>
+</div>
+<details id="codigo-del-grafico"><summary>
+Ver el código del gráfico con botón
+</summary><p>Con los datos y los modelos anteriores, esta función construye el gráfico. La llamada final, <code>rotation(FALSE)</code>, activa el giro manual.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://jkunst.com/highcharter/">highcharter</a></span><span class="op">)</span></span>
+<span><span class="va">colors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span>Control <span class="op">=</span> <span class="st">"#7563A9"</span>, Treatment <span class="op">=</span> <span class="st">"#B8510F"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">rotation</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">automatic</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">chart</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/highchart.html">highchart</a></span><span class="op">(</span>height <span class="op">=</span> <span class="fl">380</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_chart.html">hc_chart</a></span><span class="op">(</span></span>
+<span>      type <span class="op">=</span> <span class="st">"scatter3d"</span>, animation <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>      margin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">55</span>, <span class="fl">35</span>, <span class="fl">72</span>, <span class="fl">72</span><span class="op">)</span>,</span>
+<span>      options3d <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span></span>
+<span>        enabled <span class="op">=</span> <span class="cn">TRUE</span>, alpha <span class="op">=</span> <span class="fl">0</span>, beta <span class="op">=</span> <span class="fl">0</span>, depth <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>        viewDistance <span class="op">=</span> <span class="fl">10000</span>, fitToPlot <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_xAxis.html">hc_xAxis</a></span><span class="op">(</span></span>
+<span>      min <span class="op">=</span> <span class="op">-</span><span class="fl">0.65</span>, max <span class="op">=</span> <span class="fl">1.65</span>, tickPositions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
+<span>      categories <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">colors</span><span class="op">)</span>, title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_yAxis.html">hc_yAxis</a></span><span class="op">(</span></span>
+<span>      min <span class="op">=</span> <span class="fl">0</span>, max <span class="op">=</span> <span class="fl">250</span>, tickInterval <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>      title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="st">"Change in FEV1 (mL)"</span><span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_zAxis.html">hc_zAxis</a></span><span class="op">(</span></span>
+<span>      min <span class="op">=</span> <span class="fl">300</span>, max <span class="op">=</span> <span class="fl">2300</span>,</span>
+<span>      tickPositions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1000</span>, <span class="fl">1500</span>, <span class="fl">2000</span><span class="op">)</span>,</span>
+<span>      startOnTick <span class="op">=</span> <span class="cn">FALSE</span>, endOnTick <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>      visible <span class="op">=</span> <span class="cn">FALSE</span>, title <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>text <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span>    <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_legend.html">hc_legend</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">TRUE</span>, verticalAlign <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_plotOptions.html">hc_plotOptions</a></span><span class="op">(</span>series <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>animation <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_tooltip.html">hc_tooltip</a></span><span class="op">(</span>pointFormat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span></span>
+<span>      <span class="st">"Baseline: {point.z} mL&lt;br&gt;Change: {point.y} mL"</span></span>
+<span>    <span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span>  <span class="co"># Trace the twelve edges in data coordinates so the box and</span></span>
+<span>  <span class="co"># patients share the same projection throughout the turn.</span></span>
+<span>  <span class="va">corners</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/expand.grid.html">expand.grid</a></span><span class="op">(</span></span>
+<span>    x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.20</span>, <span class="fl">1.20</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">225</span><span class="op">)</span>, z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">450</span>, <span class="fl">2200</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span>  <span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">8</span>, <span class="fl">7</span>, <span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">8</span>, <span class="fl">7</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span>  <span class="va">chart</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op">(</span></span>
+<span>    <span class="va">chart</span>, type <span class="op">=</span> <span class="st">"scatter3d"</span>, id <span class="op">=</span> <span class="st">"depth-frame"</span>,</span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/list_parse.html">list_parse</a></span><span class="op">(</span><span class="va">corners</span><span class="op">[</span><span class="va">path</span>, <span class="op">]</span><span class="op">)</span>, color <span class="op">=</span> <span class="st">"#536D80"</span>,</span>
+<span>    lineWidth <span class="op">=</span> <span class="fl">1.3</span>, marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>,</span>
+<span>    visible <span class="op">=</span> <span class="cn">FALSE</span>, showInLegend <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    enableMouseTracking <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>    accessibility <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq_along</a></span><span class="op">(</span><span class="va">colors</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">arm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html">names</a></span><span class="op">(</span><span class="va">colors</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span></span>
+<span>    <span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html">filter</a></span><span class="op">(</span><span class="va">patients</span>, <span class="va">group</span> <span class="op">==</span> <span class="va">arm</span><span class="op">)</span></span>
+<span>    <span class="va">center</span> <span class="op">&lt;-</span> <span class="va">i</span> <span class="op">-</span> <span class="fl">1</span></span>
+<span>    <span class="va">points</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html">transmute</a></span><span class="op">(</span></span>
+<span>      <span class="va">rows</span>, x <span class="op">=</span> <span class="va">center</span> <span class="op">+</span> <span class="va">display_offset</span>, y <span class="op">=</span> <span class="va">change_ml</span>,</span>
+<span>      z <span class="op">=</span> <span class="va">baseline_ml</span></span>
+<span>    <span class="op">)</span></span>
+<span>    <span class="va">chart</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op">(</span></span>
+<span>      <span class="va">chart</span>, type <span class="op">=</span> <span class="st">"scatter3d"</span>, name <span class="op">=</span> <span class="va">arm</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>      data <span class="op">=</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/list_parse.html">list_parse</a></span><span class="op">(</span><span class="va">points</span><span class="op">)</span>, marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>radius <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>,</span>
+<span>      events <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>legendItemClick <span class="op">=</span> <span class="fu">htmlwidgets</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/htmlwidgets/man/JS.html">JS</a></span><span class="op">(</span></span>
+<span>        <span class="st">"function () { return false; }"</span></span>
+<span>      <span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span></span>
+<span>    <span class="co"># At either end of the turn, draw the corresponding model.</span></span>
+<span>    <span class="va">endpoints</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>      group <span class="op">=</span> <span class="va">arm</span>, baseline_ml <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">rows</span><span class="op">$</span><span class="va">baseline_ml</span><span class="op">)</span></span>
+<span>    <span class="op">)</span></span>
+<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">view</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"raw"</span>, <span class="st">"adjusted"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">line</span> <span class="op">&lt;-</span> <span class="kw">if</span> <span class="op">(</span><span class="va">view</span> <span class="op">==</span> <span class="st">"raw"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>          x <span class="op">=</span> <span class="va">center</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.23</span>, <span class="fl">0.23</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">rows</span><span class="op">$</span><span class="va">change_ml</span><span class="op">)</span>,</span>
+<span>          z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">rows</span><span class="op">$</span><span class="va">baseline_ml</span><span class="op">)</span></span>
+<span>        <span class="op">)</span></span>
+<span>      <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>          x <span class="op">=</span> <span class="va">center</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/predict.html">predict</a></span><span class="op">(</span><span class="va">adjusted</span>, <span class="va">endpoints</span><span class="op">)</span>,</span>
+<span>          z <span class="op">=</span> <span class="va">endpoints</span><span class="op">$</span><span class="va">baseline_ml</span></span>
+<span>        <span class="op">)</span></span>
+<span>      <span class="op">}</span></span>
+<span>      <span class="va">chart</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/hc_add_series.html">hc_add_series</a></span><span class="op">(</span></span>
+<span>        <span class="va">chart</span>, type <span class="op">=</span> <span class="st">"scatter3d"</span>, id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">view</span>, <span class="va">i</span><span class="op">)</span>,</span>
+<span>        data <span class="op">=</span> <span class="fu"><a href="https://jkunst.com/highcharter/reference/list_parse.html">list_parse</a></span><span class="op">(</span><span class="va">line</span><span class="op">)</span>, color <span class="op">=</span> <span class="va">colors</span><span class="op">[[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span>,</span>
+<span>        marker <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>enabled <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>, lineWidth <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>        visible <span class="op">=</span> <span class="va">view</span> <span class="op">==</span> <span class="st">"raw"</span>, showInLegend <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>        enableMouseTracking <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>      <span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>  <span class="op">}</span></span>
+<span>  <span class="va">script</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readLines.html">readLines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html">file.path</a></span><span class="op">(</span><span class="va">post_path</span>, <span class="st">"rotation.js"</span><span class="op">)</span>,</span>
+<span>                      encoding <span class="op">=</span> <span class="st">"UTF-8"</span><span class="op">)</span></span>
+<span>  <span class="va">effects</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">group_only</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">adjusted</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu">htmlwidgets</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/htmlwidgets/man/onRender.html">onRender</a></span><span class="op">(</span></span>
+<span>    <span class="va">chart</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">script</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span>,</span>
+<span>    data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>automatic <span class="op">=</span> <span class="va">automatic</span>, effects <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html">unname</a></span><span class="op">(</span><span class="va">effects</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">rotation</span><span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>El <a href="rotation.js">archivo <code>rotation.js</code></a> que lee la función crea el botón y anima el giro. Para reproducir el ejemplo, guárdalo junto al archivo del post.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode javascript code-with-copy"><code class="sourceCode javascript"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">function</span> (el<span class="op">,</span> x<span class="op">,</span> settings) {</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> automatic <span class="op">=</span> settings<span class="op">.</span><span class="at">automatic</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> chart <span class="op">=</span> Highcharts<span class="op">.</span><span class="at">charts</span><span class="op">.</span><span class="fu">find</span>(c <span class="kw">=&gt;</span> c <span class="op">&amp;&amp;</span> el<span class="op">.</span><span class="fu">contains</span>(c<span class="op">.</span><span class="at">renderTo</span>))<span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> spanish <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="at">documentElement</span><span class="op">.</span><span class="at">lang</span><span class="op">.</span><span class="fu">startsWith</span>(<span class="st">'es'</span>)<span class="op">;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> labels <span class="op">=</span> spanish <span class="op">?</span> {</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">adjusted</span><span class="op">:</span> <span class="st">'FEV1 basal (mL) | Diferencia ajustada'</span><span class="op">,</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">raw</span><span class="op">:</span> <span class="st">'Grupo de tratamiento | Diferencia de medias'</span><span class="op">,</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">pause</span><span class="op">:</span> <span class="st">'Pausar'</span><span class="op">,</span> <span class="dt">play</span><span class="op">:</span> <span class="st">'Reproducir'</span><span class="op">,</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">groups</span><span class="op">:</span> <span class="st">'Ver medias por grupo'</span><span class="op">,</span> <span class="dt">baseline</span><span class="op">:</span> <span class="st">'Ver ajuste por basal'</span><span class="op">,</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">depth</span><span class="op">:</span> <span class="st">'Profundidad (eje Z): FEV1 basal en mL'</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>  } <span class="op">:</span> {</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">adjusted</span><span class="op">:</span> <span class="st">'Baseline FEV1 (mL) | Adjusted difference'</span><span class="op">,</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">raw</span><span class="op">:</span> <span class="st">'Treatment group | Difference in means'</span><span class="op">,</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">pause</span><span class="op">:</span> <span class="st">'Pause'</span><span class="op">,</span> <span class="dt">play</span><span class="op">:</span> <span class="st">'Play'</span><span class="op">,</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">groups</span><span class="op">:</span> <span class="st">'Show group means'</span><span class="op">,</span> <span class="dt">baseline</span><span class="op">:</span> <span class="st">'Adjust for baseline'</span><span class="op">,</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">depth</span><span class="op">:</span> <span class="st">'Depth (Z axis): baseline FEV1 in mL'</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (spanish) {</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    chart<span class="op">.</span><span class="at">xAxis</span>[<span class="dv">0</span>]<span class="op">.</span><span class="fu">setCategories</span>([<span class="st">'Control'</span><span class="op">,</span> <span class="st">'Tratamiento'</span>]<span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    chart<span class="op">.</span><span class="at">yAxis</span>[<span class="dv">0</span>]<span class="op">.</span><span class="fu">setTitle</span>({<span class="dt">text</span><span class="op">:</span> <span class="st">'Cambio en FEV1 (mL)'</span>}<span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    chart<span class="op">.</span><span class="at">series</span><span class="op">.</span><span class="fu">find</span>(s <span class="kw">=&gt;</span> s<span class="op">.</span><span class="at">name</span> <span class="op">===</span> <span class="st">'Treatment'</span>)</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>      <span class="op">.</span><span class="fu">update</span>({<span class="dt">name</span><span class="op">:</span> <span class="st">'Tratamiento'</span>}<span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    chart<span class="op">.</span><span class="fu">update</span>({<span class="dt">tooltip</span><span class="op">:</span> {</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>      <span class="dt">pointFormat</span><span class="op">:</span> <span class="st">'Basal: {point.z} mL&lt;br&gt;Cambio: {point.y} mL'</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>    }}<span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>  <span class="co">// Keep this axis's native title, ticks and labels in screen</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="co">// coordinates. The grid and series still use the 3D projection.</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>  chart<span class="op">.</span><span class="at">yAxis</span>[<span class="dv">0</span>]<span class="op">.</span><span class="at">axis3D</span><span class="op">.</span><span class="at">fix3dPosition</span> <span class="op">=</span> position <span class="kw">=&gt;</span> position<span class="op">;</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  chart<span class="op">.</span><span class="at">yAxis</span>[<span class="dv">0</span>]<span class="op">.</span><span class="at">isDirty</span> <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>  chart<span class="op">.</span><span class="fu">redraw</span>(<span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> reducedMotion <span class="op">=</span> <span class="fu">matchMedia</span>(<span class="st">'(prefers-reduced-motion: reduce)'</span>)<span class="op">.</span><span class="at">matches</span><span class="op">;</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> adjusted <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> timer <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a>  <span class="kw">let</span> moving <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-37"><a href="#cb10-37" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> controls <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">'div'</span>)<span class="op">;</span></span>
+<span id="cb10-38"><a href="#cb10-38" aria-hidden="true" tabindex="-1"></a>  controls<span class="op">.</span><span class="at">className</span> <span class="op">=</span> <span class="st">'text-center'</span><span class="op">;</span></span>
+<span id="cb10-39"><a href="#cb10-39" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> status <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">'p'</span>)<span class="op">;</span></span>
+<span id="cb10-40"><a href="#cb10-40" aria-hidden="true" tabindex="-1"></a>  <span class="kw">const</span> button <span class="op">=</span> <span class="bu">document</span><span class="op">.</span><span class="fu">createElement</span>(<span class="st">'button'</span>)<span class="op">;</span></span>
+<span id="cb10-41"><a href="#cb10-41" aria-hidden="true" tabindex="-1"></a>  button<span class="op">.</span><span class="at">type</span> <span class="op">=</span> <span class="st">'button'</span><span class="op">;</span></span>
+<span id="cb10-42"><a href="#cb10-42" aria-hidden="true" tabindex="-1"></a>  button<span class="op">.</span><span class="at">className</span> <span class="op">=</span> <span class="st">'btn btn-light btn-sm text-dark border'</span><span class="op">;</span></span>
+<span id="cb10-43"><a href="#cb10-43" aria-hidden="true" tabindex="-1"></a>  controls<span class="op">.</span><span class="fu">append</span>(status<span class="op">,</span> button)<span class="op">;</span></span>
+<span id="cb10-44"><a href="#cb10-44" aria-hidden="true" tabindex="-1"></a>  el<span class="op">.</span><span class="fu">after</span>(controls)<span class="op">;</span></span>
+<span id="cb10-45"><a href="#cb10-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-46"><a href="#cb10-46" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">label</span>() {</span>
+<span id="cb10-47"><a href="#cb10-47" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> effect <span class="op">=</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">round</span>(settings<span class="op">.</span><span class="at">effects</span>[adjusted <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="dv">0</span>])<span class="op">;</span></span>
+<span id="cb10-48"><a href="#cb10-48" aria-hidden="true" tabindex="-1"></a>    status<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> (adjusted <span class="op">?</span> labels<span class="op">.</span><span class="at">adjusted</span> <span class="op">:</span> labels<span class="op">.</span><span class="at">raw</span>) <span class="op">+</span></span>
+<span id="cb10-49"><a href="#cb10-49" aria-hidden="true" tabindex="-1"></a>      <span class="st">' +'</span> <span class="op">+</span> effect <span class="op">+</span> <span class="st">' mL'</span><span class="op">;</span></span>
+<span id="cb10-50"><a href="#cb10-50" aria-hidden="true" tabindex="-1"></a>    button<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> automatic</span>
+<span id="cb10-51"><a href="#cb10-51" aria-hidden="true" tabindex="-1"></a>      <span class="op">?</span> (timer <span class="op">?</span> labels<span class="op">.</span><span class="at">pause</span> <span class="op">:</span> labels<span class="op">.</span><span class="at">play</span>)</span>
+<span id="cb10-52"><a href="#cb10-52" aria-hidden="true" tabindex="-1"></a>      <span class="op">:</span> (adjusted <span class="op">?</span> labels<span class="op">.</span><span class="at">groups</span> <span class="op">:</span> labels<span class="op">.</span><span class="at">baseline</span>)<span class="op">;</span></span>
+<span id="cb10-53"><a href="#cb10-53" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-54"><a href="#cb10-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-55"><a href="#cb10-55" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">turn</span>() {</span>
+<span id="cb10-56"><a href="#cb10-56" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (moving <span class="op">||</span> <span class="op">!</span>el<span class="op">.</span><span class="at">isConnected</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb10-57"><a href="#cb10-57" aria-hidden="true" tabindex="-1"></a>    moving <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb10-58"><a href="#cb10-58" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> start <span class="op">=</span> adjusted <span class="op">?</span> <span class="dv">90</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-59"><a href="#cb10-59" aria-hidden="true" tabindex="-1"></a>    adjusted <span class="op">=</span> <span class="op">!</span>adjusted<span class="op">;</span></span>
+<span id="cb10-60"><a href="#cb10-60" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> end <span class="op">=</span> adjusted <span class="op">?</span> <span class="dv">90</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-61"><a href="#cb10-61" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> options <span class="op">=</span> chart<span class="op">.</span><span class="at">options</span><span class="op">.</span><span class="at">chart</span><span class="op">.</span><span class="at">options3d</span><span class="op">;</span></span>
+<span id="cb10-62"><a href="#cb10-62" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Match the depth of the point cloud to the available width.</span></span>
+<span id="cb10-63"><a href="#cb10-63" aria-hidden="true" tabindex="-1"></a>    options<span class="op">.</span><span class="at">depth</span> <span class="op">=</span> chart<span class="op">.</span><span class="at">plotWidth</span> <span class="op">*</span> <span class="fl">0.88</span><span class="op">;</span></span>
+<span id="cb10-64"><a href="#cb10-64" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (<span class="kw">const</span> axis <span class="kw">of</span> [chart<span class="op">.</span><span class="at">xAxis</span>[<span class="dv">0</span>]<span class="op">,</span> chart<span class="op">.</span><span class="at">zAxis</span>[<span class="dv">0</span>]]) {</span>
+<span id="cb10-65"><a href="#cb10-65" aria-hidden="true" tabindex="-1"></a>      axis<span class="op">.</span><span class="fu">update</span>({<span class="dt">visible</span><span class="op">:</span> <span class="kw">false</span>}<span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-66"><a href="#cb10-66" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-67"><a href="#cb10-67" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> lines <span class="op">=</span> chart<span class="op">.</span><span class="at">series</span><span class="op">.</span><span class="fu">filter</span>(s <span class="kw">=&gt;</span> s<span class="op">.</span><span class="at">options</span><span class="op">.</span><span class="at">id</span> <span class="op">&amp;&amp;</span></span>
+<span id="cb10-68"><a href="#cb10-68" aria-hidden="true" tabindex="-1"></a>      <span class="ss">/</span><span class="sc">^(</span><span class="ss">raw</span><span class="sc">|</span><span class="ss">adjusted</span><span class="sc">)</span><span class="ss"> /</span><span class="op">.</span><span class="fu">test</span>(s<span class="op">.</span><span class="at">options</span><span class="op">.</span><span class="at">id</span>))<span class="op">;</span></span>
+<span id="cb10-69"><a href="#cb10-69" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> prefix <span class="op">=</span> adjusted <span class="op">?</span> <span class="st">'adjusted '</span> <span class="op">:</span> <span class="st">'raw '</span><span class="op">;</span></span>
+<span id="cb10-70"><a href="#cb10-70" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> fadeLines <span class="op">=</span> automatic <span class="op">&amp;&amp;</span> <span class="op">!</span>reducedMotion<span class="op">;</span></span>
+<span id="cb10-71"><a href="#cb10-71" aria-hidden="true" tabindex="-1"></a>    lines<span class="op">.</span><span class="fu">forEach</span>(s <span class="kw">=&gt;</span> s<span class="op">.</span><span class="fu">setVisible</span>(fadeLines<span class="op">,</span> <span class="kw">false</span>))<span class="op">;</span></span>
+<span id="cb10-72"><a href="#cb10-72" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> box <span class="op">=</span> chart<span class="op">.</span><span class="fu">get</span>(<span class="st">'depth-frame'</span>)<span class="op">;</span></span>
+<span id="cb10-73"><a href="#cb10-73" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>reducedMotion) {</span>
+<span id="cb10-74"><a href="#cb10-74" aria-hidden="true" tabindex="-1"></a>      box<span class="op">.</span><span class="fu">setVisible</span>(<span class="kw">true</span><span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-75"><a href="#cb10-75" aria-hidden="true" tabindex="-1"></a>      status<span class="op">.</span><span class="at">textContent</span> <span class="op">=</span> labels<span class="op">.</span><span class="at">depth</span><span class="op">;</span></span>
+<span id="cb10-76"><a href="#cb10-76" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-77"><a href="#cb10-77" aria-hidden="true" tabindex="-1"></a>    <span class="kw">const</span> then <span class="op">=</span> <span class="bu">performance</span><span class="op">.</span><span class="fu">now</span>()<span class="op">;</span></span>
+<span id="cb10-78"><a href="#cb10-78" aria-hidden="true" tabindex="-1"></a>    <span class="kw">function</span> <span class="fu">frame</span>(now) {</span>
+<span id="cb10-79"><a href="#cb10-79" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (<span class="op">!</span>el<span class="op">.</span><span class="at">isConnected</span>) <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb10-80"><a href="#cb10-80" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> t <span class="op">=</span> reducedMotion <span class="op">?</span> <span class="dv">1</span> <span class="op">:</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span><span class="op">,</span> (now <span class="op">-</span> then) <span class="op">/</span> <span class="dv">1500</span>)<span class="op">;</span></span>
+<span id="cb10-81"><a href="#cb10-81" aria-hidden="true" tabindex="-1"></a>      <span class="kw">const</span> progress <span class="op">=</span> (<span class="dv">1</span> <span class="op">-</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> t)) <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb10-82"><a href="#cb10-82" aria-hidden="true" tabindex="-1"></a>      options<span class="op">.</span><span class="at">beta</span> <span class="op">=</span> start <span class="op">+</span> (end <span class="op">-</span> start) <span class="op">*</span> progress<span class="op">;</span></span>
+<span id="cb10-83"><a href="#cb10-83" aria-hidden="true" tabindex="-1"></a>      <span class="co">// Tilt gently in mid-turn and settle flat at both ends.</span></span>
+<span id="cb10-84"><a href="#cb10-84" aria-hidden="true" tabindex="-1"></a>      options<span class="op">.</span><span class="at">alpha</span> <span class="op">=</span> <span class="dv">8</span> <span class="op">*</span> <span class="dv">4</span> <span class="op">*</span> progress <span class="op">*</span> (<span class="dv">1</span> <span class="op">-</span> progress)<span class="op">;</span></span>
+<span id="cb10-85"><a href="#cb10-85" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (t <span class="op">===</span> <span class="dv">1</span>) {</span>
+<span id="cb10-86"><a href="#cb10-86" aria-hidden="true" tabindex="-1"></a>        box<span class="op">.</span><span class="fu">setVisible</span>(<span class="kw">false</span><span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-87"><a href="#cb10-87" aria-hidden="true" tabindex="-1"></a>        <span class="kw">const</span> axis <span class="op">=</span> adjusted <span class="op">?</span> chart<span class="op">.</span><span class="at">zAxis</span>[<span class="dv">0</span>] <span class="op">:</span> chart<span class="op">.</span><span class="at">xAxis</span>[<span class="dv">0</span>]<span class="op">;</span></span>
+<span id="cb10-88"><a href="#cb10-88" aria-hidden="true" tabindex="-1"></a>        axis<span class="op">.</span><span class="fu">update</span>({<span class="dt">visible</span><span class="op">:</span> <span class="kw">true</span>}<span class="op">,</span> <span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-89"><a href="#cb10-89" aria-hidden="true" tabindex="-1"></a>        lines<span class="op">.</span><span class="fu">forEach</span>(s <span class="kw">=&gt;</span> s<span class="op">.</span><span class="fu">setVisible</span>(s<span class="op">.</span><span class="at">options</span><span class="op">.</span><span class="at">id</span><span class="op">.</span><span class="fu">startsWith</span>(prefix)<span class="op">,</span> <span class="kw">false</span>))<span class="op">;</span></span>
+<span id="cb10-90"><a href="#cb10-90" aria-hidden="true" tabindex="-1"></a>        moving <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-91"><a href="#cb10-91" aria-hidden="true" tabindex="-1"></a>        <span class="fu">label</span>()<span class="op">;</span></span>
+<span id="cb10-92"><a href="#cb10-92" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb10-93"><a href="#cb10-93" aria-hidden="true" tabindex="-1"></a>      chart<span class="op">.</span><span class="fu">redraw</span>(<span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb10-94"><a href="#cb10-94" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (fadeLines) {</span>
+<span id="cb10-95"><a href="#cb10-95" aria-hidden="true" tabindex="-1"></a>        <span class="co">// Fade out over the first third and back in over the last.</span></span>
+<span id="cb10-96"><a href="#cb10-96" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> (<span class="kw">const</span> line <span class="kw">of</span> lines) {</span>
+<span id="cb10-97"><a href="#cb10-97" aria-hidden="true" tabindex="-1"></a>          <span class="kw">const</span> phase <span class="op">=</span> line<span class="op">.</span><span class="at">options</span><span class="op">.</span><span class="at">id</span><span class="op">.</span><span class="fu">startsWith</span>(prefix) <span class="op">?</span> <span class="dv">1</span> <span class="op">-</span> t <span class="op">:</span> t<span class="op">;</span></span>
+<span id="cb10-98"><a href="#cb10-98" aria-hidden="true" tabindex="-1"></a>          <span class="kw">const</span> opacity <span class="op">=</span> (<span class="dv">1</span> <span class="op">+</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">cos</span>(<span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">min</span>(<span class="dv">1</span><span class="op">,</span> <span class="dv">3</span> <span class="op">*</span> phase))) <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb10-99"><a href="#cb10-99" aria-hidden="true" tabindex="-1"></a>          line<span class="op">.</span><span class="at">graph</span><span class="op">?.</span><span class="fu">attr</span>({opacity})<span class="op">;</span></span>
+<span id="cb10-100"><a href="#cb10-100" aria-hidden="true" tabindex="-1"></a>        }</span>
+<span id="cb10-101"><a href="#cb10-101" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb10-102"><a href="#cb10-102" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (box<span class="op">.</span><span class="at">visible</span> <span class="op">&amp;&amp;</span> box<span class="op">.</span><span class="at">graph</span>) {</span>
+<span id="cb10-103"><a href="#cb10-103" aria-hidden="true" tabindex="-1"></a>        box<span class="op">.</span><span class="at">graph</span><span class="op">.</span><span class="fu">attr</span>({<span class="dt">opacity</span><span class="op">:</span> <span class="fl">0.65</span> <span class="op">*</span> <span class="bu">Math</span><span class="op">.</span><span class="fu">sin</span>(<span class="bu">Math</span><span class="op">.</span><span class="cn">PI</span> <span class="op">*</span> t)})<span class="op">;</span></span>
+<span id="cb10-104"><a href="#cb10-104" aria-hidden="true" tabindex="-1"></a>      }</span>
+<span id="cb10-105"><a href="#cb10-105" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (t <span class="op">&lt;</span> <span class="dv">1</span>) <span class="fu">requestAnimationFrame</span>(frame)<span class="op">;</span></span>
+<span id="cb10-106"><a href="#cb10-106" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb10-107"><a href="#cb10-107" aria-hidden="true" tabindex="-1"></a>    <span class="fu">requestAnimationFrame</span>(frame)<span class="op">;</span></span>
+<span id="cb10-108"><a href="#cb10-108" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-109"><a href="#cb10-109" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-110"><a href="#cb10-110" aria-hidden="true" tabindex="-1"></a>  <span class="kw">function</span> <span class="fu">play</span>() {</span>
+<span id="cb10-111"><a href="#cb10-111" aria-hidden="true" tabindex="-1"></a>    timer <span class="op">=</span> <span class="pp">setInterval</span>(turn<span class="op">,</span> <span class="dv">5000</span>)<span class="op">;</span></span>
+<span id="cb10-112"><a href="#cb10-112" aria-hidden="true" tabindex="-1"></a>    <span class="fu">label</span>()<span class="op">;</span></span>
+<span id="cb10-113"><a href="#cb10-113" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb10-114"><a href="#cb10-114" aria-hidden="true" tabindex="-1"></a>  button<span class="op">.</span><span class="at">onclick</span> <span class="op">=</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb10-115"><a href="#cb10-115" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>automatic) <span class="cf">return</span> <span class="fu">turn</span>()<span class="op">;</span></span>
+<span id="cb10-116"><a href="#cb10-116" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="op">!</span>timer) <span class="cf">return</span> <span class="fu">play</span>()<span class="op">;</span></span>
+<span id="cb10-117"><a href="#cb10-117" aria-hidden="true" tabindex="-1"></a>    <span class="pp">clearInterval</span>(timer)<span class="op">;</span></span>
+<span id="cb10-118"><a href="#cb10-118" aria-hidden="true" tabindex="-1"></a>    timer <span class="op">=</span> <span class="kw">null</span><span class="op">;</span></span>
+<span id="cb10-119"><a href="#cb10-119" aria-hidden="true" tabindex="-1"></a>    <span class="fu">label</span>()<span class="op">;</span></span>
+<span id="cb10-120"><a href="#cb10-120" aria-hidden="true" tabindex="-1"></a>  }<span class="op">;</span></span>
+<span id="cb10-121"><a href="#cb10-121" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (automatic <span class="op">&amp;&amp;</span> <span class="op">!</span>reducedMotion) <span class="fu">play</span>()<span class="op">;</span></span>
+<span id="cb10-122"><a href="#cb10-122" aria-hidden="true" tabindex="-1"></a>  <span class="fu">label</span>()<span class="op">;</span></span>
+<span id="cb10-123"><a href="#cb10-123" aria-hidden="true" tabindex="-1"></a>  Highcharts<span class="op">.</span><span class="fu">addEvent</span>(chart<span class="op">,</span> <span class="st">'beforeRedraw'</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb10-124"><a href="#cb10-124" aria-hidden="true" tabindex="-1"></a>    chart<span class="op">.</span><span class="at">options</span><span class="op">.</span><span class="at">chart</span><span class="op">.</span><span class="at">options3d</span><span class="op">.</span><span class="at">depth</span> <span class="op">=</span> chart<span class="op">.</span><span class="at">plotWidth</span> <span class="op">*</span> <span class="fl">0.88</span><span class="op">;</span></span>
+<span id="cb10-125"><a href="#cb10-125" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb10-126"><a href="#cb10-126" aria-hidden="true" tabindex="-1"></a>  Highcharts<span class="op">.</span><span class="fu">addEvent</span>(chart<span class="op">,</span> <span class="st">'destroy'</span><span class="op">,</span> () <span class="kw">=&gt;</span> {</span>
+<span id="cb10-127"><a href="#cb10-127" aria-hidden="true" tabindex="-1"></a>    <span class="pp">clearInterval</span>(timer)<span class="op">;</span></span>
+<span id="cb10-128"><a href="#cb10-128" aria-hidden="true" tabindex="-1"></a>    controls<span class="op">.</span><span class="fu">remove</span>()<span class="op">;</span></span>
+<span id="cb10-129"><a href="#cb10-129" aria-hidden="true" tabindex="-1"></a>  })<span class="op">;</span></span>
+<span id="cb10-130"><a href="#cb10-130" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</details>
+
+</section></main><!-- /main --><script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/jkunst\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script><script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer"><div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>Joshua Kunst · 2026 · Built with <a href="https://quarto.org/">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+<script src="../../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

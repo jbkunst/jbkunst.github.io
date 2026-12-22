@@ -4,7 +4,7 @@ description: A rotating chart shows how the comparison between two treatments ch
 author: Joshua Kunst
 date: 2026-12-20
 lang: en
-draft: true
+draft: false
 categories: [statistics, highcharter, minipost]
 image: images/preview.svg
 image-alt: Two groups of points scattered around parallel upward-sloping lines.

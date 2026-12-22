@@ -4,7 +4,7 @@ description: Un giro del gráfico muestra cómo cambia la comparación entre dos
 author: Joshua Kunst
 date: 2026-12-20
 lang: es
-draft: true
+draft: false
 categories: [statistics, highcharter, minipost]
 image: images/preview.svg
 image-alt: Dos nubes de puntos alrededor de rectas paralelas ascendentes.
